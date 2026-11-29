@@ -24,7 +24,6 @@ okf_version: "0.2"
 
 # Specifications
 
-* [Suite architecture](architecture.md) - The authoritative, living architecture of KS-Suite - every registered app, ks-utility, the JaiPlayer playback module, platforms, storage, security, build and release - with status labels, diagrams and the decision history.
 * [Landing page](landing-page.md) - The KS-Suite landing page in site/, drawn from site/apps.json with downloads from the GitHub releases API, served by GitHub Pages.
 
 # Reference

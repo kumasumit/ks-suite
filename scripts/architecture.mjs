@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Keeps the suite architecture page and its PNG in step. The page lives in the git-ignored,
-// local .ks-private/ folder (owner, 2026-11-29); without that folder it falls back to specs/.
+// local .ks-private/ folder (owner, 2026-11-29) and is never committed.
 // This script holds no architecture content. Deterministic: it validates, renders and flags; it
 // never decides or edits the architecture text.
 //
@@ -28,7 +28,7 @@ import { fileURLToPath } from "node:url";
 import { crc32 } from "node:zlib";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const DIR = existsSync(join(ROOT, ".ks-private/architecture.md")) ? join(ROOT, ".ks-private") : join(ROOT, "specs");
+const DIR = join(ROOT, ".ks-private");
 const DOC = join(DIR, "architecture.md");
 const PNG = join(DIR, "architecture.png");
 const MMDC = join(ROOT, "scripts/node_modules/.bin/mmdc");
@@ -53,9 +53,7 @@ function mmdc(src, out, extra = []) {
   try {
     const input = join(dir, "in.mmd");
     writeFileSync(input, src);
-    // GitHub's Ubuntu 24.04 runners block Chromium's sandbox; the input is this repository's own page.
-    const ci = process.env.CI ? ["-p", join(ROOT, "scripts/puppeteer-ci.json")] : [];
-    run(MMDC, ["-q", "-i", input, "-o", out, "-b", "white", ...ci, ...extra]);
+    run(MMDC, ["-q", "-i", input, "-o", out, "-b", "white", ...extra]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
