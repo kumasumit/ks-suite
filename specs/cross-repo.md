@@ -7,7 +7,7 @@ tags: [cross-repo, intents, contracts]
 
 # Cross-repository relationships
 
-The apps share **no runtime services** and never depend on each other. Each one builds, ships, and works alone. The only shared code is generic utilities in [`ks-utility`](https://github.com/kumasumit/ks-utility), which every app takes as a dependency pinned to a version tag.
+The apps share **no runtime services**. Each one builds, ships, and works alone. Shared code is the generic utilities in [`ks-utility`](https://github.com/kumasumit/ks-utility), which every app takes as a dependency pinned to a version tag, and, as the one exception, another app's published reusable module ([App modules](#app-modules)).
 Every link between them is an explicit Android intent that the user starts. Each link is listed below so that a change to one side can be checked against the other.
 
 ```mermaid
@@ -38,7 +38,8 @@ graph LR
 | From → To | Mechanism | Contract | Fallback if target missing |
 |---|---|---|---|
 | `ks-tv-launcher` → `ks-streamflix`, `ks-jaiplayer` | `PackageManager.getLeanbackLaunchIntentForPackage` | Target package IDs `com.ks.streamflix`, `com.ks.jaiplayer` | Tile hidden |
-| `ks-streamflix` → `ks-jaiplayer` | `ACTION_VIEW`, MIME `video/*`, explicit package, `EXTRA_TITLE` | JaiPlayer must keep its `ACTION_VIEW` intent filter, which accepts `http`/`https` stream links (JaiPlayer v1.0.4+): StreamFlix sends signed links that need no header, and plain http is allowed for the home server. StreamFlix shows the button only when the intent resolves | Built-in ExoPlayer |
+| `ks-streamflix` → `ks-jaiplayer` playback module | Git submodule `ks-jaiplayer/`, `includeBuild`, `com.ks.jaiplayer:playback` | [App modules](#app-modules); version tag only (DEV builds may pin a `dev` commit) | — |
+| `ks-streamflix` → `ks-jaiplayer` (app) | `ACTION_VIEW`, MIME `video/*`, explicit package, `EXTRA_TITLE` | JaiPlayer must keep its `ACTION_VIEW` intent filter, which accepts `http`/`https` stream links (JaiPlayer v1.0.4+): StreamFlix sends signed links that need no header, and plain http is allowed for the home server. StreamFlix shows the button only when the intent resolves | Built-in ExoPlayer |
 | `ks-tv-launcher` ⇢ `ks-expense-manager` | `ACTION_SEND`, `text/csv` | Columns `name,amount_minor,currency,cycle,next_due` | Standard share sheet |
 | `ks-vault` | none | **Isolated by design**: no outbound links and no network | — |
 | `ks-download-manager` | none | Standalone: no links to other apps | — |
@@ -46,6 +47,15 @@ graph LR
 | `ks-utility` → `ks-download-manager` | Git dependencies in `package.json` and `src-tauri/Cargo.toml` | Root `package.json` exports `typescript/src/index.ts`; crate `ks-utility` in `rust/`; the app pins a version tag | — |
 
 > When an edge contract changes, update this table and the `CLAUDE.md` files on **both** sides in the same release cycle.
+
+## App modules
+
+Owner's rule (2026-11-29): an app may depend on another app's **published reusable module**, never on the whole app. Today the only such module is `ks-jaiplayer`'s playback module (`com.ks.jaiplayer:playback`, with its FFmpeg decoder), used by `ks-streamflix`'s clients.
+
+- **Pinned to a version tag only** (the module's own tag, for example `playback-vX.Y.Z`). A `dev` commit pin is allowed only in a DEV build, exactly as for ks-utility ([Trying ks-utility changes](#trying-ks-utility-changes-in-a-dev-build)); a branch pin never.
+- **How it is added:** the module's repository as a git submodule, included with `includeBuild`, which offers only the module's projects. The submodule copy is never edited: the module's owner changes it, then the host moves its pin.
+- **The contract** is the module's written API ([JaiPlayer playback contract](https://github.com/kumasumit/ks-jaiplayer/blob/dev/specs/playback-contract.md)); a breaking change is a new major version. The host owns its own screens and logic; the module knows nothing of the host.
+- **Enforcement** belongs in ks-utility's `ks-suite-check` ([Progress](progress.md#open-handoffs)); until it ships, sessions follow this by process.
 
 ## The landing-page card
 Every app repository keeps a `ks-suite.json` at its root: its card on the KS-Suite landing page (name, group, icon, platforms, stack, English and Hindi tagline). The Pages workflow here reads it from the default branch every hour; adding the file to a new repository is all it takes to list the app. Format and rules: [Landing page](landing-page.md#the-app-card-ks-suitejson). When an app changes its platforms or description, it updates its own card.

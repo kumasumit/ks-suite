@@ -1,5 +1,9 @@
 # 2026-11-29
 
+* **Update**: [Release cycle](release-cycle.md), [Working method](working-method.md#architecture-handoffs): the suite architecture is private and local in `.ks-private/` (git-ignored); `scripts/architecture.mjs` reads it there, and `scripts/install-hooks.sh` adds a local check.
+
+* **Update**: [Progress](progress.md): ks-streamflix active again in two phases (phase 1 server security, pairing, storage, transcoding now; phase 2 playback on JaiPlayer's module after its tag); handoff to ks-utility for `ks-suite-check`. [Cross-repository relationships](cross-repo.md), "App modules": an app may depend on another app's published module (today JaiPlayer's playback module), by version tag only.
+
 * **Update**: [Suite architecture](architecture.md), [Release cycle](release-cycle.md), [Rule architecture](rule-architecture.md), [Progress](progress.md): ks-utility v0.20.0 is tagged; JaiPlayer's release caller is back at `@main` (found by the first `drift` run).
 
 * **Update**: [Suite architecture](architecture.md) is the living architecture reference: all eight apps, status labels, focused Mermaid diagrams, current and target Streamflix, decision history D1–D11, recorded state; the PNG is rendered from Mermaid (`scripts/architecture.mjs`, CI `architecture.yml`). [Release cycle](release-cycle.md) and [Working method](working-method.md#architecture-handoffs): architecture handoffs and the final architecture status update.
