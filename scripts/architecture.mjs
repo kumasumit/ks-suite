@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Keeps specs/architecture.md and specs/architecture.png in step (specs/architecture.md,
-// "Keeping it current"). Deterministic: it validates, renders and flags; it never decides or edits
-// the architecture text.
+// Keeps the suite architecture page and its PNG in step. The page lives in the git-ignored,
+// local .ks-private/ folder (owner, 2026-11-29); without that folder it falls back to specs/.
+// This script holds no architecture content. Deterministic: it validates, renders and flags; it
+// never decides or edits the architecture text.
 //
 //   node scripts/architecture.mjs render   validate every Mermaid block, render the main one to
-//                                          specs/architecture.png (skipped when it is unchanged)
+//                                          architecture.png (skipped when it is unchanged)
 //   node scripts/architecture.mjs check    validate the blocks; the PNG was rendered from the
 //                                          current main block; every app in site/apps.json is
 //                                          covered; relative links resolve. Exit 1 on a problem
@@ -27,8 +28,9 @@ import { fileURLToPath } from "node:url";
 import { crc32 } from "node:zlib";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const DOC = join(ROOT, "specs/architecture.md");
-const PNG = join(ROOT, "specs/architecture.png");
+const DIR = existsSync(join(ROOT, ".ks-private/architecture.md")) ? join(ROOT, ".ks-private") : join(ROOT, "specs");
+const DOC = join(DIR, "architecture.md");
+const PNG = join(DIR, "architecture.png");
 const MMDC = join(ROOT, "scripts/node_modules/.bin/mmdc");
 const KEY = "ks-source-sha256";
 // Files whose change in an app usually changes the architecture (stack, deps, platforms, release).
@@ -107,7 +109,7 @@ function render() {
   if (stamped(PNG) === want) { console.log("architecture.png is already current; not rendered."); return; }
   mmdc(main.src, PNG, ["-s", "2"]);
   stamp(PNG, want);
-  console.log(`Rendered specs/architecture.png from the block at line ${main.line}.`);
+  console.log(`Rendered ${PNG.slice(ROOT.length + 1)} from the block at line ${main.line}.`);
 }
 
 function check() {
@@ -120,7 +122,7 @@ function check() {
   const registry = JSON.parse(readFileSync(join(ROOT, "site/apps.json"), "utf8")).apps.map((a) => a.repo.split("/")[1]);
   for (const app of registry) if (!md.includes(`\`${app}\``)) problems.push(`${app} is in site/apps.json but not in architecture.md.`);
   for (const [, target] of md.matchAll(/\]\((?!https?:|#)([^)#\s]+)(?:#[^)]*)?\)/g)) {
-    if (!existsSync(join(ROOT, "specs", target))) problems.push(`Broken relative link: ${target}`);
+    if (!existsSync(join(DIR, target))) problems.push(`Broken relative link: ${target}`);
   }
   if (problems.length) { problems.forEach((p) => console.error(`::error::${p}`)); process.exit(1); }
   console.log(`architecture.md: ${list.length} Mermaid blocks valid, PNG current, ${registry.length} registered apps covered.`);
