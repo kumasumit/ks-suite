@@ -9,6 +9,18 @@
 //   node scripts/architecture.mjs check    validate the blocks; the PNG was rendered from the
 //                                          current main block; every app in site/apps.json is
 //                                          covered; relative links resolve. Exit 1 on a problem
+//   node scripts/architecture.mjs save "<message>"
+//                                          render + check, commit in the private folder's own
+//                                          local git repo (no remote) if anything changed, then
+//                                          snapshot. The step after every architecture update
+//   node scripts/architecture.mjs snapshot a git bundle of the private repo, with a SHA-256 file,
+//                                          in ~/KS-Suite-backups/ks-private/ (KS_PRIVATE_BACKUPS
+//                                          overrides); skipped when the newest bundle already has
+//                                          this commit; verified; keeps the newest per day for 7
+//                                          days and per ISO week for 4 weeks, prunes the rest
+//   node scripts/architecture.mjs restore <bundle> [target]
+//                                          checks the SHA-256 and the bundle, clones it to target
+//                                          (default .ks-private-restored); never overwrites
 //   node scripts/architecture.mjs drift    compare the "Recorded state" table with each app's
 //                                          newest GitHub release, its ks-utility pin and its
 //                                          architecture-relevant files since the recorded commit;
@@ -21,8 +33,8 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crc32 } from "node:zlib";
@@ -38,6 +50,7 @@ const WATCHED = [".gitmodules", "settings.gradle.kts", "gradle/libs.versions.tom
   "src-tauri/Cargo.toml", "shared/src-tauri/Cargo.toml", "shared/package.json", ".github/workflows/release.yml", "ks-suite.json",
   "ks-suite-check.json"];
 
+const BACKUPS = process.env.KS_PRIVATE_BACKUPS || join(homedir(), "KS-Suite-backups/ks-private");
 const sha = (s) => createHash("sha256").update(s).digest("hex");
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...opts }).trim();
 
@@ -203,9 +216,81 @@ function drift() {
   console.log("No drift from the recorded state.");
 }
 
+const git = (...args) => run("git", ["-C", DIR, ...args]);
+
+function save() {
+  render();
+  check();
+  if (!existsSync(join(DIR, ".git"))) throw new Error(`${DIR} is not a git repository: run git init there first.`);
+  git("add", "-A");
+  if (git("status", "--porcelain")) {
+    git("commit", "-q", "-m", process.argv[3] || "Architecture update");
+    console.log(`Committed in the private repo: ${git("log", "--oneline", "-1")}`);
+  } else console.log("No private changes to commit.");
+  snapshot();
+}
+
+const fileSha = (f) => createHash("sha256").update(readFileSync(f)).digest("hex");
+const stamp14 = (d) => d.toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
+const bundles = () => existsSync(BACKUPS) ? readdirSync(BACKUPS).filter((f) => /^ks-private-\d{8}-\d{6}\.bundle$/.test(f)).sort() : [];
+
+function verify(bundle) {
+  const sumFile = `${bundle}.sha256`;
+  if (!existsSync(sumFile)) throw new Error(`Missing ${sumFile}.`);
+  const want = readFileSync(sumFile, "utf8").split(/\s+/)[0];
+  if (fileSha(bundle) !== want) throw new Error(`Checksum mismatch: ${bundle}`);
+  run("git", ["bundle", "verify", "-q", bundle]);
+}
+
+function isoWeek(day) { // day: YYYYMMDD
+  const d = new Date(Date.UTC(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6, 8)));
+  const n = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - n + 3);
+  const y = d.getUTCFullYear(), first = new Date(Date.UTC(y, 0, 4));
+  return `${y}-W${String(1 + Math.round(((d - first) / 864e5 - 3 + ((first.getUTCDay() + 6) % 7)) / 7)).padStart(2, "0")}`;
+}
+
+function prune() {
+  const all = bundles().reverse(); // newest first
+  const keep = new Set(), days = new Set(), weeks = new Set();
+  for (const b of all) {
+    const day = b.slice(11, 19), week = isoWeek(day);
+    if (!days.has(day) && days.size < 7) { days.add(day); keep.add(b); }
+    if (!weeks.has(week) && weeks.size < 4) { weeks.add(week); keep.add(b); }
+  }
+  for (const b of all) if (!keep.has(b)) { rmSync(join(BACKUPS, b)); rmSync(join(BACKUPS, `${b}.sha256`), { force: true }); console.log(`Pruned ${b}`); }
+}
+
+function snapshot() {
+  if (!existsSync(join(DIR, ".git"))) throw new Error(`${DIR} is not a git repository.`);
+  mkdirSync(BACKUPS, { recursive: true });
+  const head = git("rev-parse", "HEAD");
+  const last = bundles().at(-1);
+  if (last && run("git", ["bundle", "list-heads", join(BACKUPS, last)]).includes(head)) {
+    verify(join(BACKUPS, last));
+    console.log(`Newest snapshot ${last} already holds ${head.slice(0, 7)} and verifies; none made.`);
+  } else {
+    const name = `ks-private-${stamp14(new Date())}.bundle`, file = join(BACKUPS, name);
+    git("bundle", "create", "-q", file, "--all");
+    writeFileSync(`${file}.sha256`, `${fileSha(file)}  ${name}\n`);
+    verify(file);
+    console.log(`Snapshot ${file} (${head.slice(0, 7)}), checksum and bundle verified.`);
+  }
+  prune();
+}
+
+function restore() {
+  const bundle = process.argv[3] && resolve(process.argv[3]);
+  if (!bundle || !existsSync(bundle)) throw new Error("Usage: architecture.mjs restore <bundle> [target]");
+  const target = resolve(process.argv[4] || join(ROOT, ".ks-private-restored"));
+  if (existsSync(target)) throw new Error(`${target} exists; choose another target.`);
+  verify(bundle);
+  run("git", ["clone", "-q", bundle, target]);
+  console.log(`Restored to ${target}. Check it, then move it to .ks-private/ yourself.`);
+}
+
 const cmd = process.argv[2];
 try {
-  const fn = { render, check, drift }[cmd];
-  if (!fn) { console.error("Usage: architecture.mjs render|check|drift"); process.exit(64); }
+  const fn = { render, check, drift, save, snapshot, restore }[cmd];
+  if (!fn) { console.error("Usage: architecture.mjs render|check|drift|save|snapshot|restore"); process.exit(64); }
   fn();
 } catch (e) { console.error(e.message); process.exit(1); }

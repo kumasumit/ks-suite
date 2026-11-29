@@ -9,7 +9,7 @@ cat > "$hook" <<'HOOK'
 #!/bin/sh
 root="$(git rev-parse --show-toplevel)"
 [ -f "$root/.ks-private/architecture.md" ] || exit 0
-if git diff --cached --name-only | grep -q '^\.ks-private/'; then
+if git diff --cached --name-only | grep -Eq '^\.ks-private(/|$)'; then
   echo "pre-commit: .ks-private/ is private and must never be committed." >&2; exit 1
 fi
 if [ ! -x "$root/scripts/node_modules/.bin/mmdc" ]; then

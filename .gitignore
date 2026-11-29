@@ -72,3 +72,4 @@ node_modules/
 
 # ---- Private local architecture docs (never committed) ----
 /.ks-private/
+/.ks-private-restored/
