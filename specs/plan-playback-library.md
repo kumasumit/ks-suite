@@ -1,13 +1,13 @@
 ---
 type: Plan
 title: ks-media-utility, the shared playback library
-description: "Draft for the owner's approval: move the playback engine out of ks-jaiplayer into its own library repository, used by JaiPlayer and Streamflix."
+description: "Approved plan (2026-11-29): move the playback engine out of ks-jaiplayer into its own library repository, used by JaiPlayer and Streamflix."
 tags: [plan, playback, shared-code, ks-media-utility]
 ---
 
 # ks-media-utility, the shared playback library
 
-**Status:** draft for gate 1 (spec approval). Nothing is created, moved or re-pinned until the owner approves. Written by Claude Opus 5.5 · medium effort, 2026-11-29, as an alternative to ks-suite's draft (4a463bb).
+**Status:** approved by the owner, 2026-11-29 (gate 1). Nothing is created, moved or re-pinned until the [migration starts](#timing); the new rules are in force from ks-media-utility `v1.0.0`. Written by Claude Opus 5.5 · medium effort, 2026-11-29, as an alternative to ks-suite's draft (4a463bb); approval recorded by Claude Sonnet 5.5.
 
 ## Why
 
@@ -25,6 +25,9 @@ tags: [plan, playback, shared-code, ks-media-utility]
 | D4 | Its public API is the **[playback contract](https://github.com/kumasumit/ks-jaiplayer/blob/playback-v1.0.0/specs/playback-contract.md)**, versioned. The library's tag and the contract version move together: MAJOR = breaking contract change. |
 | D5 | It **does not depend on ks-utility** and no app repository. Apps depend on it, never on each other. |
 | D6 | It starts at **v1.0.0** (the contract is already at version 1) and is tagged only after both apps pass a DEV retest on it. |
+| D7 | Streamflix's server-side FFmpeg is **out of scope** for v1 (owner, 2026-11-29). |
+| D8 | Engine benchmarks **move to the library** (owner, 2026-11-29). |
+| D9 | A **fourth active session** is allowed, for the migration only (owner, 2026-11-29). |
 
 ## Scope
 
@@ -43,7 +46,7 @@ tags: [plan, playback, shared-code, ks-media-utility]
 
 - The contract lists every public type. Anything else is `internal`, checked by Kotlin's binary-compatibility validator in CI, so an accidental API change fails the build.
 - Deprecate before removing: a deprecated call keeps working for at least one MINOR release, and its removal is a MAJOR.
-- A host-visible behaviour change (for example, a new `Error` case) is a MINOR with a contract note. Both apps' bump tests must pass before the move.
+- A new `PlayerError` value is a MAJOR, as in contract version 1, because hosts match every value (owner, 2026-11-29). Any other host-visible change that breaks no host is a MINOR with a contract note. Both apps' bump tests must pass before the move.
 
 ## Repository and build
 
@@ -90,7 +93,7 @@ tags: [plan, playback, shared-code, ks-media-utility]
 - The ks-utility session teaches `ks-suite-check` to accept the `ks-media-utility/` submodule (newest tag in a release, a `dev` commit only in a DEV build) and to fail an app that depends on another app's repository. This must ship before either app releases on the library.
 - The active group becomes ks-utility, ks-media-utility, ks-jaiplayer, ks-streamflix, for the migration only.
 
-## Rule changes (made on approval, in force at v1.0.0)
+## Rule changes (recorded 2026-11-29, in force at v1.0.0)
 
 | Where | Change |
 |---|---|
@@ -117,9 +120,3 @@ After **Streamflix phase 1 is released**, before **Streamflix phase 2** (desktop
 
 - **Keep it in ks-jaiplayer, tagged `playback-v*`** (today): no migration, but Streamflix keeps depending on another app's repository and its release timing.
 - **Put it in ks-utility:** one library less, but Media3, libVLC and FFmpeg are far heavier than ks-utility's helpers, and every app would carry or exclude them.
-
-## Open questions for the owner
-
-1. Is Streamflix's server-side FFmpeg out of scope for v1? (Recommended: yes.)
-2. Should engine benchmarks move to the library? (Recommended: yes.)
-3. Are you OK with a fourth active session during the migration only?

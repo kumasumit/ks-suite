@@ -17,7 +17,7 @@ okf_version: "0.2"
 
 * [Progress](progress.md) - The suite's checkpoint: the active app, where each app stands, owner steps pending, and shared changes waiting to be adopted.
 * [Per-platform optimization rollout](plan-per-platform.md) - The order in which every KS-Suite app audits, plans and tunes each platform build for its own OS, the gaps to check in each, and where each app stands.
-* [ks-media-utility, the shared playback library](plan-playback-library.md) - Draft for the owner's approval: move the playback engine out of ks-jaiplayer into its own library repository, used by JaiPlayer and Streamflix.
+* [ks-media-utility, the shared playback library](plan-playback-library.md) - Approved plan (2026-11-29): move the playback engine out of ks-jaiplayer into its own library repository, used by JaiPlayer and Streamflix.
 
 # Playbooks
 

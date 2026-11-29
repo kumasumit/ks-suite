@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Update**: [ks-media-utility, the shared playback library](plan-playback-library.md): approved by the owner (gate 1); Streamflix's server FFmpeg out of v1, benchmarks move to the library, a fourth session for the migration only, a new `PlayerError` value stays MAJOR.
+
 * **Update**: [ks-media-utility, the shared playback library](plan-playback-library.md): replaced with the reviewed draft the owner chose; still awaiting approval, three open questions unanswered.
 
 * **Creation**: [ks-media-utility, the shared playback engine](plan-playback-library.md): draft plan, awaiting the owner's approval; no rule, repository or pin changes.
