@@ -1,6 +1,6 @@
 # 2026-11-29
 
-* **Creation**: [ks-media, the shared playback engine](plan-ks-media.md): draft plan, awaiting the owner's approval; no rule, repository or pin changes.
+* **Creation**: [ks-playback, the shared playback engine](plan-playback-library.md): draft plan, awaiting the owner's approval; no rule, repository or pin changes.
 
 * **Update**: [Working method](working-method.md#architecture-handoffs): the private architecture repository has one folder per repository.
 
