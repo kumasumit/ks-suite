@@ -69,3 +69,6 @@ graphify-out/
 
 # ---- Local tools (scripts/package.json) ----
 node_modules/
+
+# ---- Private local architecture docs (never committed) ----
+/.ks-private/
