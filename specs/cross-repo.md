@@ -50,11 +50,11 @@ graph LR
 
 ## App modules
 
-Owner's rule (2026-11-29): an app may depend on another app's **published reusable module**, never on the whole app. Today the only such module is `ks-jaiplayer`'s playback module (`com.ks.jaiplayer:playback`, with its FFmpeg decoder), used by `ks-streamflix`'s clients.
+Owner's rule (2026-11-29): an app may depend on another app's **published reusable module**, never on the whole app. Today the only such module is `ks-jaiplayer`'s playback module (`com.ks.jaiplayer:playback`, with its FFmpeg decoder), used by `ks-streamflix`'s clients; its first tag is `playback-v1.0.0` (2026-11-29).
 
 - **Pinned to a version tag only** (the module's own tag, for example `playback-vX.Y.Z`). A `dev` commit pin is allowed only in a DEV build, exactly as for ks-utility ([Trying ks-utility changes](#trying-ks-utility-changes-in-a-dev-build)); a branch pin never.
 - **How it is added:** the module's repository as a git submodule, included with `includeBuild`, which offers only the module's projects. The submodule copy is never edited: the module's owner changes it, then the host moves its pin.
-- **The contract** is the module's written API ([JaiPlayer playback contract](https://github.com/kumasumit/ks-jaiplayer/blob/dev/specs/playback-contract.md)); a breaking change is a new major version. The host owns its own screens and logic; the module knows nothing of the host.
+- **The contract** is the module's written API ([JaiPlayer playback contract](https://github.com/kumasumit/ks-jaiplayer/blob/playback-v1.0.0/specs/playback-contract.md)); a breaking change is a new major version. The host owns its own screens and logic; the module knows nothing of the host.
 - **Enforcement** belongs in ks-utility's `ks-suite-check` ([Progress](progress.md#open-handoffs)); until it ships, sessions follow this by process.
 
 ## The landing-page card

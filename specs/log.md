@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Update**: [Progress](progress.md), [Cross-repository relationships](cross-repo.md): ks-jaiplayer 1.13.0 released and its playback module tagged `playback-v1.0.0`.
+
 * **Update**: [Shared conventions](conventions.md), "Published artifacts": every published artifact names the model and effort that made and updated it.
 
 * **Update**: [Landing page](landing-page.md), [Cross-repository relationships](cross-repo.md): the Pages workflow collects the app list every 4 hours, not hourly (owner's decision).

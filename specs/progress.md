@@ -17,7 +17,7 @@ Execution order (owner's decision, 2026-11-28):
 
 1. `ks-utility`: only what JaiPlayer needs.
 2. `ks-jaiplayer`: until the completion criteria in its [playback plan](https://github.com/kumasumit/ks-jaiplayer/blob/dev/specs/plan-playback.md) are met and its stable release is verified.
-3. `ks-streamflix`: **active again** (owner, 2026-11-29), in two phases, with the [standard workflow](working-method.md#autonomous-execution). **Phase 1, now:** server security, pairing, storage and transcoding fixes, with no JaiPlayer dependency. **Phase 2, later:** client playback on JaiPlayer's playback module and the macOS and Windows client players; it waits for that module's version tag. JaiPlayer stays the priority. Pull request [kumasumit/ks-streamflix#1](https://github.com/kumasumit/ks-streamflix/pull/1) stays open.
+3. `ks-streamflix`: **active again** (owner, 2026-11-29), in two phases, with the [standard workflow](working-method.md#autonomous-execution). **Phase 1, now:** server security, pairing, storage and transcoding fixes, with no JaiPlayer dependency. **Phase 2:** client playback on JaiPlayer's playback module and the macOS and Windows client players; the module tag it waited for (`playback-v1.0.0`) exists since 2026-11-29, and ks-streamflix has been told to move its pin from `be62c80` to it. JaiPlayer stays the priority. Pull request [kumasumit/ks-streamflix#1](https://github.com/kumasumit/ks-streamflix/pull/1) stays open.
 
 **Priority (owner, 2026-11-29):** the [standard workflow](working-method.md#autonomous-execution) applies to the current JaiPlayer cycle first: all remaining approved features, performance work and the secure reusable playback contract in one consolidated DEV candidate where practical. Done work is not restarted, no release is made per optimization, and ks-utility changes only where needed.
 
@@ -26,11 +26,11 @@ Claude Code sessions, one per repository ([Sessions and ownership](working-metho
 | Repository | Session | Phase |
 |---|---|---|
 | `ks-suite` | KS-Suite main | Central governance only; idle unless needed. |
-| `ks-utility` | ks-utility | v0.20.0 released 2026-11-29 (verified draft releases, production rehearsals); no app has moved to it yet. |
-| `ks-jaiplayer` | KS JaiPlayer | Release pull request #6 (1.12.0) waits for the owner; details below. |
-| `ks-streamflix` | KS StreamFlix | v1.3.1 in production; `v1.4.0` not released (see [Apps](#apps)). Active: phase 1 (server security, pairing, storage, transcoding) now; phase 2 (playback on JaiPlayer's module, desktop client players) after the module's tag. DEV build 1.5.0 (on the module, commit pin) stays on `dev`, unreleased. |
+| `ks-utility` | ks-utility | v0.20.0 released 2026-11-29 (verified draft releases, production rehearsals). |
+| `ks-jaiplayer` | KS JaiPlayer | [v1.13.0](https://github.com/kumasumit/ks-jaiplayer/releases/tag/v1.13.0) released 2026-11-29 with the owner's approval for all four platforms; the playback module is tagged `playback-v1.0.0`. |
+| `ks-streamflix` | KS StreamFlix | v1.3.1 in production; `v1.4.0` not released (see [Apps](#apps)). Active: phase 1 (server security, pairing, storage, transcoding) built on `dev`, unreleased; phase 2's module tag now exists. |
 
-**`ks-jaiplayer`** (active since 2026-11-27). Phase: **release pull request [#6](https://github.com/kumasumit/ks-jaiplayer/pull/6) (`dev` → `main`, 1.12.0) open, waiting for the owner's manual test and approval.** It carries the DEV variant side by side, audio effects (presets, Bass and Dialogue, a 10-band EQ; Android and Google TV with JaiPlayer's own processor, desktop with libVLC's EQ), phone player-bar extras on a second row, and ks-utility v0.19.0. DEV builds: run 46055963743 at fe14942 (replacing 46047978458), all green, Android signed with the DEV key; this round adds a 64 MB Skia GPU cache limit (187–237 MB less memory while playing on macOS), 99 unused libVLC plugins removed and the other chip's Skia library dropped from the Mac app. Tests: 52 desktop tests and a phone emulator smoke test pass. Size versus v1.11.3: APK +18 KB; dmg arm64 103.4 → 83.3 MB, x64 110.4 → 89.1 MB; msi 96.2 → 82.2 MB. Measured on the owner's Mac: starts faster than VLC and IINA; VLC uses less while playing. Next: the owner tests each platform and preset, then approves or reports fixes.
+**`ks-jaiplayer`** (active since 2026-11-27). [1.13.0](https://github.com/kumasumit/ks-jaiplayer/releases/tag/v1.13.0) and `playback-v1.0.0` are both on commit `1f2fb25`; the [playback contract](https://github.com/kumasumit/ks-jaiplayer/blob/playback-v1.0.0/specs/playback-contract.md) covers pinned https (desktop through a loopback proxy), error codes, the capability report and versioning. Not verified: Windows by hand, pinned playback on a real Android device or behind a system proxy. Details: its [progress](https://github.com/kumasumit/ks-jaiplayer/blob/dev/specs/progress.md).
 
 HDR handling in `ks-jaiplayer`, the owner's note for its next session (2026-11-28; details: [macOS playback](https://github.com/kumasumit/ks-jaiplayer/blob/dev/specs/plan-macos-playback.md), [playback plan](https://github.com/kumasumit/ks-jaiplayer/blob/dev/specs/plan-playback.md)):
 
@@ -56,14 +56,14 @@ Fields: [Handoffs](working-method.md#handoffs).
 
 | App | Latest production | ks-utility | State |
 |---|---|---|---|
-| `ks-jaiplayer` | v1.12.1 (2026-11-29; the notes above predate 1.12) | v0.19.0 on `dev` | **active group** |
+| `ks-jaiplayer` | v1.13.0 (2026-11-29) | v0.20.0 | **active group** |
 | `ks-beam` | v1.7.2 | v0.18.4 | paused |
 | `ks-tv-launcher` | `google-tv-v0.12.4` | v0.18.4 | paused |
 | `ks-vault` | `android-v1.4.6` | v0.18.4 | paused |
 | `ks-expense-manager` | `android-v0.5.4` | v0.18.4 | paused |
 | `ks-download-manager` | v0.4.1 | v0.18.4 | paused |
 | `ks-forge` | v0.2.3 | v0.18.4 | paused |
-| `ks-streamflix` | v1.3.1 | v0.19.0 on `dev` | **active group** (phase 1); **v1.4.0 not released** |
+| `ks-streamflix` | v1.3.1 | v0.20.0 on `dev` | **active group**; **v1.4.0 not released** |
 
 The initial rollout on ks-utility v0.18.4 (no approval needed) finished for seven apps. StreamFlix's `v1.4.0` run stopped at "the tagged commit is not on `main`", so nothing was published. The tag stays (tags are never moved); releasing it needs `main` fast-forwarded to the tagged commit and the run re-run, or a new tag, and waits for the owner's decision now that StreamFlix is in the active group.
 
