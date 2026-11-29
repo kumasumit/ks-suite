@@ -18,10 +18,11 @@ Owner's rules (2026-11-27, group and sessions 2026-11-28), for every Claude sess
 
 ## Sessions and ownership
 
-- **Claude Chat:** architecture, specs, plans, reviews and rule proposals. It never modifies a repository.
+- **The orchestrator session** (owner, 2026-11-29: the only session on Opus 5.5 · medium; it replaces Claude Chat): drafts every spec, plan and architecture decision, and does reviews and rule proposals. It commits to no repository: it sends the files to the owning session.
+- **Repository sessions** (Sonnet 5.5 · medium) implement, test, fix and commit. They commit the orchestrator's spec files unchanged, except for link fixes, and send spec or architecture questions to the orchestrator instead of drafting them. Progress checkpoints, test results and other records of their own work remain theirs to write.
 - **One Claude Code session per repository:** `ks-suite` (the parent: central architecture, governance, standards, dependency coordination and cross-repository decisions; idle unless needed), `ks-utility` (shared utilities), `ks-jaiplayer`, `ks-streamflix`. An app session owns its repository's code, tests, docs, builds, pull requests and releases. Only the owning session changes, builds, tests, commits or releases its repository, with no bypass through subagents, scripts, MCP tools or the GitHub API.
 - Reading another repository is allowed only when needed, targeted and read-only; prefer its specs and contracts.
-- **Models (owner, 2026-11-29):** Sonnet Medium for routine work; Opus Medium for architecture, security and hard investigations. The owner selects model and effort; a session may recommend escalation, never switch.
+- **Models (owner, 2026-11-29):** Sonnet Medium for repository sessions; Opus Medium for the orchestrator's specs and architecture, and for security and hard investigations. The owner selects model and effort; a session may recommend escalation, never switch.
 
 ## Autonomous execution
 
@@ -37,15 +38,15 @@ A need in another repository is written as a handoff, and the requesting session
 
 ## Architecture handoffs
 
-The suite architecture lives in the private repository `kumasumit/ks-suite-private` (owner, 2026-11-29), cloned as `ks-suite-private/` next to `KS-Suite/`: `architecture.md`, its generated `architecture.png`, `decisions.md` and one folder per repository in `apps/`. It is never committed to ks-suite or copied into a public repository, pull request, CI log or artifact, and holds no credentials or keys. Only the KS-Suite session edits it; app sessions send handoffs and may read it. It is owned by the KS-Suite session; each app session owns its detailed docs. A handoff for it states: repository, change, status (one of the page's labels), evidence (commit, pull request or release) and the docs updated. The KS-Suite session reviews it, updates the page, its diagrams, the PNG and the decision history (adding entries, never rewriting them), and runs `node scripts/architecture.mjs save "<what changed>"`: render, check, a commit pushed to the private repository (only while GitHub reports it private) and a verified snapshot in `~/KS-Suite-backups/ks-private/` (a local pre-commit hook from `scripts/install-hooks.sh` also runs `check` and blocks committing the folder). Only public process docs are committed. Routine syncing within an approved spec needs no owner approval; a material architecture change outside one does.
+The suite architecture lives in the private repository `kumasumit/ks-suite-private` (owner, 2026-11-29), cloned as `ks-suite-private/` next to `KS-Suite/`: `architecture.md`, its generated `architecture.png`, `decisions.md` and one folder per repository in `apps/`. It is never committed to ks-suite or copied into a public repository, pull request, CI log or artifact, and holds no credentials or keys. Only the KS-Suite session edits it; app sessions send handoffs and may read it. It is owned by the KS-Suite session; each app session owns its detailed docs. A handoff for it states: repository, change, status (one of the page's labels), evidence (commit, pull request or release) and the docs updated. The orchestrator drafts the page, diagram and decision changes; the KS-Suite session commits those files (decision history: entries are added, never rewritten), renders the PNG and runs `node scripts/architecture.mjs save "<what changed>"`: render, check, a commit pushed to the private repository (only while GitHub reports it private) and a verified snapshot in `~/KS-Suite-backups/ks-private/` (a local pre-commit hook from `scripts/install-hooks.sh` also runs `check` and blocks committing the folder). Only public process docs are committed. Routine syncing within an approved spec needs no owner approval; a material architecture change outside one does.
 
 ## Findings to rules
 
-The owning session documents a finding, with evidence and measurements, in its own repository. Claude Chat classifies it (app, platform, shared module or suite) and proposes a rule only for a verified benefit. After the owner's approval the ks-suite session records it. Other apps adopt it when they become active, never by an automatic rebuild.
+The owning session documents a finding, with evidence and measurements, in its own repository. The orchestrator classifies it (app, platform, shared module or suite) and proposes a rule only for a verified benefit. After the owner's approval the ks-suite session records it. Other apps adopt it when they become active, never by an automatic rebuild.
 
 ## Significant features
 
-Claude Chat writes the spec and plan; the owning session records it, implements, tests and documents it; Claude Chat reviews deviations; then the [release cycle](release-cycle.md) applies unchanged. A documented investigation is not repeated without new evidence.
+The orchestrator writes the spec and plan; the owning session commits them, implements, tests and documents the work; the orchestrator reviews deviations; then the [release cycle](release-cycle.md) applies unchanged. A documented investigation is not repeated without new evidence.
 
 ## Knowledge and context
 

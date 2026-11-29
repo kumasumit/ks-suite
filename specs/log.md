@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Update**: [Working method](working-method.md#sessions-and-ownership), `CLAUDE.md`: owner's rule that all spec, plan and architecture drafting happens in the orchestrator session, replacing Claude Chat's role; repository sessions implement and commit.
+
 * **Update**: [Release cycle](release-cycle.md#macos-apple-silicon-only), [Platform folders](platform-folders.md), [Progress](progress.md#macos-intel-builds-to-remove): macOS builds are Apple Silicon only (owner's decision); what still builds Intel, and the ks-utility handoff.
 
 * **Update**: [Playback engine in ks-utility](plan-playback-library.md#switch-order), [Progress](progress.md): Streamflix switches to the engine before its phase 1 release, JaiPlayer in its next DEV cycle (replaces "after phase 1, before phase 2"); ks-utility's rule exceptions for the engine recorded.

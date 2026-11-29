@@ -38,7 +38,7 @@ HDR handling in `ks-jaiplayer`, the owner's note for its next session (2026-11-2
 
 1. Release 1.12.0 ships HDR tone-mapped to SDR by the app's shader. HDR is not changed before that release.
 2. Completion criterion 1 (HDR colour correct) stays open. To close it: a real HDR film; an HDR check with real content on the Pixel 11 and a real Google TV (installed over adb), confirming the device actually outputs HDR (emulators are not valid for this); true HDR on macOS checked on the owner's HDR TV over HDMI with HDR on, because the Mac's built-in screen is not an XDR display; Windows later.
-3. (This engine work moved to ks-utility on 2026-11-29.) After 1.12.0: macOS route A from the trial (`AVSampleBufferDisplayLayer`), approved by the owner in principle. First a DEV-only "Experimental video output" switch for the owner to judge on the HDR TV, then the full build from Claude Chat's specification. The current shader path stays as the fallback and for Windows.
+3. (This engine work moved to ks-utility on 2026-11-29.) After 1.12.0: macOS route A from the trial (`AVSampleBufferDisplayLayer`), approved by the owner in principle. First a DEV-only "Experimental video output" switch for the owner to judge on the HDR TV, then the full build from the orchestrator's specification. The current shader path stays as the fallback and for Windows.
 4. Routine work on Sonnet Medium.
 
 ## Open handoffs

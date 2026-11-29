@@ -35,6 +35,7 @@ Eight independent apps, each its own git repo, plus `ks-utility`, a repo of gene
 
 ## Working efficiently (keep token use low)
 - One development group at a time: only the active group in `specs/progress.md` (ks-utility, ks-jaiplayer, ks-streamflix) is worked on, one session per repository; all other apps are paused. Each session starts from `specs/index.md`, `specs/progress.md` and its repository's `specs/progress.md`, and records a checkpoint before it ends. See `specs/working-method.md`.
+- Specs, plans and architecture decisions are drafted only in the orchestrator session (Opus 5.5 · medium); repository sessions implement, test and commit, and send spec questions there. See `specs/working-method.md`, "Sessions and ownership".
 - Apps follow `specs/architecture-standards.md`: minimal, local-first, zero-cost, with storage and security matched to each app's class (A sensitive, B persistent, C basic).
 - Markdown first: `specs/` and each app's `progress.md` are the knowledge; keep them short and never turn them into a project of their own. Graphify is optional, used only where it is checked to save tokens (the `graphify` section below applies only then). [graphify](https://github.com/Graphify-Labs/graphify) is a development tool only; it is never a dependency of the code and is never bundled or shipped.
 - One-time setup on a new machine (owner): `uv tool install graphifyy` (the package name has two y's), then `/graphify .` in Claude Code. The setup in `.claude/` is committed; `graphify-out/` is generated and git-ignored.
