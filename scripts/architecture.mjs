@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Keeps the suite architecture page and its PNG in step. The page lives in the private local
-// repository ks-suite-private/, a sibling of the KS-Suite folder (owner, 2026-11-29; KS_PRIVATE_DIR
+// Keeps the suite architecture pages and PNG in step. They live in the private repository
+// ks-suite-private/, a sibling of the KS-Suite folder (owner, 2026-11-29; KS_PRIVATE_DIR
 // overrides), and is never committed to ks-suite.
 // This script holds no architecture content. Deterministic: it validates, renders and flags; it
 // never decides or edits the architecture text.
@@ -11,9 +11,10 @@
 //                                          current main block; every app in site/apps.json is
 //                                          covered; relative links resolve. Exit 1 on a problem
 //   node scripts/architecture.mjs save "<message>"
-//                                          render + check, commit in the private folder's own
-//                                          local git repo (no remote) if anything changed, then
-//                                          snapshot. The step after every architecture update
+//                                          render + check, commit in the private repository if
+//                                          anything changed, push to its remote (only when GitHub
+//                                          reports it PRIVATE), then snapshot. The step after
+//                                          every architecture update
 //   node scripts/architecture.mjs snapshot a git bundle of the private repo, with a SHA-256 file,
 //                                          in ~/KS-Suite-backups/ks-private/ (KS_PRIVATE_BACKUPS
 //                                          overrides); skipped when the newest bundle already has
@@ -124,20 +125,28 @@ function render() {
   console.log(`Rendered ${PNG.slice(ROOT.length + 1)} from the block at line ${main.line}.`);
 }
 
+const pages = () => readdirSync(DIR, { recursive: true }).filter((f) => f.endsWith(".md") && !f.startsWith(".git"));
+
 function check() {
   const md = readFileSync(DOC, "utf8");
   const list = blocks(md);
-  const problems = validate(list);
+  const all = pages().flatMap((p) => blocks(readFileSync(join(DIR, p), "utf8")).map((b) => ({ ...b, line: `${b.line} of ${p}` })));
+  const problems = validate(all);
   try {
     if (stamped(PNG) !== sha(mainBlock(list).src)) problems.push("architecture.png was not rendered from the current main diagram: run `node scripts/architecture.mjs render`.");
   } catch (e) { problems.push(e.message); }
   const registry = JSON.parse(readFileSync(join(ROOT, "site/apps.json"), "utf8")).apps.map((a) => a.repo.split("/")[1]);
-  for (const app of registry) if (!md.includes(`\`${app}\``)) problems.push(`${app} is in site/apps.json but not in architecture.md.`);
-  for (const [, target] of md.matchAll(/\]\((?!https?:|#)([^)#\s]+)(?:#[^)]*)?\)/g)) {
-    if (!existsSync(join(DIR, target))) problems.push(`Broken relative link: ${target}`);
+  for (const app of [...registry, "ks-utility"]) {
+    if (!existsSync(join(DIR, "apps", `${app}.md`))) problems.push(`Missing apps/${app}.md.`);
+    if (!md.includes(`apps/${app}.md`)) problems.push(`architecture.md does not link apps/${app}.md.`);
+  }
+  for (const p of pages()) {
+    for (const [, target] of readFileSync(join(DIR, p), "utf8").matchAll(/\]\((?!https?:|#)([^)#\s]+)(?:#[^)]*)?\)/g)) {
+      if (!existsSync(resolve(DIR, dirname(p), target))) problems.push(`Broken relative link in ${p}: ${target}`);
+    }
   }
   if (problems.length) { problems.forEach((p) => console.error(`::error::${p}`)); process.exit(1); }
-  console.log(`architecture.md: ${list.length} Mermaid blocks valid, PNG current, ${registry.length} registered apps covered.`);
+  console.log(`architecture: ${all.length} Mermaid blocks valid, PNG current, ${registry.length} registered apps and ks-utility covered.`);
 }
 
 // "Recorded state" table rows: | `app` | latest release | ks-utility pin | recorded dev commit | ...
@@ -228,7 +237,23 @@ function save() {
     git("commit", "-q", "-m", process.argv[3] || "Architecture update");
     console.log(`Committed in the private repo: ${git("log", "--oneline", "-1")}`);
   } else console.log("No private changes to commit.");
+  push();
   snapshot();
+}
+
+// Pushes only to a repository GitHub reports as PRIVATE, with the owner account's stored token for
+// this one command (the active gh account is not changed, and the token is never printed or saved).
+function push() {
+  let url;
+  try { url = git("remote", "get-url", "origin"); } catch { console.log("No remote; not pushed."); return; }
+  const m = url.match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?$/);
+  if (!m) throw new Error(`Refusing to push: unexpected remote ${url}`);
+  const [, owner, repo] = m;
+  const env = { ...process.env, GH_TOKEN: run("gh", ["auth", "token", "-u", owner]) };
+  const visibility = run("gh", ["repo", "view", `${owner}/${repo}`, "--json", "visibility", "-q", ".visibility"], { env });
+  if (visibility !== "PRIVATE") throw new Error(`Refusing to push: ${owner}/${repo} is ${visibility}, not PRIVATE.`);
+  run("git", ["-C", DIR, "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "push", "-q", "origin", "main"], { env });
+  console.log(`Pushed to ${owner}/${repo} (PRIVATE).`);
 }
 
 const fileSha = (f) => createHash("sha256").update(readFileSync(f)).digest("hex");

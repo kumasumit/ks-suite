@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Update**: [Working method](working-method.md#architecture-handoffs), [Progress](progress.md): the private architecture docs are in the private repository `ks-suite-private` (off-device copy; the backup risk is closed).
+
 * **Update**: [Progress](progress.md), [Cross-repository relationships](cross-repo.md): ks-jaiplayer 1.13.0 released and its playback module tagged `playback-v1.0.0`.
 
 * **Update**: [Shared conventions](conventions.md), "Published artifacts": every published artifact names the model and effort that made and updated it.
