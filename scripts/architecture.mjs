@@ -51,7 +51,9 @@ function mmdc(src, out, extra = []) {
   try {
     const input = join(dir, "in.mmd");
     writeFileSync(input, src);
-    run(MMDC, ["-q", "-i", input, "-o", out, "-b", "white", ...extra]);
+    // GitHub's Ubuntu 24.04 runners block Chromium's sandbox; the input is this repository's own page.
+    const ci = process.env.CI ? ["-p", join(ROOT, "scripts/puppeteer-ci.json")] : [];
+    run(MMDC, ["-q", "-i", input, "-o", out, "-b", "white", ...ci, ...extra]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
