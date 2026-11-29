@@ -137,8 +137,8 @@ function check() {
   } catch (e) { problems.push(e.message); }
   const registry = JSON.parse(readFileSync(join(ROOT, "site/apps.json"), "utf8")).apps.map((a) => a.repo.split("/")[1]);
   for (const app of [...registry, "ks-utility"]) {
-    if (!existsSync(join(DIR, "apps", `${app}.md`))) problems.push(`Missing apps/${app}.md.`);
-    if (!md.includes(`apps/${app}.md`)) problems.push(`architecture.md does not link apps/${app}.md.`);
+    if (!existsSync(join(DIR, "apps", app, "README.md"))) problems.push(`Missing apps/${app}/README.md.`);
+    if (!md.includes(`apps/${app}/README.md`)) problems.push(`architecture.md does not link apps/${app}/README.md.`);
   }
   for (const p of pages()) {
     for (const [, target] of readFileSync(join(DIR, p), "utf8").matchAll(/\]\((?!https?:|#)([^)#\s]+)(?:#[^)]*)?\)/g)) {
