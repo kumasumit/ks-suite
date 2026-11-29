@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Update**: [Playback engine in ks-utility](plan-playback-library.md), [Progress](progress.md): owner decided a ks-utility release may carry the engine while no app uses it; apps use it in production only after the retest and approval. The open point is closed.
+
 * **Update**: [Playback engine in ks-utility](plan-playback-library.md), `CLAUDE.md`, [Cross-repository relationships](cross-repo.md#app-modules), [Progress](progress.md): owner approved one module, `playback-engine`, and ks-utility's ownership from today (JaiPlayer's copy frozen); fix boundary and hand-over rule added; the whole plan stays a draft with one open point.
 
 * **Update**: [Playback modules in ks-utility](plan-playback-library.md), `CLAUDE.md`, [Cross-repository relationships](cross-repo.md#app-modules), [Progress](progress.md): the plan is a draft again, with the engine as ks-utility modules instead of a ks-media-utility repository; that repository's rules are withdrawn and the ks-utility handoff rewritten.
