@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Update**: `CLAUDE.md`, [Cross-repository relationships](cross-repo.md#shared-libraries), [Shared conventions](conventions.md), [Rule architecture](rule-architecture.md), [Working method](working-method.md#sessions-and-ownership), [Progress](progress.md): rules for ks-media-utility, in force from its `v1.0.0`; migration timing; the ks-utility handoff replaces the app-module one.
+
 * **Update**: [ks-media-utility, the shared playback library](plan-playback-library.md): approved by the owner (gate 1); Streamflix's server FFmpeg out of v1, benchmarks move to the library, a fourth session for the migration only, a new `PlayerError` value stays MAJOR.
 
 * **Update**: [ks-media-utility, the shared playback library](plan-playback-library.md): replaced with the reviewed draft the owner chose; still awaiting approval, three open questions unanswered.

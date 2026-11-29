@@ -50,12 +50,23 @@ graph LR
 
 ## App modules
 
+**Replaced from ks-media-utility `v1.0.0`** by [Shared libraries](#shared-libraries); in force until then.
+
 Owner's rule (2026-11-29): an app may depend on another app's **published reusable module**, never on the whole app. Today the only such module is `ks-jaiplayer`'s playback module (`com.ks.jaiplayer:playback`, with its FFmpeg decoder), used by `ks-streamflix`'s clients; its first tag is `playback-v1.0.0` (2026-11-29).
 
 - **Pinned to a version tag only** (the module's own tag, for example `playback-vX.Y.Z`). A `dev` commit pin is allowed only in a DEV build, exactly as for ks-utility ([Trying ks-utility changes](#trying-ks-utility-changes-in-a-dev-build)); a branch pin never.
 - **How it is added:** the module's repository as a git submodule, included with `includeBuild`, which offers only the module's projects. The submodule copy is never edited: the module's owner changes it, then the host moves its pin.
 - **The contract** is the module's written API ([JaiPlayer playback contract](https://github.com/kumasumit/ks-jaiplayer/blob/playback-v1.0.0/specs/playback-contract.md)); a breaking change is a new major version. The host owns its own screens and logic; the module knows nothing of the host.
 - **Enforcement** belongs in ks-utility's `ks-suite-check` ([Progress](progress.md#open-handoffs)); until it ships, sessions follow this by process.
+
+## Shared libraries
+
+**From ks-media-utility `v1.0.0`** (approved 2026-11-29; until then [App modules](#app-modules) applies). This section then replaces it.
+
+- Two shared libraries: [ks-utility](https://github.com/kumasumit/ks-utility) (generic helpers) and `ks-media-utility` (the playback engine). No app depends on another app's repository.
+- `ks-media-utility` is pinned by `vMAJOR.MINOR.PATCH` tag, as a git submodule at `ks-media-utility/` with `includeBuild("ks-media-utility/kotlin")`, never edited in the app. A `dev` commit only in a DEV build; a branch pin never.
+- A bump workflow moves the pins on each new tag: its own commit, tested, pushed to `dev`, never backwards, never a release. It fails with an issue when an app's toolchain versions differ from the library's.
+- The playback contract moves to `ks-media-utility` and is versioned with its tags. Details: [ks-media-utility plan](plan-playback-library.md).
 
 ## The landing-page card
 Every app repository keeps a `ks-suite.json` at its root: its card on the KS-Suite landing page (name, group, icon, platforms, stack, English and Hindi tagline). The Pages workflow here reads it from the default branch every 4 hours; adding the file to a new repository is all it takes to list the app. Format and rules: [Landing page](landing-page.md#the-app-card-ks-suitejson). When an app changes its platforms or description, it updates its own card.

@@ -21,6 +21,7 @@ Owner's rules (2026-11-27, group and sessions 2026-11-28), for every Claude sess
 - **Claude Chat:** architecture, specs, plans, reviews and rule proposals. It never modifies a repository.
 - **One Claude Code session per repository:** `ks-suite` (the parent: central architecture, governance, standards, dependency coordination and cross-repository decisions; idle unless needed), `ks-utility` (shared utilities), `ks-jaiplayer`, `ks-streamflix`. An app session owns its repository's code, tests, docs, builds, pull requests and releases. Only the owning session changes, builds, tests, commits or releases its repository, with no bypass through subagents, scripts, MCP tools or the GitHub API.
 - Reading another repository is allowed only when needed, targeted and read-only; prefer its specs and contracts.
+- **During the playback migration** ([ks-media-utility plan](plan-playback-library.md)): a `ks-media-utility` session (Sonnet 5.5 · medium) is added as a fourth active session, for the migration only (owner, 2026-11-29), and the active group becomes ks-utility, ks-media-utility, ks-jaiplayer, ks-streamflix. From `v1.0.0` that repository, like every other, is changed only by its owning session; apps ask it by [handoff](#handoffs).
 - **Models (owner, 2026-11-29):** Sonnet Medium for routine work; Opus Medium for architecture, security and hard investigations. The owner selects model and effort; a session may recommend escalation, never switch.
 
 ## Autonomous execution
