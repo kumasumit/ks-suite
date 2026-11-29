@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Update**: [Release cycle](release-cycle.md): one development and approval cycle per approved specification; the owner normally receives only the final DEV candidate.
+
 * **Update**: [Release cycle](release-cycle.md): the owner's two-gate development flow, automated PROD verification, and no Merge button on release pull requests.
 
 * **Update**: [Release cycle](release-cycle.md), "Draft, verify, publish", and [Rule architecture](rule-architecture.md): a production release is a verified draft, published without a rebuild after the owner's approval.

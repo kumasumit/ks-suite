@@ -21,16 +21,17 @@ specification review ─▶ OWNER APPROVAL ─▶ work on dev (all approved feat
 ```
 
 - **Two owner gates** (owner's decision, 2026-11-29): specification approval (what will be built) and final DEV acceptance (the owner tests the final DEV build by hand and approves its promotion to PROD). Between them, sessions decide, fix and retry routine steps without asking.
+- **One cycle per approved specification**, never a separate development and approval cycle for each feature in it. Intermediate DEV builds may be made for automated testing; the owner normally receives only the final, fully tested DEV candidate.
 
 - **Baseline.** `main` holds each app's latest production release (it only fast-forwards at a release, [Branches](#branches)), so `dev` always starts from it. A change for one platform starts from that platform's latest production tag; platforms that share code share `dev`. There are no per-platform branches. "Create a DEV branch" means working on the existing `dev`; only `dev` and `main` exist.
 - **Development.** Every feature, improvement and fix is made and committed on `dev`, never on `main`. Nothing untested reaches `main`.
-- **DEV builds** are made by the release workflow on `dev` for every platform a change touches. They are the DEV variant ([DEV and PROD side by side](#dev-and-prod-side-by-side)), named with app, platform, version and commit (`ks-beam-dev-1.8.0-dev+3f2a1c9-android.apk`), and published as downloadable workflow artifacts, never as a GitHub release or prerelease, so the landing page and the apps' updaters never see them. The owner gets the download links for manual testing.
+- **DEV builds** are made by the release workflow on `dev` for every platform a change touches. They are the DEV variant ([DEV and PROD side by side](#dev-and-prod-side-by-side)), named with app, platform, version and commit (`ks-beam-dev-1.8.0-dev+3f2a1c9-android.apk`), and published as downloadable workflow artifacts, never as a GitHub release or prerelease, so the landing page and the apps' updaters never see them. The owner gets the download links of the final DEV candidate for manual testing.
 - **Testing.** CI and the automated tests pass on `dev`; the owner then installs the DEV build and tests it by hand. What the owner reports is fixed on `dev` and a new DEV build is made, until the owner is satisfied.
 - **Approval.** A production release needs, all together: every requested feature done, every reported release-blocking bug fixed, automated tests green, the owner's manual test done, and the owner's **explicit approval for that app and platform**. Approval for one app or platform never covers another.
 - **Release.** Only after approval: fast-forward `main` to `dev`, CI green on `main`, push the platform tag, the release workflow publishes (steps below), PROD is verified automatically (`SHA256SUMS`, Android signing, the app reports the tag's version with no `-dev`, the release is Latest), `main` is the new baseline, and the owner is notified with the release details.
 - **Never** a production release from unapproved `dev` work, and no automatic production release from an ordinary `dev` commit.
 - **Stale approval:** any change after approval cancels it; the change is tested again and approved again.
-- **DEV build report**, for every affected app and platform when DEV builds are ready: app, platform, DEV version, commit, what changed, automated test results, DEV download link, manual test steps, release pull request link, known issues.
+- **DEV build report**, one consolidated report covering every affected app and platform when the final DEV candidate is ready: app, platform, DEV version, commit, what changed, automated test results, DEV download link, manual test steps, release pull request link, known issues.
 - **No DEV build, no manual test. No manual test, no approval. No approval, no merge. No merge, no production release.**
 
 ### DEV and PROD side by side
