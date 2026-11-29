@@ -60,6 +60,10 @@ A new ks-utility tag moves each app's pin on `dev` the same day ([Cross-reposito
 
 ks-utility changes go through the same DEV, test and approval steps before they are tagged (owner's rule, 2026-11-28): they land on ks-utility's `dev` untagged, the active app pins that `dev` commit and tries it in its DEV build (callers at `@dev`), the owner tests it, approves ks-utility's release pull request, ks-utility is tagged, and the app moves to the tag and back to `@main` before its own production release. A DEV pin never reaches production: a release needs the newest tag. Details: [Trying ks-utility changes in a DEV build](cross-repo.md#trying-ks-utility-changes-in-a-dev-build).
 
+### Draft, verify, publish
+
+Owner's rule (2026-11-29), after JaiPlayer 1.12.0 was published reporting a DEV version; where this page says otherwise, this wins. A production release is built as a **draft**, and its exact files are verified automatically (version equals the tag, production identity and signing, checksums, attestation, updater behaviour). It is published, without a rebuild, only after the checks pass and the owner approves. A failed check discards the draft. The pre-release mark is not part of the normal flow. The checks are to be enforced by code in ks-utility's release workflows ([Kotlin](https://github.com/kumasumit/ks-utility/blob/main/.github/workflows/kotlin-app-release.yml), [Tauri](https://github.com/kumasumit/ks-utility/blob/main/.github/workflows/tauri-app-release-publish.yml)); until a ks-utility tag ships them, sessions follow this by process.
+
 ### Signing and checksums
 
 - **Android and Google TV:** signing with the suite key is mandatory and the release workflow verifies each APK and AAB signature before publishing; a release whose signing or verification fails is blocked. The keystore and its secrets are never replaced or regenerated ([Versioning and signing](versioning-signing.md)).

@@ -1,3 +1,7 @@
+# 2026-11-29
+
+* **Update**: [Release cycle](release-cycle.md), "Draft, verify, publish", and [Rule architecture](rule-architecture.md): a production release is a verified draft, published without a rebuild after the owner's approval.
+
 # 2026-11-28
 
 * **Update**: [Progress](progress.md), ks-jaiplayer: the owner's note on HDR handling for its next session.
