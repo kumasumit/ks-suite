@@ -14,15 +14,20 @@ Every KS-Suite app releases the same way. Version numbers and signing are in [Ve
 Owner's rule (2026-11-27, replacing "build, test, release, no waiting"), for every app and every platform it ships on:
 
 ```
-latest production tag ─▶ dev ─▶ work ─▶ DEV build ─▶ automated tests ─▶ owner's manual test ─▶ fixes … ─▶ owner's approval ─▶ production release
+specification review ─▶ OWNER APPROVAL ─▶ work on dev (all approved features) ─▶ automated tests and code review
+─▶ security and performance checks ─▶ create or update the release PR ─▶ build all affected platforms
+─▶ all checks pass? (no: diagnose, fix, retry) ─▶ final DEV candidate ─▶ one consolidated test report
+─▶ OWNER MANUAL TEST ─▶ OWNER APPROVAL ─▶ merge and release ─▶ automated PROD verification
 ```
 
-- **Baseline.** `main` holds each app's latest production release (it only fast-forwards at a release, [Branches](#branches)), so `dev` always starts from it. A change for one platform starts from that platform's latest production tag; platforms that share code share `dev`. There are no per-platform branches.
+- **Two owner gates** (owner's decision, 2026-11-29): specification approval (what will be built) and final DEV acceptance (the owner tests the final DEV build by hand and approves its promotion to PROD). Between them, sessions decide, fix and retry routine steps without asking.
+
+- **Baseline.** `main` holds each app's latest production release (it only fast-forwards at a release, [Branches](#branches)), so `dev` always starts from it. A change for one platform starts from that platform's latest production tag; platforms that share code share `dev`. There are no per-platform branches. "Create a DEV branch" means working on the existing `dev`; only `dev` and `main` exist.
 - **Development.** Every feature, improvement and fix is made and committed on `dev`, never on `main`. Nothing untested reaches `main`.
 - **DEV builds** are made by the release workflow on `dev` for every platform a change touches. They are the DEV variant ([DEV and PROD side by side](#dev-and-prod-side-by-side)), named with app, platform, version and commit (`ks-beam-dev-1.8.0-dev+3f2a1c9-android.apk`), and published as downloadable workflow artifacts, never as a GitHub release or prerelease, so the landing page and the apps' updaters never see them. The owner gets the download links for manual testing.
 - **Testing.** CI and the automated tests pass on `dev`; the owner then installs the DEV build and tests it by hand. What the owner reports is fixed on `dev` and a new DEV build is made, until the owner is satisfied.
 - **Approval.** A production release needs, all together: every requested feature done, every reported release-blocking bug fixed, automated tests green, the owner's manual test done, and the owner's **explicit approval for that app and platform**. Approval for one app or platform never covers another.
-- **Release.** Only after approval: fast-forward `main` to `dev`, CI green on `main`, push the platform tag, the release workflow publishes (steps below), the published files are checked, `main` is the new baseline, and the owner is notified with the release details.
+- **Release.** Only after approval: fast-forward `main` to `dev`, CI green on `main`, push the platform tag, the release workflow publishes (steps below), PROD is verified automatically (`SHA256SUMS`, Android signing, the app reports the tag's version with no `-dev`, the release is Latest), `main` is the new baseline, and the owner is notified with the release details.
 - **Never** a production release from unapproved `dev` work, and no automatic production release from an ordinary `dev` commit.
 - **Stale approval:** any change after approval cancels it; the change is tested again and approved again.
 - **DEV build report**, for every affected app and platform when DEV builds are ready: app, platform, DEV version, commit, what changed, automated test results, DEV download link, manual test steps, release pull request link, known issues.
@@ -48,7 +53,7 @@ Owner's rule (2026-11-27): a DEV build installs next to the production (PROD) ap
 
 ### The release pull request
 
-When DEV builds are ready, the session opens a pull request from `dev` to `main` listing them (commits, links, test steps) and leaves it open and unmerged while the owner tests; fixes go to `dev` with new DEV builds. The owner's approval of that pull request, or explicit approval in the conversation, is the approval for the platforms it names. A session never merges a release pull request by itself. The session checks that `dev` is still exactly what was tested, then fast-forwards `main` to it (GitHub marks the pull request merged), and tags. `main` still only fast-forwards ([Branches](#branches)).
+When DEV builds are ready, the session opens a pull request from `dev` to `main` listing them (commits, links, test steps) and leaves it open and unmerged while the owner tests; fixes go to `dev` with new DEV builds. The owner's approval of that pull request, or explicit approval in the conversation, is the approval for the platforms it names. A session never merges a release pull request by itself. The session checks that `dev` is still exactly what was tested, then fast-forwards `main` to it (GitHub marks the pull request merged), and tags. `main` still only fast-forwards ([Branches](#branches)). Never use GitHub's Merge button on a release pull request: it adds a merge commit to `main` that `dev` lacks (this delayed JaiPlayer 1.12.1).
 
 ### First release of an app on a platform
 
