@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Update**: [Progress](progress.md#active-group): the owner approved Streamflix's Songs and Photos libraries, after phase 2's desktop clients, Photos first.
+
 * **Update**: [Release cycle](release-cycle.md#windows-releases-as-beta), `CLAUDE.md`, [Progress](progress.md#windows-beta): owner's rule that Windows releases are beta, accepted on CI evidence, until tested on a real machine.
 * **Update**: [Testing](testing.md#real-android-phones-wireless-debugging), [Fast DEV loop](dev-loop.md): test files stay on the devices until the owner says development is complete.
 
