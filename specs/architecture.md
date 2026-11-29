@@ -7,7 +7,7 @@ tags: [architecture, repositories, dependencies, platforms, decisions, overview]
 
 # Suite architecture
 
-The one central architecture reference: read this instead of scanning the repositories. Details stay in each repository's own `specs/` and in the linked suite specs; this page links, it does not copy. Owned by the KS-Suite session ([Keeping it current](#keeping-it-current)). Inventory checked 2026-11-29 against each repository's `dev` ([Recorded state](#recorded-state)).
+The one central architecture reference: read this instead of scanning the repositories. Details stay in each repository's own `specs/` and in the linked suite specs; this page links, it does not copy. Owned by the KS-Suite session ([Keeping it current](#keeping-it-current)). Inventory checked 2026-11-29 (and re-checked by `drift` the same day) against each repository's `dev` ([Recorded state](#recorded-state)).
 
 **Status labels** used everywhere on this page:
 
@@ -166,7 +166,7 @@ flowchart TB
   TS --> L
 ```
 
-Status: v0.19.0 **built ✔** (tagged); on `dev`, v0.20.0 with draft, verify, publish and production rehearsals is **built, awaiting validation** ([kumasumit/ks-utility#1](https://github.com/kumasumit/ks-utility/pull/1)). Spec: [ks-utility specs](https://github.com/kumasumit/ks-utility/blob/dev/specs/index.md).
+Status: v0.20.0 (draft, verify, publish; production rehearsals) **built ✔**, tagged 2026-11-29 after release pull request [kumasumit/ks-utility#1](https://github.com/kumasumit/ks-utility/pull/1); no app has moved to it yet, so its first real release is still to come. Spec: [ks-utility specs](https://github.com/kumasumit/ks-utility/blob/dev/specs/index.md).
 
 ## Cross-repository dependencies
 
@@ -285,7 +285,7 @@ flowchart LR
   CAND --> TEST[owner's manual test]
   TEST --> OK[owner approves exact commit]
   OK --> FF[fast-forward main · tag]
-  FF --> DRAFT["draft · verify files<br/>(ks-utility v0.20.0)"]
+  FF --> DRAFT["draft · verify files<br/>(ks-utility v0.20.0+)"]
   DRAFT --> PUB["publish · PROD verification"]
   PUB --> FINAL[final architecture status update]
 ```
@@ -306,7 +306,7 @@ Existing records are linked, not copied. Status uses the labels above.
 | D6 | 2026-11-28 | ks-utility, apps | ks-utility tagged then tried → tried from `dev` in an app's DEV build first | real-app test before a tag | built ✔ | [Trying ks-utility changes](cross-repo.md#trying-ks-utility-changes-in-a-dev-build) |
 | D7 | 2026-11-29 | ks-streamflix, ks-jaiplayer, ks-suite | Streamflix hands off to the JaiPlayer app → its client plays through JaiPlayer's playback module, by tag only | one engine, no duplicate player; first app-to-app code dependency, needs a central rule and a tag | built, awaiting validation (DEV 1.5.0); rule change **blocked** on the owner's proposal | [ks-streamflix playback engine](https://github.com/kumasumit/ks-streamflix/blob/dev/specs/playback-engine.md), [Progress](progress.md#open-decisions-for-the-owner) |
 | D8 | 2026-11-29 | ks-jaiplayer | — → a versioned playback contract (pinned https, error codes, capability report) | hosts depend only on a written API | built, awaiting validation (`14d4690`) | [Playback contract](https://github.com/kumasumit/ks-jaiplayer/blob/dev/specs/playback-contract.md) |
-| D9 | 2026-11-29 | all, ks-utility | release published directly (1.12.0 shipped reporting a DEV version) → draft, verify the exact files, publish without rebuild | a wrong file cannot go public; one more job per release | built, awaiting validation (ks-utility v0.20.0 on `dev`) | [Draft, verify, publish](release-cycle.md#draft-verify-publish) |
+| D9 | 2026-11-29 | all, ks-utility | release published directly (1.12.0 shipped reporting a DEV version) → draft, verify the exact files, publish without rebuild | a wrong file cannot go public; one more job per release | built ✔ in ks-utility v0.20.0; awaiting its first app release | [Draft, verify, publish](release-cycle.md#draft-verify-publish) |
 | D10 | 2026-11-29 | all | approval per feature → two owner gates, one cycle per approved spec, autonomous work between | fewer interruptions; needs strong automated gates | built ✔ (rule) | [Release cycle](release-cycle.md#dev-test-approval-production), [Autonomous execution](working-method.md#autonomous-execution) |
 | D11 | 2026-11-28 | ks-jaiplayer | HDR tone-mapped in the app's shader on macOS → `AVSampleBufferDisplayLayer` (route A), shader path kept as fallback and for Windows | true HDR on HDR displays | approved, planned (after 1.12.0) | [Progress](progress.md), [macOS playback](https://github.com/kumasumit/ks-jaiplayer/blob/dev/specs/plan-macos-playback.md) |
 
@@ -316,7 +316,7 @@ What this page was last checked against (each app's newest published GitHub rele
 
 | Repo | Latest release | ks-utility pin on dev | Recorded dev commit | Notes |
 |---|---|---|---|---|
-| `ks-jaiplayer` | `v1.12.1` | `v0.19.0` | `14d4690` | release caller at `@dev` for a production rehearsal |
+| `ks-jaiplayer` | `v1.12.1` | `v0.19.0` | `a550ba8` | release caller back at `@main` |
 | `ks-streamflix` | `v1.3.1` | `v0.19.0` | `a07c912` | tag `v1.4.0` never published; JaiPlayer pin `be62c80` |
 | `ks-beam` | `v1.7.2` | `v0.19.0` | `0bf0876` | |
 | `ks-tv-launcher` | `google-tv-v0.12.4` | `v0.19.0` | `00c5270` | |
@@ -324,7 +324,7 @@ What this page was last checked against (each app's newest published GitHub rele
 | `ks-expense-manager` | `android-v0.5.4` | `v0.19.0` | `380efd1` | |
 | `ks-download-manager` | `v0.4.1` | `v0.18.4` | `7e51af5` | behind the newest tag |
 | `ks-forge` | `v0.2.3` | `v0.19.0` | `67fcf56` | |
-| `ks-utility` | `v0.19.0` | — | `d735e0a` | v0.20.0 on `dev`, untagged |
+| `ks-utility` | `v0.20.0` | — | `d735e0a` | tagged 2026-11-29; apps still pin v0.19.0 or older |
 
 ## Keeping it current
 

@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Update**: [Suite architecture](architecture.md), [Release cycle](release-cycle.md), [Rule architecture](rule-architecture.md), [Progress](progress.md): ks-utility v0.20.0 is tagged; JaiPlayer's release caller is back at `@main` (found by the first `drift` run).
+
 * **Update**: [Suite architecture](architecture.md) is the living architecture reference: all eight apps, status labels, focused Mermaid diagrams, current and target Streamflix, decision history D1–D11, recorded state; the PNG is rendered from Mermaid (`scripts/architecture.mjs`, CI `architecture.yml`). [Release cycle](release-cycle.md) and [Working method](working-method.md#architecture-handoffs): architecture handoffs and the final architecture status update.
 
 * **Add**: [Suite architecture](architecture.md), with `architecture.png` rendered from `architecture.svg`.

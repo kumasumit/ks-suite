@@ -28,7 +28,7 @@ Claude Code sessions, one per repository ([Sessions and ownership](working-metho
 | Repository | Session | Phase |
 |---|---|---|
 | `ks-suite` | KS-Suite main | Central governance only; idle unless needed. |
-| `ks-utility` | ks-utility | v0.19.0 released. v0.20.0 (verified draft releases) is on `dev` in release pull request [kumasumit/ks-utility#1](https://github.com/kumasumit/ks-utility/pull/1), not tagged yet. |
+| `ks-utility` | ks-utility | v0.20.0 released 2026-11-29 (verified draft releases, production rehearsals); no app has moved to it yet. |
 | `ks-jaiplayer` | KS JaiPlayer | Release pull request #6 (1.12.0) waits for the owner; details below. |
 | `ks-streamflix` | KS StreamFlix | v1.3.1 in production; `v1.4.0` not released (see [Apps](#apps)). Its approved plan's scope is an open decision. Paused (see the conflict above). |
 
