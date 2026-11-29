@@ -33,3 +33,7 @@ Owner's rule (2026-11-27), for every app: no build on any platform shows a defau
 - **Chrome extension:** its own 16, 32, 48 and 128 px icons in `manifest.json`.
 
 `ks-suite-check` (ks-utility v0.15.0 and later) stops a release that still has a default it can recognise: Android Studio's robot, a Compose Desktop build without `iconFile`, Tauri's template icons. A resized or older copy of a framework logo is caught only by looking at the built app. Each app keeps its icon sources in its repository and checks before a release that no default icon is left in any build. A build that still shows one is a bug, fixed in the next release.
+
+## Published artifacts
+
+Owner's rule (2026-11-29): every artifact a session publishes (page, report, benchmark sheet, review) shows a visible line naming the model and effort that made it, for example "Made by Claude Sonnet 5.5 · medium effort", and each later update adds its own model and effort to a short version-history line. The values come from the session's own session info, never guessed.
