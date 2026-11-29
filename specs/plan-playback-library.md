@@ -7,7 +7,7 @@ tags: [plan, playback, shared-code, ks-utility]
 
 # Playback engine in ks-utility
 
-**Status:** draft, awaiting the owner's approval of the whole plan (replaces the approved ks-media-utility plan, 2026-11-29). **Already approved by the owner, 2026-11-29, and in force now:** the module name `playback-engine` the [ownership change](#ownership-from-2026-11-29) and that a ks-utility release may carry the engine while no app uses it (D6). No app's pins or dependencies change until the migration, and today's [App modules](cross-repo.md#app-modules) rule applies to them. Revised by Claude Sonnet 5.5, 2026-11-29, from Claude Opus 5.5's plan.
+**Status:** draft, awaiting the owner's approval of the whole plan (replaces the approved ks-media-utility plan, 2026-11-29). **Already approved by the owner, 2026-11-29, and in force now:** the module name `playback-engine`, the [ownership change](#ownership-from-2026-11-29) with its [rule exceptions](#rule-exceptions-in-ks-utility), the [switch order](#switch-order), and that a ks-utility release may carry the engine while no app uses it (D6). No app's pins or dependencies change until it switches, and today's [App modules](cross-repo.md#app-modules) rule applies to them. Revised by Claude Sonnet 5.5, 2026-11-29, from Claude Opus 5.5's plan.
 
 ## Why
 
@@ -25,7 +25,7 @@ tags: [plan, playback, shared-code, ks-utility]
 | D3 | **Scope is the playback engine** (table below). Anything only one app needs stays in that app. |
 | D4 | The public API is the **[playback contract](https://github.com/kumasumit/ks-jaiplayer/blob/playback-v1.0.0/specs/playback-contract.md)**, which keeps its own version number (now 1), separate from ks-utility's tags. |
 | D5 | The module depends on no app repository, and on no other ks-utility code unless a later change needs it. |
-| D6 | A ks-utility release **may carry the engine, not yet retested, while no app uses it**, once an app without it is proven to build unchanged (D2). An app uses it in production only after both apps pass a DEV retest and the owner approves (owner, 2026-11-29). |
+| D6 | A ks-utility release **may carry the engine, not yet retested, while no app uses it**, once an app without it is proven to build unchanged (D2). **Each app** uses it in production only after its own DEV retest and the owner's approval (owner, 2026-11-29; [switch order](#switch-order)). |
 | D7 | Streamflix's server-side FFmpeg is **out of scope** for v1 (owner, 2026-11-29). |
 | D8 | Engine benchmarks **move with the engine**, to ks-utility (owner, 2026-11-29). |
 | D9 | The fourth session the owner allowed for the migration is **no longer needed**: the ks-utility session owns the engine. |
@@ -36,8 +36,29 @@ Owner's decision, in force now:
 
 - **ks-utility owns the engine.** It brings the code over with its history onto its `dev`, untagged, and every engine fix is made there.
 - **JaiPlayer's copy is frozen.** Its open engine work (such as the macOS HDR output) moves to ks-utility.
-- **Streamflix stays on `playback-v1.0.0`** until phase 1 is released. Both apps switch after that, before phase 2, through a DEV retest and the owner's approval.
-- **If the phase 1 test finds an engine bug,** ks-utility fixes it and Streamflix switches early, with the same retest and approval.
+- **Streamflix switches first,** before its phase 1 release; **JaiPlayer** in its own next DEV cycle ([switch order](#switch-order)).
+
+## Switch order
+
+Owner's decision, 2026-11-29 ("Yes, switch first", so that phase 1 testing is not done twice), as relayed by the orchestrator session. It replaces "after phase 1, before phase 2".
+
+1. Streamflix finishes the phase 1 tests that don't involve playback on the current DEV build.
+2. Streamflix switches to `playback-engine` (a ks-utility `dev` pin) in its next DEV build, and the owner tests playback once, there.
+3. ks-utility is tagged after the owner approves its release pull request. Streamflix moves to the tag and releases phase 1 with the owner's approval.
+
+JaiPlayer switches in its own next DEV cycle.
+
+## Rule exceptions in ks-utility
+
+Granted by the owner for `kotlin/playback-engine` only ("Yes, move it now", 2026-11-29, in the ks-utility session); every other part of ks-utility keeps its rules. ks-utility records them in its `CLAUDE.md`.
+
+| ks-utility rule | Exception for the engine |
+|---|---|
+| No third-party dependencies | Media3, Compose, coroutines, JNA, libVLC, FFmpeg |
+| No Android SDK | It is an Android and desktop module |
+| No network | It plays streams, runs the loopback proxy, and its build downloads libVLC and FFmpeg |
+| Generic, drop-in helpers only | It is larger than a helper, and Android and desktop hosts set up their builds for it |
+| MIT licence | The FFmpeg decoder code is LGPL 2.1; its folder keeps that licence and its notices |
 
 ## Where a fix goes
 
@@ -82,7 +103,7 @@ Owner's decision, in force now:
 
 - ks-utility's rules, unchanged: at most one tag a day (an urgent security fix excepted), never moved, changes collected on `dev`, apps moved by the existing [bump](cross-repo.md#moving-to-a-new-ks-utility-tag).
 - **DEV first:** an app tries a playback change by pinning a ks-utility `dev` commit in a DEV build ([how](cross-repo.md#trying-ks-utility-changes-in-a-dev-build)).
-- **Once an app uses the engine, a ks-utility release in which `playback-engine` changed needs the Pixel and TV checks (HDR, Dolby) before the owner approves it.** Emulators can't show either. Before that, the checks happen in the migration's retest (D6).
+- **Once an app uses the engine, a ks-utility release in which `playback-engine` changed needs the Pixel and TV checks (HDR, Dolby) before the owner approves it.** Emulators can't show either. This includes the first release Streamflix uses: the checks belong to its playback test ([switch order](#switch-order), step 2).
 
 ## Tests and benchmarks
 
@@ -97,19 +118,19 @@ Owner's decision, in force now:
 
 ## Migration
 
-Steps 1 to 3 start now, under the approved ownership change; steps 4 to 7 follow the timing below and need the whole plan's approval.
+Steps 1 to 3 started under the approved ownership change; steps 4 to 7 follow the [switch order](#switch-order).
 
 1. JaiPlayer freezes its copy and hands its open engine work to ks-utility, so nothing is half-moved.
 2. ks-utility brings `shared/playback`, `shared/ffmpeg`, the libVLC script and the playback specs onto its `dev`, untagged, **with their git history** (filtered from a fresh clone; ks-jaiplayer's history is not rewritten), as one module, and makes it build there.
 3. Rename the packages `com.ks.jaiplayer` → `com.ks.utility.playbackengine` in a commit of its own, with no other change, so the diff shows only names. Engine fixes follow.
-4. JaiPlayer removes its modules; Streamflix drops the `ks-jaiplayer` submodule. Both depend on `playback-engine` at the same ks-utility `dev` commit, and each runs a DEV build.
-5. One combined retest: Dolby 5.1, HDR, subtitles and audio tracks, resume, and pinned playback, on the Pixel, the TV and the Mac (Windows by CI).
-6. After the owner's approval: ks-utility is released and tagged if the apps' commit is not yet in a tag, both apps move to that tag, then each is released with its own approval.
+4. Streamflix drops the `ks-jaiplayer` submodule, depends on `playback-engine` at a ks-utility `dev` commit, and runs a DEV build.
+5. Its playback retest: Dolby 5.1, HDR, subtitles and audio tracks, resume, and pinned playback, on the Pixel, the TV and the Mac (Windows by CI).
+6. After the owner approves ks-utility's release pull request, ks-utility is tagged; Streamflix moves to the tag and releases phase 1 with the owner's approval. JaiPlayer then, in its next DEV cycle, removes its modules, depends on the engine, runs the same retest, and releases with its own approval.
 7. Retire `playback-v*`: no new tags. `playback-v1.0.0` stays, so old releases still build.
 
-**Rollback:** until step 6, both apps can return to `playback-v1.0.0` with one commit each (JaiPlayer restores its modules, Streamflix its submodule); fixes made in ks-utility since the move would be lost to them. A tag made before the retest may contain the engine, but no app uses it (D6), so it needs no rollback.
+**Rollback:** until its release, each app can return to `playback-v1.0.0` with one commit (JaiPlayer restores its modules, Streamflix its submodule); it would lose the fixes made in ks-utility since the move and, for Streamflix, need the playback tests again. A tag may contain the engine before an app has retested it, but that app does not use it in production (D6).
 
-**Done when:** both apps build playback only from ks-utility's `playback-engine`, neither has the other's repository as a dependency, the retest passed on real devices, both apps use it from a ks-utility tag, an app that does not use it builds unchanged, and `ks-suite-check` enforces the rules.
+**Done when:** both apps build playback only from ks-utility's `playback-engine`, neither has the other's repository as a dependency, each app's retest passed on real devices, both apps use it from a ks-utility tag, an app that does not use it builds unchanged, and `ks-suite-check` enforces the rules.
 
 ## Sessions and order
 
@@ -126,15 +147,16 @@ Steps 1 to 3 start now, under the approved ownership change; steps 4 to 7 follow
 
 ## Timing
 
-The code move and fixes in ks-utility start now. The apps switch **after Streamflix phase 1 is released**, before **phase 2** (desktop client players) starts, so phase 2 builds on the engine from day one. Streamflix's current DEV test is not touched unless it finds an engine bug.
+The code move and fixes in ks-utility started on 2026-11-29. Streamflix switches within phase 1 ([switch order](#switch-order)), so phase 2 (desktop client players) builds on the engine from day one; JaiPlayer follows in its next DEV cycle. The current DEV build is used only for the tests that don't involve playback.
 
 ## Costs and risks
 
 | Cost or risk | Mitigation |
 |---|---|
-| A migration and a full retest of two apps | One combined cycle, renames only, rollback until tagged |
+| A migration, and a playback retest of each app | One retest per app, renames in their own commit, rollback until release |
 | Heavy Android and native build parts slow or break other apps | D2, proven before the first release; path-filtered CI |
-| Until the switch, fixes reach no released app | Streamflix switches early on a phase 1 engine bug; ks-utility releases are not held back (D6) |
+| Phase 1's release now waits for a ks-utility release with the engine | Playback tested once, on the engine |
+| Until JaiPlayer switches, fixes don't reach its released app | ks-utility releases are not held back (D6) |
 | A playback change makes a ks-utility tag that moves every app, and waits for device checks with other ks-utility changes | One tag a day; a failing playback check holds only changes not yet released, so keep unready playback work off `dev` |
 | A change for one app breaks the other | Contract versioning, API checks in CI, a sample host, tests in both apps |
 | The engine grows app logic | The scope table is the limit; one-app needs stay in that app |

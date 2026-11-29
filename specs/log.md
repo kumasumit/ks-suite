@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Update**: [Playback engine in ks-utility](plan-playback-library.md#switch-order), [Progress](progress.md): Streamflix switches to the engine before its phase 1 release, JaiPlayer in its next DEV cycle (replaces "after phase 1, before phase 2"); ks-utility's rule exceptions for the engine recorded.
+
 * **Update**: [Release cycle](release-cycle.md#fast-dev-builds), [Progress](progress.md#dev-build-times), `CLAUDE.md`: owner's rule for fast DEV builds (5 minutes with warm caches), in force now.
 
 * **Update**: [Playback engine in ks-utility](plan-playback-library.md), [Progress](progress.md): owner decided a ks-utility release may carry the engine while no app uses it; apps use it in production only after the retest and approval. The open point is closed.
