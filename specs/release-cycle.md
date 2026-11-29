@@ -56,6 +56,14 @@ Owner's rule (2026-11-27): a DEV build installs next to the production (PROD) ap
 - **Updates:** a DEV build checks only for DEV builds or not at all; it never offers a production file.
 - **Checks:** side-by-side install is checked on the emulators and the Mac where possible; on a real phone, TV or Windows PC it is reported as pending the owner's check, never claimed.
 
+### macOS: Apple Silicon only
+
+Owner's decision (2026-11-29, "remove intel from dev as well as in prod", as relayed by the orchestrator session), in force now for every app: **macOS builds are Apple Silicon (arm64) only**, DEV and production. No Intel or universal Mac build is made.
+
+- Past releases stay as they are, Intel files included.
+- An existing Intel install keeps its last version, and its updater must never offer it an arm64 build. ks-utility's updater skips a file named for arm64 on an Intel Mac, so every Mac file keeps `arm64` in its name (a `.dmg` naming no architecture would be offered to Intel).
+- What still builds Intel is listed in [Progress](progress.md#macos-intel-builds-to-remove).
+
 ### Fast DEV builds
 
 Owner's rule (2026-11-29), in force now.

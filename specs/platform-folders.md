@@ -31,6 +31,7 @@ Every app repository has the same three platform groups in its root, with the sa
 - Code used by two or more platforms of the same app goes in `shared/` in the repository root. It is written once and never copied between platform folders. The name is fixed: `shared/` in every app repository, nothing else.
 - A platform folder then holds only what is specific to that platform: its entry point, packaging, signing and platform-only code.
 - An app with one target has no `shared/` folder; all its code is in its one platform folder.
+- `desktop/mac` builds **Apple Silicon (arm64) only**, DEV and production ([Release cycle](release-cycle.md#macos-apple-silicon-only), owner, 2026-11-29).
 - A new platform is added to every app repository at once, by changing this spec first. No repository adds, renames or removes a platform folder on its own.
 
 ## Three layers
