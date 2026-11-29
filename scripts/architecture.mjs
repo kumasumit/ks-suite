@@ -239,7 +239,7 @@ function verify(bundle) {
   if (!existsSync(sumFile)) throw new Error(`Missing ${sumFile}.`);
   const want = readFileSync(sumFile, "utf8").split(/\s+/)[0];
   if (fileSha(bundle) !== want) throw new Error(`Checksum mismatch: ${bundle}`);
-  run("git", ["bundle", "verify", "-q", bundle]);
+  run("git", ["-C", ROOT, "bundle", "verify", "-q", bundle]); // needs a repository as its working folder
 }
 
 function isoWeek(day) { // day: YYYYMMDD
