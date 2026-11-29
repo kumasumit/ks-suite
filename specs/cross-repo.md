@@ -58,7 +58,7 @@ Owner's rule (2026-11-29): an app may depend on another app's **published reusab
 - **Enforcement** belongs in ks-utility's `ks-suite-check` ([Progress](progress.md#open-handoffs)); until it ships, sessions follow this by process.
 
 ## The landing-page card
-Every app repository keeps a `ks-suite.json` at its root: its card on the KS-Suite landing page (name, group, icon, platforms, stack, English and Hindi tagline). The Pages workflow here reads it from the default branch every hour; adding the file to a new repository is all it takes to list the app. Format and rules: [Landing page](landing-page.md#the-app-card-ks-suitejson). When an app changes its platforms or description, it updates its own card.
+Every app repository keeps a `ks-suite.json` at its root: its card on the KS-Suite landing page (name, group, icon, platforms, stack, English and Hindi tagline). The Pages workflow here reads it from the default branch once a day; adding the file to a new repository is all it takes to list the app. Format and rules: [Landing page](landing-page.md#the-app-card-ks-suitejson). When an app changes its platforms or description, it updates its own card.
 
 ## Changes across repositories
 
