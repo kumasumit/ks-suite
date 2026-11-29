@@ -35,6 +35,10 @@ Owner's standard (2026-11-29). Approve once, implement everything approved, test
 
 A need in another repository is written as a handoff, and the requesting session waits for the owning session. A handoff states: source, target, responsible session, requirement, reason and evidence, expected interface or behaviour, acceptance criteria, dependency or version, blockers, and next action. Open handoffs are listed in [Progress](progress.md#open-handoffs).
 
+## Architecture handoffs
+
+[Suite architecture](architecture.md) is owned by the KS-Suite session; each app session owns its detailed docs. A handoff for it states: repository, change, status (one of the page's labels), evidence (commit, pull request or release) and the docs updated. The KS-Suite session reviews it, updates the page, its diagrams, the PNG and the decision history, runs `node scripts/architecture.mjs check`, and commits. Routine syncing within an approved spec needs no owner approval; a material architecture change outside one does.
+
 ## Findings to rules
 
 The owning session documents a finding, with evidence and measurements, in its own repository. Claude Chat classifies it (app, platform, shared module or suite) and proposes a rule only for a verified benefit. After the owner's approval the ks-suite session records it. Other apps adopt it when they become active, never by an automatic rebuild.

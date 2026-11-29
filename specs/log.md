@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Update**: [Suite architecture](architecture.md) is the living architecture reference: all eight apps, status labels, focused Mermaid diagrams, current and target Streamflix, decision history D1–D11, recorded state; the PNG is rendered from Mermaid (`scripts/architecture.mjs`, CI `architecture.yml`). [Release cycle](release-cycle.md) and [Working method](working-method.md#architecture-handoffs): architecture handoffs and the final architecture status update.
+
 * **Add**: [Suite architecture](architecture.md), with `architecture.png` rendered from `architecture.svg`.
 
 * **Update**: the suite's development, testing and release standard in [Release cycle](release-cycle.md), [Working method](working-method.md#autonomous-execution) and [Cross-repository relationships](cross-repo.md); [Progress](progress.md): JaiPlayer first, Streamflix paused, with a conflict to resolve.
