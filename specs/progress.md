@@ -73,6 +73,15 @@ The initial rollout on ks-utility v0.18.4 (no approval needed) finished for seve
 
 Paused apps' own to-dos (the DEV variant, clean PROD data, the approval wording in their docs) are in each app's notes and are picked up when the app becomes active.
 
+## DEV build times
+
+Latest wall-clock time of a DEV build; target 5 minutes with warm caches ([Fast DEV builds](release-cycle.md#fast-dev-builds)). Baseline measured 2026-11-29, as reported by the orchestrator session.
+
+| App | Latest DEV build | Notes |
+|---|---|---|
+| `ks-streamflix` | about 13 min | macOS 12, Windows 13, Android 11; CI 18 min on Windows |
+| `ks-jaiplayer` | 2–24 min | local Mac loop (tests, build, install) 20 s with warm caches |
+
 ## Owner steps pending
 
 - **DEV keystore:** create it and add `DEV_KEYSTORE_BASE64`, `DEV_KEYSTORE_PASSWORD`, `DEV_KEY_ALIAS`, `DEV_KEY_PASSWORD` to each Kotlin app repository ([Release cycle](release-cycle.md#dev-and-prod-side-by-side)). Needed before that app's DEV builds can be signed.

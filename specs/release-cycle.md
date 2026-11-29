@@ -56,6 +56,17 @@ Owner's rule (2026-11-27): a DEV build installs next to the production (PROD) ap
 - **Updates:** a DEV build checks only for DEV builds or not at all; it never offers a production file.
 - **Checks:** side-by-side install is checked on the emulators and the Mac where possible; on a real phone, TV or Windows PC it is reported as pending the owner's check, never claimed.
 
+### Fast DEV builds
+
+Owner's rule (2026-11-29), in force now.
+
+- **Target:** with warm caches, a DEV build takes **5 minutes or less from push to installable artifacts**, for every app and platform. A first run that only fills the caches is exempt. A DEV build over the target is a bug for the repository's session to fix: generic causes in ks-utility's shared workflows, app causes in the app.
+- **Local first:** a fix is tried locally: build on the machine, install on the Mac and over adb on the Pixel and TV, and run the affected tests. Pushes are batched, one per test round, not one per fix. Each round has one CI DEV build, and the owner accepts that CI build of the exact commit, never a local one.
+- **How:** superseded `dev` runs are cancelled (`concurrency` with `cancel-in-progress`); Gradle build and configuration caches; native pieces built from pinned sources are cached **in DEV builds only** (production builds compile them from source); no test suite runs twice for the same commit (CI and the DEV build); jobs run in parallel; path filters, so a change builds only what it touches.
+- **Never at the cost of checks:** no weakened test, signing or verification. Production builds keep every gate and build from clean sources.
+- **Measured:** each DEV build report gives its wall-clock time and its slowest job, and the progress files record the latest time per app ([suite](progress.md#dev-build-times)).
+- **Who:** the ks-utility session does the shared part, each app session its own.
+
 ### The release pull request
 
 The session keeps one pull request from `dev` to `main`, never a replacement one, up to date with the description, acceptance-criteria tracking, test results, CI and review fixes, docs and DEV artifact links, and leaves it open and unmerged while the owner tests. The owner's approval of that pull request, or explicit approval in the conversation, naming the exact tested commit, is the approval for the platforms it names. A session never merges a release pull request without that approval: it checks that `dev` is still exactly what was approved, then fast-forwards `main` to it (GitHub marks the pull request merged), and tags. `main` still only fast-forwards ([Branches](#branches)). Never use GitHub's Merge button on a release pull request: it adds a merge commit to `main` that `dev` lacks (this delayed JaiPlayer 1.12.1).
