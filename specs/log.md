@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Update**: [Progress](progress.md#active-group): the owner approved Streamflix's phase 2 plan: five release trains after phase 1.
+
 * **Update**: [Progress](progress.md#active-group): Streamflix's Photos library is part of phase 1 (owner's decision); desktop Photos screens with phase 2, Songs after phase 2.
 
 * **Update**: [Progress](progress.md#private-reference-files), `.gitignore`: `references.md` files are private and ignored by public repositories.
