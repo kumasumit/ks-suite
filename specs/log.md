@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Creation**: [ks-media, the shared playback engine](plan-ks-media.md): draft plan, awaiting the owner's approval; no rule, repository or pin changes.
+
 * **Update**: [Working method](working-method.md#architecture-handoffs): the private architecture repository has one folder per repository.
 
 * **Update**: [Working method](working-method.md#architecture-handoffs), [Progress](progress.md): the private architecture docs are in the private repository `ks-suite-private` (off-device copy; the backup risk is closed).
