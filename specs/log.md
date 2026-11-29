@@ -1,5 +1,8 @@
 # 2026-11-29
 
+* **Update**: [Release cycle](release-cycle.md#windows-releases-as-beta), `CLAUDE.md`, [Progress](progress.md#windows-beta): owner's rule that Windows releases are beta, accepted on CI evidence, until tested on a real machine.
+* **Update**: [Testing](testing.md#real-android-phones-wireless-debugging), [Fast DEV loop](dev-loop.md): test files stay on the devices until the owner says development is complete.
+
 * **Update**: [Size, start-up and CPU budgets](performance-budgets.md), [Fast DEV loop](dev-loop.md), [Release cycle](release-cycle.md#fast-dev-builds), [Progress](progress.md#speed-and-size): the owner approved both; the DEV loop is in force, budget measuring may start now, the rest and ks-utility's modules plan after Streamflix phase 1.
 
 * **Creation**: [Size, start-up and CPU budgets](performance-budgets.md) and [Fast DEV loop](dev-loop.md): drafts from the orchestrator session, awaiting the owner's approval; [Release cycle](release-cycle.md#fast-dev-builds) points to the loop.

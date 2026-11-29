@@ -117,7 +117,7 @@ When a session tests on the owner's Android phone over wireless debugging (adb):
   `adb shell settings put system screen_off_timeout 2147483647` and `adb shell svc power stayon true`.
 - When testing ends, or wireless debugging is turned off: back to **5 minutes**, and stay-awake off:
   `adb shell settings put system screen_off_timeout 300000` and `adb shell svc power stayon false`.
-- Also when testing ends: remove the session's test files, apps and builds from the phone, and leave the apps it used as they were.
+- Test files stay on the Mac, phones and TVs while development of the active apps goes on (owner, 2026-11-29). Each session lists the files it puts on each device (path, device, date) in its repository's `specs/progress.md`. Only after the owner says development is complete for those apps does the session remove the files on its list, and the test apps and builds it installed. Anything that was on a device before is never removed; if unsure, a file stays.
 - Set `ANDROID_SERIAL` to the phone's serial, and only one session uses the phone at a time; the others wait until it says it is done.
 
 ## What cannot be tested from the Mac

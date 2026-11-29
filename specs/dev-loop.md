@@ -58,7 +58,7 @@ So one full round, from the owner's bug report to the next build on the devices,
 
 - When the DEV build is ready, the app's session downloads it, installs it on the Mac, Pixel and TV in parallel, opens it once, and only then tells the owner.
 - The message to the owner is one short list: what changed this round, and only the tests the owner must do, each with a rough time. The tests the session already ran are ticked in the app's progress file and on its progress page.
-- Test files stay on the devices while development goes on ([device test files](working-method.md)).
+- Test files stay on the devices while development goes on ([device test files](testing.md#real-android-phones-wireless-debugging)).
 
 ## When a target is missed
 

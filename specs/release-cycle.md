@@ -84,6 +84,18 @@ The session keeps one pull request from `dev` to `main`, never a replacement one
 
 The first production release of an app on a platform (a new app, or an existing app adding a platform) needs no manual test beforehand: a stable implementation, green automated tests and build checks, and the required signing are enough, and it needs no separate approval. Every later release of that app on that platform follows the full rule above.
 
+### Windows releases as beta
+
+Owner's rule (2026-11-29), for every app with a Windows version.
+
+- Until the owner has tested an app's Windows build by hand on a real Windows machine, its Windows release is a **beta**, accepted on CI evidence instead of the owner's manual test.
+- **CI evidence:** the automated tests pass on the Windows runner; the installer (`.msi` or `.exe`) is built, installs, starts and uninstalls cleanly there; and the app's own start checks pass (for Streamflix: TLS on the network port with no plain HTTP, start at login, the bundled FFmpeg).
+- **Labelled "Beta"** for Windows in the release notes and on the landing page. Otherwise it is a normal release: not a GitHub pre-release, with the same signing rules, `SHA256SUMS`, draft-verify-publish, and the updater offering it as usual.
+- **The owner still approves** the release of that exact commit and platform.
+- **Open item:** each app's `specs/progress.md` lists "Windows: the owner's hands-on test on a real Windows machine" as open. Windows stays beta until that test passes, and then follows the normal manual test.
+- macOS, Android and Google TV are accepted by the owner's manual test as usual.
+- For Windows, this replaces the requirement of hands-on Windows validation before a production release in the Streamflix architecture review.
+
 ### A new ks-utility version
 
 A new ks-utility tag moves each app's pin on `dev` the same day ([Cross-repository relationships](cross-repo.md#moving-to-a-new-ks-utility-tag)), with the compatibility and regression tests, and a DEV build where the app changes. It never starts a production release by itself: that waits for the owner's manual test and approval like any other change. Every release records the exact ks-utility version it was built on (in the release notes). The one exception was the initial rollout of 2026-11-27, when every app released on ks-utility v0.18.4 without a separate approval.
