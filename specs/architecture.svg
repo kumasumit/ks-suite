@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Source of architecture.png; how to regenerate it is in architecture.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000" font-family="Helvetica, Arial, sans-serif">
+<rect width="1400" height="1000" fill="#ffffff"/>
+<text x="700" y="42" font-size="30" fill="#1f2933" text-anchor="middle" font-weight="bold">KS-Suite architecture</text>
+<rect x="40" y="70" width="640" height="90" rx="10" fill="#f0f4f8" stroke="#627d98" stroke-width="2"/>
+<text x="360" y="107" font-size="22" fill="#1f2933" text-anchor="middle" font-weight="bold">ks-suite (parent repository)</text>
+<text x="360" y="137" font-size="18" fill="#1f2933" text-anchor="middle">Central specs, standards, coordination. No app code.</text>
+<rect x="720" y="70" width="640" height="90" rx="10" fill="#e3f9e5" stroke="#2f8132" stroke-width="2"/>
+<text x="1040" y="107" font-size="22" fill="#1f2933" text-anchor="middle" font-weight="bold">ks-utility</text>
+<text x="1040" y="137" font-size="18" fill="#1f2933" text-anchor="middle">Generic shared code, release workflows, ks-suite-check</text>
+<path d="M1040 160 V200" fill="none" stroke="#2f8132" stroke-width="2.5"/>
+<path d="M525 200 H1210" fill="none" stroke="#2f8132" stroke-width="2.5"/>
+<path d="M525 200 V228" fill="none" stroke="#2f8132" stroke-width="2.5"/>
+<polygon points="518,228 532,228 525,240" fill="#2f8132"/>
+<path d="M1210 200 V228" fill="none" stroke="#2f8132" stroke-width="2.5"/>
+<polygon points="1203,228 1217,228 1210,240" fill="#2f8132"/>
+<text x="780" y="189" font-size="17" fill="#2f8132" text-anchor="middle" font-weight="bold">pinned to a version tag</text>
+<rect x="40" y="240" width="990" height="370" rx="10" fill="#f7faff" stroke="#9fb3c8" stroke-width="2"/>
+<text x="60" y="274" font-size="19" fill="#1f2933" text-anchor="start" font-weight="bold">Kotlin apps: git submodule ks-utility/</text>
+<rect x="1050" y="240" width="320" height="370" rx="10" fill="#fdf2f8" stroke="#9f4a78" stroke-width="2"/>
+<text x="1210" y="274" font-size="19" fill="#1f2933" text-anchor="middle" font-weight="bold">Tauri apps: git dependencies</text>
+<rect x="60" y="300" width="300" height="105" rx="10" fill="#fff8e1" stroke="#b7791f" stroke-width="2"/>
+<text x="210" y="331" font-size="21" fill="#1f2933" text-anchor="middle" font-weight="bold">ks-jaiplayer</text>
+<text x="210" y="360" font-size="16" fill="#1f2933" text-anchor="middle">Android · Google TV · Mac · Windows</text>
+<text x="210" y="387" font-size="16" fill="#52606d" text-anchor="middle">class C</text>
+<rect x="385" y="300" width="300" height="105" rx="10" fill="#fff8e1" stroke="#b7791f" stroke-width="2"/>
+<text x="535" y="331" font-size="21" fill="#1f2933" text-anchor="middle" font-weight="bold">ks-streamflix</text>
+<text x="535" y="360" font-size="16" fill="#1f2933" text-anchor="middle">Android · Google TV · Mac · Windows</text>
+<text x="535" y="387" font-size="16" fill="#52606d" text-anchor="middle">class B</text>
+<rect x="710" y="300" width="300" height="105" rx="10" fill="#ffffff" stroke="#486581" stroke-width="2"/>
+<text x="860" y="331" font-size="21" fill="#1f2933" text-anchor="middle" font-weight="bold">ks-beam</text>
+<text x="860" y="360" font-size="16" fill="#1f2933" text-anchor="middle">Android · Google TV · Mac · Windows</text>
+<text x="860" y="387" font-size="16" fill="#52606d" text-anchor="middle">class C</text>
+<rect x="60" y="470" width="300" height="105" rx="10" fill="#ffffff" stroke="#486581" stroke-width="2"/>
+<text x="210" y="501" font-size="21" fill="#1f2933" text-anchor="middle" font-weight="bold">ks-tv-launcher</text>
+<text x="210" y="530" font-size="16" fill="#1f2933" text-anchor="middle">Google TV</text>
+<text x="210" y="557" font-size="16" fill="#52606d" text-anchor="middle">class B</text>
+<rect x="385" y="470" width="300" height="105" rx="10" fill="#ffffff" stroke="#486581" stroke-width="2"/>
+<text x="535" y="501" font-size="21" fill="#1f2933" text-anchor="middle" font-weight="bold">ks-vault</text>
+<text x="535" y="530" font-size="16" fill="#1f2933" text-anchor="middle">Android</text>
+<text x="535" y="557" font-size="16" fill="#52606d" text-anchor="middle">class A</text>
+<rect x="710" y="470" width="300" height="105" rx="10" fill="#ffffff" stroke="#486581" stroke-width="2"/>
+<text x="860" y="501" font-size="21" fill="#1f2933" text-anchor="middle" font-weight="bold">ks-expense-manager</text>
+<text x="860" y="530" font-size="16" fill="#1f2933" text-anchor="middle">Android</text>
+<text x="860" y="557" font-size="16" fill="#52606d" text-anchor="middle">class A</text>
+<rect x="1060" y="300" width="300" height="105" rx="10" fill="#ffffff" stroke="#486581" stroke-width="2"/>
+<text x="1210" y="331" font-size="21" fill="#1f2933" text-anchor="middle" font-weight="bold">ks-download-manager</text>
+<text x="1210" y="360" font-size="16" fill="#1f2933" text-anchor="middle">Mac · Windows · Chrome</text>
+<text x="1210" y="387" font-size="16" fill="#52606d" text-anchor="middle">class C</text>
+<rect x="1060" y="470" width="300" height="105" rx="10" fill="#ffffff" stroke="#486581" stroke-width="2"/>
+<text x="1210" y="501" font-size="21" fill="#1f2933" text-anchor="middle" font-weight="bold">ks-forge</text>
+<text x="1210" y="530" font-size="16" fill="#1f2933" text-anchor="middle">Mac · Windows</text>
+<text x="1210" y="557" font-size="16" fill="#52606d" text-anchor="middle">class C</text>
+<rect x="60" y="640" width="300" height="100" rx="10" fill="#fff8e1" stroke="#b7791f" stroke-width="2"/>
+<text x="210" y="682" font-size="19" fill="#1f2933" text-anchor="middle" font-weight="bold">JaiPlayer playback module</text>
+<text x="210" y="712" font-size="16" fill="#1f2933" text-anchor="middle">com.ks.jaiplayer:playback</text>
+<path d="M210 405 V440 H48 V690 H60" fill="none" stroke="#b7791f" stroke-width="2.5"/>
+<path d="M360 690 H372 V440 H535 V417" fill="none" stroke="#b7791f" stroke-width="2.5" stroke-dasharray="8 6"/>
+<polygon points="528,417 542,417 535,405" fill="#b7791f"/>
+<text x="560" y="670" font-size="18" fill="#8d5b10" text-anchor="start" font-weight="bold">Dashed: planned use by ks-streamflix, by version tag only.</text>
+<text x="560" y="700" font-size="17" fill="#8d5b10" text-anchor="start">Open decision: the central rules do not yet allow app-to-app code dependencies.</text>
+<rect x="40" y="765" width="1320" height="145" rx="10" fill="#f5f7fa" stroke="#627d98" stroke-width="2"/>
+<text x="60" y="798" font-size="19" fill="#1f2933" text-anchor="start" font-weight="bold">Layout of every app repository</text>
+<rect x="60" y="815" width="200" height="48" rx="10" fill="#ffffff" stroke="#486581" stroke-width="2"/>
+<text x="160" y="846" font-size="18" fill="#1f2933" text-anchor="middle">tv/google-tv/</text>
+<rect x="275" y="815" width="200" height="48" rx="10" fill="#ffffff" stroke="#486581" stroke-width="2"/>
+<text x="375" y="846" font-size="18" fill="#1f2933" text-anchor="middle">desktop/mac/</text>
+<rect x="490" y="815" width="200" height="48" rx="10" fill="#ffffff" stroke="#486581" stroke-width="2"/>
+<text x="590" y="846" font-size="18" fill="#1f2933" text-anchor="middle">desktop/windows/</text>
+<rect x="705" y="815" width="200" height="48" rx="10" fill="#ffffff" stroke="#486581" stroke-width="2"/>
+<text x="805" y="846" font-size="18" fill="#1f2933" text-anchor="middle">mobile/android/</text>
+<rect x="920" y="815" width="200" height="48" rx="10" fill="#ffffff" stroke="#486581" stroke-width="2"/>
+<text x="1020" y="846" font-size="18" fill="#1f2933" text-anchor="middle">mobile/ios/</text>
+<rect x="1135" y="815" width="200" height="48" rx="10" fill="#ffffff" stroke="#486581" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1235" y="846" font-size="18" fill="#1f2933" text-anchor="middle">shared/</text>
+<text x="700" y="893" font-size="16" fill="#1f2933" text-anchor="middle">All five platform folders always exist; shared/ holds code used by two or more platforms of one app.</text>
+<text x="700" y="950" font-size="17" fill="#1f2933" text-anchor="middle">Each repository has one owning session. Data classes: A sensitive · B persistent · C basic.</text>
+</svg>
