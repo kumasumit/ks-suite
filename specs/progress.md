@@ -71,7 +71,7 @@ Paused apps' own to-dos (the DEV variant, clean PROD data, the approval wording 
 
 ## Owner steps pending
 
-- **Known risk, to review once the suite is stable:** the private architecture docs in `.ks-private/` have local history and snapshots (`~/KS-Suite-backups/ks-private/`) but **no off-device backup**. Not a blocker.
+- **Known risk, to review once the suite is stable:** the private architecture docs in `ks-suite-private/` (next to `KS-Suite/`) have local history and snapshots (`~/KS-Suite-backups/ks-private/`) but **no off-device backup**. Not a blocker.
 - **DEV keystore:** create it and add `DEV_KEYSTORE_BASE64`, `DEV_KEYSTORE_PASSWORD`, `DEV_KEY_ALIAS`, `DEV_KEY_PASSWORD` to each Kotlin app repository ([Release cycle](release-cycle.md#dev-and-prod-side-by-side)). Needed before that app's DEV builds can be signed.
 - **Google Search Console:** the verification file is live; submit `sitemap.xml` ([Landing page](landing-page.md#search-engines)).
 

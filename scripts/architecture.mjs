@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Keeps the suite architecture page and its PNG in step. The page lives in the git-ignored,
-// local .ks-private/ folder (owner, 2026-11-29) and is never committed.
+// Keeps the suite architecture page and its PNG in step. The page lives in the private local
+// repository ks-suite-private/, a sibling of the KS-Suite folder (owner, 2026-11-29; KS_PRIVATE_DIR
+// overrides), and is never committed to ks-suite.
 // This script holds no architecture content. Deterministic: it validates, renders and flags; it
 // never decides or edits the architecture text.
 //
@@ -20,7 +21,7 @@
 //                                          days and per ISO week for 4 weeks, prunes the rest
 //   node scripts/architecture.mjs restore <bundle> [target]
 //                                          checks the SHA-256 and the bundle, clones it to target
-//                                          (default .ks-private-restored); never overwrites
+//                                          (default ../ks-suite-private-restored); never overwrites
 //   node scripts/architecture.mjs drift    compare the "Recorded state" table with each app's
 //                                          newest GitHub release, its ks-utility pin and its
 //                                          architecture-relevant files since the recorded commit;
@@ -40,7 +41,7 @@ import { fileURLToPath } from "node:url";
 import { crc32 } from "node:zlib";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const DIR = join(ROOT, ".ks-private");
+const DIR = resolve(process.env.KS_PRIVATE_DIR || join(ROOT, "..", "ks-suite-private"));
 const DOC = join(DIR, "architecture.md");
 const PNG = join(DIR, "architecture.png");
 const MMDC = join(ROOT, "scripts/node_modules/.bin/mmdc");
@@ -281,11 +282,11 @@ function snapshot() {
 function restore() {
   const bundle = process.argv[3] && resolve(process.argv[3]);
   if (!bundle || !existsSync(bundle)) throw new Error("Usage: architecture.mjs restore <bundle> [target]");
-  const target = resolve(process.argv[4] || join(ROOT, ".ks-private-restored"));
+  const target = resolve(process.argv[4] || join(ROOT, "..", "ks-suite-private-restored"));
   if (existsSync(target)) throw new Error(`${target} exists; choose another target.`);
   verify(bundle);
   run("git", ["clone", "-q", bundle, target]);
-  console.log(`Restored to ${target}. Check it, then move it to .ks-private/ yourself.`);
+  console.log(`Restored to ${target}. Check it, then move it to ${DIR} yourself.`);
 }
 
 const cmd = process.argv[2];

@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Update**: [Working method](working-method.md#architecture-handoffs), [Release cycle](release-cycle.md), [Progress](progress.md), `CLAUDE.md`: the private architecture docs moved to `ks-suite-private/`, a local repository next to `KS-Suite/` (owner's request).
+
 * **Update**: [Working method](working-method.md#architecture-handoffs), [Progress](progress.md): the private architecture folder is a local git repo with verified snapshots outside the working folder (`architecture.mjs save`, `snapshot`, `restore`); no off-device backup is a known risk.
 
 * **Remove**: the public `specs/architecture.md`, its PNG and the `architecture.yml` workflow (owner's decision): the suite architecture is private in `.ks-private/`; earlier commits stay in history.

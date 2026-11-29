@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs a daily launchd job (21:30 local) that snapshots the private .ks-private/ repo with
+# Installs a daily launchd job (21:30 local) that snapshots the private ks-suite-private/ repo (next to KS-Suite/) with
 # `node scripts/architecture.mjs snapshot`: a verified git bundle in ~/KS-Suite-backups/ks-private/,
 # 7 daily and 4 weekly kept. Local only; nothing leaves the Mac. Remove it with:
 #   launchctl bootout gui/$(id -u)/com.ks-suite.private-snapshot && rm ~/Library/LaunchAgents/com.ks-suite.private-snapshot.plist

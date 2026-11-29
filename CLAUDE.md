@@ -6,7 +6,7 @@ Eight independent apps, each its own git repo, plus `ks-utility`, a repo of gene
 - All suite-wide specs live in `specs/` in the repository root, as an Open Knowledge Format (OKF) v0.2 bundle. Each app keeps its own specs in its repo's `specs/`. Start at `specs/index.md`.
 - One topic per file. Every file except `index.md` and `log.md` starts with YAML frontmatter: `type` (required: `Specification`, `Policy`, `Plan`, `Playbook` or `Reference`), `title`, `description` (one sentence), `tags`.
 - When a spec is added: list it in `specs/index.md` with its description. When a spec is added or changed: add a line under today's date (`# YYYY-MM-DD`, newest first) in `specs/log.md`.
-- Architecture: read `.ks-private/architecture.md` (private, local, git-ignored) when available, before scanning repos.
+- Architecture: read `../ks-suite-private/architecture.md` (private, local, next to this folder) when available, before scanning repos.
 - Link between specs with relative markdown links (`[Dependencies](dependencies.md)`), so they also work on GitHub.
 - Links to another repository use the full GitHub URL; relative links are only for files inside this repository.
 
