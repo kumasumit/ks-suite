@@ -1,13 +1,13 @@
 ---
 type: Playbook
 title: Fast DEV loop
-description: "Draft for the owner's approval: how every app and ks-utility keep the build, test, find a bug, fix, build again loop fast, with a time target for each step."
+description: "How every app and ks-utility keep the build, test, find a bug, fix, build again loop fast, with a time target for each step."
 tags: [playbook, dev, build, test, speed, ci]
 ---
 
 # Fast DEV loop
 
-**Status:** draft for the owner's approval (gate 1). It expands [Fast DEV builds](release-cycle.md#fast-dev-builds), which stays in force. Made by Claude Opus 5.5 · medium effort, 2026-11-29, in the KS-Suite orchestrator session.
+**Status:** approved by the owner, 2026-11-29 (gate 1); in force now, alongside [Fast DEV builds](release-cycle.md#fast-dev-builds), which it expands. Made by Claude Opus 5.5 · medium effort, 2026-11-29, in the KS-Suite orchestrator session.
 
 The owner's loop is: build, test, find a bug, fix, build again, test again. This page makes every step of it fast, for every app and for ks-utility, without weakening a check.
 
@@ -77,10 +77,11 @@ A step slower than its target is a bug for its owner to fix in normal work: a sl
 
 No weakened or skipped test in CI; no change to signing, verification or production gates; production builds always compile from clean pinned sources; no paid service.
 
-## For the owner to approve
+## Approved
 
 The loop targets, the inner and outer loop rules, the DEV key file in `~/.ks/` for local installs, and the per-repository steps.
 
 ## Version history
 
 - 2026-11-29, Claude Opus 5.5 · medium: first draft.
+- 2026-11-29: approved by the owner (recorded by ks-suite).

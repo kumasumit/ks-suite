@@ -74,6 +74,14 @@ The initial rollout on ks-utility v0.18.4 (no approval needed) finished for seve
 
 Paused apps' own to-dos (the DEV variant, clean PROD data, the approval wording in their docs) are in each app's notes and are picked up when the app becomes active.
 
+## Speed and size
+
+Approved by the owner, 2026-11-29:
+
+- [Fast DEV loop](dev-loop.md): **in force** for every app and ks-utility.
+- [Size, start-up and CPU budgets](performance-budgets.md): **measuring may start now** (JaiPlayer and Streamflix); the rest starts after Streamflix phase 1's release and the playback-engine switch; budgets are confirmed after the first measurement.
+- ks-utility's modules plan (its `plan-modules.md`): starts after Streamflix phase 1's release.
+
 ## DEV build times
 
 Latest wall-clock time of a DEV build; target 5 minutes with warm caches ([Fast DEV builds](release-cycle.md#fast-dev-builds)). Baseline measured 2026-11-29, as reported by the orchestrator session.
