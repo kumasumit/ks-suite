@@ -73,3 +73,6 @@ node_modules/
 # ---- Private local architecture docs (never committed) ----
 /.ks-private/
 /.ks-private-restored/
+
+# Reference products are private (they live in ks-suite-private).
+references.md

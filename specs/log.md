@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Update**: [Progress](progress.md#private-reference-files), `.gitignore`: `references.md` files are private and ignored by public repositories.
+
 * **Update**: [Progress](progress.md#active-group): the owner approved Streamflix's Songs and Photos libraries, after phase 2's desktop clients, Photos first.
 
 * **Update**: [Release cycle](release-cycle.md#windows-releases-as-beta), `CLAUDE.md`, [Progress](progress.md#windows-beta): owner's rule that Windows releases are beta, accepted on CI evidence, until tested on a real machine.

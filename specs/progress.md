@@ -97,6 +97,10 @@ Approved by the owner, 2026-11-29:
 
 Each app's session adds the item to its own `specs/progress.md`. The landing page already shows Windows as beta for all five (each app's card and `site/apps.json`, checked 2026-11-29). The release-notes label is in the [ks-utility handoff](#open-handoffs).
 
+## Private reference files
+
+Each app's `references.md` is private and lives only in the private architecture repository; it is git-ignored here. Each app session adds `references.md` to its repository's `.gitignore` when next worked on; the ks-download-manager session is doing its own now (as reported by the orchestrator session, 2026-11-29).
+
 ## DEV build times
 
 Latest wall-clock time of a DEV build; target 5 minutes with warm caches ([Fast DEV builds](release-cycle.md#fast-dev-builds)). Baseline measured 2026-11-29, as reported by the orchestrator session.
