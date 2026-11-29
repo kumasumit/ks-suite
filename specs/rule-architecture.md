@@ -36,10 +36,6 @@ A rule about how people and sessions work, which no build can check, lives only 
 - Signing secrets first for a new repository; never commit signing material ([Versioning and signing](versioning-signing.md)).
 - Sessions and repository ownership: see [Working method](working-method.md#sessions-and-ownership). Sessions notify the owner when something waits on the owner or a task is finished.
 
-## The playback library
-
-From ks-media-utility `v1.0.0` ([Shared libraries](cross-repo.md#shared-libraries)): rules about playback behaviour live in `ks-media-utility` (its contract, tests and API check); the pin rules and the ban on app-on-app dependencies are checked by `ks-suite-check`; ks-suite keeps the process rules and pointers. Until then nothing changes.
-
 ## One home per rule
 
 - A rule is written in full in one place only. Where KS-Suite mentions a rule enforced by code, it is a one-line **pointer**, for example "Enforced by ks-utility `appupdate` (v0.15.0 and later)", never a copy of the details.

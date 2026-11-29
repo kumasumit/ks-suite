@@ -15,7 +15,7 @@ tags: [conventions, policy]
 | Repository layout | Every app repo has `tv/google-tv`, `desktop/mac`, `desktop/windows`, `mobile/android` and `mobile/ios`; `ks-utility` keeps its own layout | [Platform folders](platform-folders.md) |
 | TV UX | D-pad first, 48dp/27dp overscan margins | `ks-tv-launcher`, `ks-streamflix`, `ks-jaiplayer` `CLAUDE.md` |
 | Privacy | No analytics/ads SDKs; vault and expense apps have no `INTERNET` permission | each `CLAUDE.md` |
-| Shared code | Only generic utilities, kept in `ks-utility`; every app takes it as a dependency pinned to a commit; application-specific logic stays in the app. From `ks-media-utility` `v1.0.0`, the playback engine is the second shared library ([Shared libraries](cross-repo.md#shared-libraries)) | [Cross-repository relationships](cross-repo.md), `ks-utility` `CLAUDE.md` |
+| Shared code | Only generic utilities, kept in `ks-utility`; every app takes it as a dependency pinned to a commit; application-specific logic stays in the app | [Cross-repository relationships](cross-repo.md), `ks-utility` `CLAUDE.md` |
 | AI-assisted work | graphify setup committed in every repo (`.claude/`), `graphify-out/` git-ignored; `ks-tv-launcher` uses its own `scripts/kb.py` graph | each `CLAUDE.md` |
 | Release | Tag-driven SemVer and CI signing | [Versioning and signing](versioning-signing.md) |
 | App icons | Every build on every platform shows the app's own icon, never a framework default (Kotlin, Compose, Android, Tauri) | [App icons](#app-icons) below |
