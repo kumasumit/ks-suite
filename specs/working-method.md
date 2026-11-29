@@ -19,9 +19,17 @@ Owner's rules (2026-11-27, group and sessions 2026-11-28), for every Claude sess
 ## Sessions and ownership
 
 - **Claude Chat:** architecture, specs, plans, reviews and rule proposals. It never modifies a repository.
-- **One Claude Code session per repository:** `ks-suite` (central governance only, idle unless needed), `ks-utility`, `ks-jaiplayer`, `ks-streamflix`. Only the owning session changes, builds, tests, commits or releases its repository, with no bypass through subagents, scripts, MCP tools or the GitHub API.
+- **One Claude Code session per repository:** `ks-suite` (the parent: central architecture, governance, standards, dependency coordination and cross-repository decisions; idle unless needed), `ks-utility` (shared utilities), `ks-jaiplayer`, `ks-streamflix`. An app session owns its repository's code, tests, docs, builds, pull requests and releases. Only the owning session changes, builds, tests, commits or releases its repository, with no bypass through subagents, scripts, MCP tools or the GitHub API.
 - Reading another repository is allowed only when needed, targeted and read-only; prefer its specs and contracts.
-- **Models (the owner's guidance):** Fable for architecture, Sonnet Medium for apps, Sonnet Low for governance, Opus only for exceptional problems. The owner selects model and effort; a session may recommend escalation, never switch.
+- **Models (owner, 2026-11-29):** Sonnet Medium for routine work; Opus Medium for architecture, security and hard investigations. The owner selects model and effort; a session may recommend escalation, never switch.
+
+## Autonomous execution
+
+Owner's standard (2026-11-29). Approve once, implement everything approved, test and fix automatically, deliver one complete DEV candidate, accept it by hand, release by approved automation ([Release cycle](release-cycle.md#dev-test-approval-production)).
+
+- Once the spec, plan and acceptance criteria are approved, the owning session does the whole scope without asking again about features, routine decisions, required refactoring, bug fixes, tests, in-scope performance work, DEV builds, pull request updates or CI fixes. It adds nothing unrelated.
+- **Test-fix loop:** find the root cause, fix it, add a regression test, validate, update the pull request, retry. An identical failed attempt is not repeated: change the approach or recommend a stronger model. Errors are never suppressed, tests removed or criteria weakened to pass.
+- **Genuine blockers only** go to the owner: an ambiguous spec; an architecture change; a security, privacy or licence decision; a paid service; a destructive data change; missing credentials, permissions or hardware; an unresolved cross-repository conflict; an important performance trade-off; a criterion that cannot be met. Report the blocker, evidence, options, recommendation and impact, and carry on with unrelated approved work.
 
 ## Handoffs
 
@@ -60,4 +68,4 @@ Every session commits and pushes to `dev` after each finished step whose tests p
 
 ## Economy
 
-Incremental changes over rewrites; no re-reading unchanged files; short reports; targeted builds and tests while developing, full validation before a DEV build or release; few GitHub Actions runs (watch with `gh run watch --interval 60`, the account's API limit is shared). Local scripts for repetitive work; logs filtered locally; no large logs, binaries or generated files in context; no unneeded web searches, MCP calls or polling; no new paid API, subscription or service without the owner's approval. Never skip security, migration, regression or release checks to save tokens.
+Parallel tasks, builds and tests where safe; incremental builds and caches; reused fixtures and scripts; automated results, release notes and test summaries; deterministic scripts before model work; bottlenecks measured before they are optimized; Actions quotas checked before automation is added; local emulators and devices; nothing paid. Incremental changes over rewrites; no re-reading unchanged files; short reports; targeted builds and tests while developing, full validation before a DEV build or release; few GitHub Actions runs (watch with `gh run watch --interval 60`, the account's API limit is shared). Local scripts for repetitive work; logs filtered locally; no large logs, binaries or generated files in context; no unneeded web searches, MCP calls or polling; no new paid API, subscription or service without the owner's approval. Never skip security, migration, regression or release checks to save tokens.

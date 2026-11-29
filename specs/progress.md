@@ -7,7 +7,7 @@ tags: [plan, progress, tracker]
 
 # Progress
 
-Updated 2026-11-28. How it is kept: [Working method](working-method.md).
+Updated 2026-11-29. How it is kept: [Working method](working-method.md).
 
 ## Active group
 
@@ -17,16 +17,20 @@ Execution order (owner's decision, 2026-11-28):
 
 1. `ks-utility`: only what JaiPlayer needs.
 2. `ks-jaiplayer`: until the completion criteria in its [playback plan](https://github.com/kumasumit/ks-jaiplayer/blob/dev/specs/plan-playback.md) are met and its stable release is verified.
-3. `ks-streamflix`: idle until the owner authorizes it; its pull request [kumasumit/ks-streamflix#1](https://github.com/kumasumit/ks-streamflix/pull/1) stays open. For now this includes its independent server work.
+3. `ks-streamflix`: **paused** until `ks-jaiplayer` is stable and the owner authorizes it; its pull request [kumasumit/ks-streamflix#1](https://github.com/kumasumit/ks-streamflix/pull/1) stays open. This includes its server work. The [standard workflow](working-method.md#autonomous-execution) then applies.
+
+**Conflict to resolve (2026-11-29):** ks-streamflix's [progress file](https://github.com/kumasumit/ks-streamflix/blob/dev/specs/progress.md) says the owner authorized it on 2026-11-29, decided that it runs on JaiPlayer's playback module, and that DEV build 1.5.0 waits for the owner's test. This file records it as paused until the owner confirms.
+
+**Priority (owner, 2026-11-29):** the [standard workflow](working-method.md#autonomous-execution) applies to the current JaiPlayer cycle first: all remaining approved features, performance work and the secure reusable playback contract in one consolidated DEV candidate where practical. Done work is not restarted, no release is made per optimization, and ks-utility changes only where needed.
 
 Claude Code sessions, one per repository ([Sessions and ownership](working-method.md#sessions-and-ownership)); checked 2026-11-28, no others open. Session ids change, so they are named by title.
 
 | Repository | Session | Phase |
 |---|---|---|
 | `ks-suite` | KS-Suite main | Central governance only; idle unless needed. |
-| `ks-utility` | ks-utility | v0.19.0 released. On `dev`: the DEV-build pin process (`e43563e`), in release pull request [kumasumit/ks-utility#1](https://github.com/kumasumit/ks-utility/pull/1), not tagged yet. |
+| `ks-utility` | ks-utility | v0.19.0 released. v0.20.0 (verified draft releases) is on `dev` in release pull request [kumasumit/ks-utility#1](https://github.com/kumasumit/ks-utility/pull/1), not tagged yet. |
 | `ks-jaiplayer` | KS JaiPlayer | Release pull request #6 (1.12.0) waits for the owner; details below. |
-| `ks-streamflix` | KS StreamFlix | v1.3.1 in production; `v1.4.0` not released (see [Apps](#apps)). Its approved plan's scope is an open decision. Idle until the owner authorizes it. |
+| `ks-streamflix` | KS StreamFlix | v1.3.1 in production; `v1.4.0` not released (see [Apps](#apps)). Its approved plan's scope is an open decision. Paused (see the conflict above). |
 
 **`ks-jaiplayer`** (active since 2026-11-27). Phase: **release pull request [#6](https://github.com/kumasumit/ks-jaiplayer/pull/6) (`dev` → `main`, 1.12.0) open, waiting for the owner's manual test and approval.** It carries the DEV variant side by side, audio effects (presets, Bass and Dialogue, a 10-band EQ; Android and Google TV with JaiPlayer's own processor, desktop with libVLC's EQ), phone player-bar extras on a second row, and ks-utility v0.19.0. DEV builds: run 46055963743 at fe14942 (replacing 46047978458), all green, Android signed with the DEV key; this round adds a 64 MB Skia GPU cache limit (187–237 MB less memory while playing on macOS), 99 unused libVLC plugins removed and the other chip's Skia library dropped from the Mac app. Tests: 52 desktop tests and a phone emulator smoke test pass. Size versus v1.11.3: APK +18 KB; dmg arm64 103.4 → 83.3 MB, x64 110.4 → 89.1 MB; msi 96.2 → 82.2 MB. Measured on the owner's Mac: starts faster than VLC and IINA; VLC uses less while playing. Next: the owner tests each platform and preset, then approves or reports fixes.
 
@@ -47,14 +51,14 @@ Fields: [Handoffs](working-method.md#handoffs).
 
 ## Open decisions for the owner
 
-1. **Central rule change for StreamFlix's playback:** StreamFlix will integrate JaiPlayer's playback module instead of only handing off to the app. [Cross-repository relationships](cross-repo.md) currently allows no code dependency between apps, so apps depending on a JaiPlayer module needs a central rule change, to be proposed with Claude Chat's specification.
+1. **Central rule change for StreamFlix's playback:** StreamFlix will integrate JaiPlayer's playback module instead of only handing off to the app. [Cross-repository relationships](cross-repo.md) currently allows no code dependency between apps, so apps depending on a JaiPlayer module needs a central rule change, to be proposed with Claude Chat's specification. ks-streamflix reports this module already in its DEV build 1.5.0; the central rule is not yet changed.
 2. **The scope of StreamFlix's approved plan.**
 
 ## Apps
 
 | App | Latest production | ks-utility | State |
 |---|---|---|---|
-| `ks-jaiplayer` | v1.11.3 (plus `windows-v1.8.0`) | v0.19.0 on `dev` | **active group** |
+| `ks-jaiplayer` | v1.12.1 (2026-11-29; the notes above predate 1.12) | v0.19.0 on `dev` | **active group** |
 | `ks-beam` | v1.7.2 | v0.18.4 | paused |
 | `ks-tv-launcher` | `google-tv-v0.12.4` | v0.18.4 | paused |
 | `ks-vault` | `android-v1.4.6` | v0.18.4 | paused |

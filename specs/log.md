@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Update**: the suite's development, testing and release standard in [Release cycle](release-cycle.md), [Working method](working-method.md#autonomous-execution) and [Cross-repository relationships](cross-repo.md); [Progress](progress.md): JaiPlayer first, Streamflix paused, with a conflict to resolve.
+
 * **Update**: [Release cycle](release-cycle.md), "Draft, verify, publish": the final DEV acceptance also covers publishing the verified draft.
 
 * **Update**: [Release cycle](release-cycle.md): one development and approval cycle per approved specification; the owner normally receives only the final DEV candidate.

@@ -22,7 +22,7 @@ Since ks-utility `v0.15.0`, `ks-suite-check` ([its spec](https://github.com/kuma
 - No default framework icon in any build ([App icons](conventions.md#app-icons)).
 - The five platform folders ([Platform folders](platform-folders.md)).
 - The app uses ks-utility's updater (the only exception: `ks-suite-check.json` with `no-updater` and the reason).
-- A production release is drafted, verified and then published without a rebuild ([Draft, verify, publish](release-cycle.md#draft-verify-publish); owner's rule of 2026-11-29, not yet in a ks-utility tag).
+- A production release is drafted, verified and then published without a rebuild ([Draft, verify, publish](release-cycle.md#draft-verify-publish); owner's rule of 2026-11-29; ks-utility v0.20.0 and later, not yet tagged).
 - The app's ks-utility pin is the newest tag, and it calls ks-utility's shared workflows at `@main` ([Cross-repository relationships](cross-repo.md#moving-to-a-new-ks-utility-tag)).
 
 ## Process rules: in KS-Suite
