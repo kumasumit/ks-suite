@@ -50,7 +50,7 @@ graph LR
 
 ## App modules
 
-**Planned ([draft plan](plan-playback-library.md), awaiting the owner's approval); in force once ks-utility ships the playback modules and both apps are on them, this section becomes:** no app depends on another app's code; playback comes from ks-utility's `playback` and `ffmpeg` modules, through the app's ordinary ks-utility pin. Until then the rule below applies.
+**Planned ([draft plan](plan-playback-library.md), awaiting the owner's approval); in force once ks-utility ships `playback-engine` and both apps are on it, this section becomes:** no app depends on another app's code; playback comes from ks-utility's `playback-engine` module, through the app's ordinary ks-utility pin. Until then the rule below applies to dependencies, but the engine itself is [owned by ks-utility](plan-playback-library.md#ownership-from-2026-11-29) since 2026-11-29: ks-jaiplayer's copy is frozen.
 
 Owner's rule (2026-11-29): an app may depend on another app's **published reusable module**, never on the whole app. Today the only such module is `ks-jaiplayer`'s playback module (`com.ks.jaiplayer:playback`, with its FFmpeg decoder), used by `ks-streamflix`'s clients; its first tag is `playback-v1.0.0` (2026-11-29).
 
