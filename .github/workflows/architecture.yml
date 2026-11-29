@@ -1,0 +1,62 @@
+# Keeps specs/architecture.md and its PNG in step (specs/architecture.md, "Keeping it current").
+# check: on changes to the page, the PNG, the app registry or the script. drift: weekly; it only
+# reports in the run summary, opens nothing and changes nothing.
+name: Architecture
+
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - specs/architecture.md
+      - specs/architecture.png
+      - site/apps.json
+      - scripts/architecture.mjs
+      - scripts/package.json
+      - scripts/package-lock.json
+      - .github/workflows/architecture.yml
+  pull_request:
+    paths:
+      - specs/architecture.md
+      - specs/architecture.png
+      - site/apps.json
+      - scripts/architecture.mjs
+      - scripts/package.json
+      - scripts/package-lock.json
+      - .github/workflows/architecture.yml
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Install Mermaid CLI (pinned)
+        working-directory: scripts
+        run: npm ci --no-audit --no-fund
+      - name: Check the architecture page
+        run: node scripts/architecture.mjs check
+
+  drift:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Compare with the repositories
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          out="$(node scripts/architecture.mjs drift 2>&1)"; code=$?
+          echo "$out"
+          { echo "## Architecture drift"; echo; echo '```'; echo "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" -eq 2 ] && echo "::warning::Architecture drift: see the summary." && exit 0
+          exit "$code"
