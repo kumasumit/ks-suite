@@ -74,6 +74,7 @@ Owner's rule (2026-11-29), in force now.
 - **Never at the cost of checks:** no weakened test, signing or verification. Production builds keep every gate and build from clean sources.
 - **Measured:** each DEV build report gives its wall-clock time and its slowest job, and the progress files record the latest time per app ([suite](progress.md#dev-build-times)).
 - **Who:** the ks-utility session does the shared part, each app session its own.
+- The step-by-step loop and its targets: [Fast DEV loop](dev-loop.md) (a draft, awaiting the owner's approval).
 
 ### The release pull request
 

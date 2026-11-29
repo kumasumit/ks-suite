@@ -1,5 +1,7 @@
 # 2026-11-29
 
+* **Creation**: [Size, start-up and CPU budgets](performance-budgets.md) and [Fast DEV loop](dev-loop.md): drafts from the orchestrator session, awaiting the owner's approval; [Release cycle](release-cycle.md#fast-dev-builds) points to the loop.
+
 * **Update**: [Working method](working-method.md#sessions-and-ownership), `CLAUDE.md`: owner's rule that all spec, plan and architecture drafting happens in the orchestrator session, replacing Claude Chat's role; repository sessions implement and commit.
 
 * **Update**: [Release cycle](release-cycle.md#macos-apple-silicon-only), [Platform folders](platform-folders.md), [Progress](progress.md#macos-intel-builds-to-remove): macOS builds are Apple Silicon only (owner's decision); what still builds Intel, and the ks-utility handoff.

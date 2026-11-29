@@ -1,0 +1,86 @@
+---
+type: Playbook
+title: Fast DEV loop
+description: "Draft for the owner's approval: how every app and ks-utility keep the build, test, find a bug, fix, build again loop fast, with a time target for each step."
+tags: [playbook, dev, build, test, speed, ci]
+---
+
+# Fast DEV loop
+
+**Status:** draft for the owner's approval (gate 1). It expands [Fast DEV builds](release-cycle.md#fast-dev-builds), which stays in force. Made by Claude Opus 5.5 · medium effort, 2026-11-29, in the KS-Suite orchestrator session.
+
+The owner's loop is: build, test, find a bug, fix, build again, test again. This page makes every step of it fast, for every app and for ks-utility, without weakening a check.
+
+## The loop and its targets
+
+| Step | Who | Target |
+|---|---|---|
+| 1. Fix, and see it on a device | the app's session | **1 minute or less** from saving a file to the change running on the Mac, Pixel or TV |
+| 2. Check it | the app's session | the affected tests in **2 minutes or less**, locally |
+| 3. Push the round | the app's session | once per round, all of the round's fixes together |
+| 4. CI tests and DEV build | GitHub | **5 minutes or less each**, with warm caches, running at the same time |
+| 5. Install the DEV build | the app's session | on the Mac, Pixel and TV **within 2 minutes** of the build finishing, by itself |
+| 6. The owner's test | the owner | only what a session can't test itself, in one short list |
+| 7. Bug reports | the owner | in one message per round; the session reproduces each bug and goes back to step 1 |
+
+So one full round, from the owner's bug report to the next build on the devices, should take about **15 minutes** plus the time to fix the bugs.
+
+## Inner loop: on this Mac, no CI
+
+- **One command per app:** `scripts/dev-loop.sh <platform>` (`mac`, `android`, `tv`, `windows-check`) in every app repository. It builds the DEV variant and installs it on the right device. JaiPlayer has it for the Mac (33 s for a one-file fix); every app gets the same script, from a shared template in ks-utility.
+- **Signed like CI:** the local build is signed with the same DEV key as CI's DEV build, so it installs over the CI DEV build on the Pixel and TV without removing it or its data. The owner keeps the DEV key file once, outside every repository, in `~/.ks/` (for example `~/.ks/dev-signing.properties`). Sessions read it and never print, copy or commit it.
+- **Warm Gradle:** the Gradle daemon stays running; the build cache and configuration cache are on; `org.gradle.parallel=true`; the local build uses only the modules the platform needs.
+- **All devices at once:** installs run in parallel (`adb -s <device>` per device); devices stay on Wi-Fi debugging and awake while testing ([device rule](testing.md#real-android-phones-wireless-debugging)).
+- **Only the affected tests:** the session runs the tests of the modules it changed (`--tests`, or the module's `check`), not the whole suite. The whole suite runs in CI.
+- **The session tests on the devices itself:** launch, screens, playback start and errors through `adb` (start the app, send keys, take screenshots, read logs) and on the Mac. The owner only gets what needs eyes and ears: picture, sound, feel.
+
+## Trying ks-utility changes without a round trip
+
+- **Locally:** an app tries an unpushed ks-utility change with Gradle's `--include-build` pointing at the local ks-utility checkout, or by checking out the ks-utility `dev` commit in the app's submodule folder without committing the pin. No push, no tag, no pin commit, for trying.
+- **In CI:** only a pushed ks-utility `dev` commit, pinned in its own commit, with callers at `@dev`, as [the cross-repo rule](cross-repo.md#trying-ks-utility-changes-in-a-dev-build) says.
+- **ks-utility's own loop:** its tests run per language and per module (`kotlin`, `playback-engine`, `rust`, `typescript`) with path filters, so a change to one helper runs only its tests and the apps' compatibility check.
+
+## Outer loop: CI and the DEV build
+
+| Rule | Why |
+|---|---|
+| **One push per round,** not one per fix | each push costs a full CI and DEV build |
+| **A newer push cancels the older run** (`concurrency` with `cancel-in-progress`, per platform) | no time spent on a build nobody will test |
+| **CI tests and the DEV build run at the same time,** and the DEV build doesn't rerun tests CI runs for the same commit | today the slowest of the two decides the time, not their sum |
+| **Only the platforms a round touches:** path filters, plus a `platforms` choice when started by hand | a TV fix doesn't wait for Windows |
+| **Caches:** Gradle (build and configuration), the FFmpeg and libVLC builds keyed on their pinned versions (DEV only), npm, Cargo (`Swatinem/rust-cache`) and WiX for the Tauri apps | nothing is rebuilt that didn't change |
+| **The DEV build is built like production** (same shrinking, signing checks, runtime) | the owner tests what ships ([budgets](performance-budgets.md), P4) |
+| **macOS is Apple Silicon only** | the Intel job was the slowest (10 min) |
+| **GitHub's free runners only** | zero-cost rule; no paid larger runners |
+| **One result message:** the build report gives the wall-clock time, the slowest job and each install's state | the owner sees one line per round |
+
+## Installing and handing over
+
+- When the DEV build is ready, the app's session downloads it, installs it on the Mac, Pixel and TV in parallel, opens it once, and only then tells the owner.
+- The message to the owner is one short list: what changed this round, and only the tests the owner must do, each with a rough time. The tests the session already ran are ticked in the app's progress file and on its progress page.
+- Test files stay on the devices while development goes on ([device test files](working-method.md)).
+
+## When a target is missed
+
+A step slower than its target is a bug for its owner to fix in normal work: a slow shared workflow goes to ks-utility, a slow app build or test to the app's session. Each DEV build report names the slowest job, and the app's progress file keeps the latest loop times. The first run after a cache change is exempt.
+
+## Per repository
+
+| Repository | Now | Next steps |
+|---|---|---|
+| ks-utility | shared workflow cached (`5aa7b62`, `07007cd`), Apple Silicon only (`d6ce30b`), untagged | path-filtered tests per module; `dev-loop.sh` template; a `platforms` input; WiX and Cargo caches for the Tauri workflows |
+| ks-jaiplayer | DEV build 8.1 min (slowest job Windows 5.1 min); Mac loop 33 s | Pixel and TV local installs once the DEV key file exists; DEV build to 5 min (Windows packaging, cached WiX) |
+| ks-streamflix | DEV build and CI about 13–20 min before the cache changes | try ks-utility's cached workflow; `dev-loop.sh` for the Mac server and the Android apps; CI `concurrency` |
+| Paused apps (Kotlin: Beam, TV Launcher, Vault, Expense Manager; Tauri: Download Manager, Forge) | not measured | take the same steps when next worked on; they get the shared part with the next ks-utility tag |
+
+## Never for speed
+
+No weakened or skipped test in CI; no change to signing, verification or production gates; production builds always compile from clean pinned sources; no paid service.
+
+## For the owner to approve
+
+The loop targets, the inner and outer loop rules, the DEV key file in `~/.ks/` for local installs, and the per-repository steps.
+
+## Version history
+
+- 2026-11-29, Claude Opus 5.5 · medium: first draft.
