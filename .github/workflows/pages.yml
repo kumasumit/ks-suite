@@ -8,10 +8,10 @@ on:
       - ".github/workflows/pages.yml"
       - ".github/scripts/collect-apps.mjs"
       - ".github/scripts/render-static.mjs"
-  # Daily (00:17 UTC, 05:47 IST): picks up a new app (a repository with a ks-suite.json card) or an app's first
+  # Every 4 hours (at :17 UTC): picks up a new app (a repository with a ks-suite.json card) or an app's first
   # release. Versions and downloads need no run; the page reads them live from GitHub.
   schedule:
-    - cron: "17 0 * * *"
+    - cron: "17 */4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -46,7 +46,7 @@ jobs:
       # engines and AI assistants that do not run JavaScript (.github/scripts/render-static.mjs).
       - name: Render the app list for search engines
         run: node .github/scripts/render-static.mjs site
-      # A daily run deploys only when the app list differs from the live one.
+      # A scheduled run deploys only when the app list differs from the live one.
       - name: Compare with the live app list
         id: compare
         shell: bash
@@ -61,7 +61,7 @@ jobs:
           fi
       # index.html links its CSS and JavaScript as file?v=__VERSION__, and app.js asks
       # for its data files the same way. Each deploy puts the commit id there, so
-      # browsers never mix files from different deploys (the run number: a daily run can
+      # browsers never mix files from different deploys (the run number: a scheduled run can
       # redeploy the same commit with a new app list).
       - name: Stamp asset versions
         shell: bash

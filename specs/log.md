@@ -1,6 +1,6 @@
 # 2026-11-29
 
-* **Update**: [Landing page](landing-page.md), [Cross-repository relationships](cross-repo.md): the Pages workflow collects the app list daily, not hourly (owner's decision).
+* **Update**: [Landing page](landing-page.md), [Cross-repository relationships](cross-repo.md): the Pages workflow collects the app list every 4 hours, not hourly (owner's decision).
 
 * **Update**: [Working method](working-method.md#architecture-handoffs), [Release cycle](release-cycle.md), [Progress](progress.md), `CLAUDE.md`: the private architecture docs moved to `ks-suite-private/`, a local repository next to `KS-Suite/` (owner's request).
 

@@ -339,7 +339,7 @@
     return box;
   }
 
-  // apps.json says "coming-soon" until the daily collector sees a release; a release
+  // apps.json says "coming-soon" until the scheduled collector sees a release; a release
   // found here in the meantime shows the app as released straight away.
   function statusOf(app) {
     return app.status === "coming-soon" && state.releases.get(app.id) ? "released" : app.status;
