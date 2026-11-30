@@ -7,7 +7,7 @@ tags: [plan, playback, shared-code, ks-utility, player-screen]
 
 # Shared player screen in ks-utility
 
-**Status:** approved by the owner, 2026-11-30 ("Approve the plan"). **Mockups approved** by the owner, 2026-11-30 ("Approve mockups"): [playback-ui mockups](https://claude.ai/artifact/Kr55isCixJtXkgEcA5fK6U), nine screens (TV controls, resume, Skip intro, Next episode, subtitles and speed, still watching, Sound; phone; Mac). The built screen follows them; colours and logo come from each app. The owner asked on 2026-11-30: "should both also share the same screen… one shared screen playback can serve both", and "Skip intro button, the Next episode, prev episode can be shared by both". Made by Claude Opus 5.5 · medium effort in the KS-Suite orchestrator session. It sits next to the [playback engine plan](plan-playback-library.md) and changes that plan's boundary: the player screen and its controls move from "stays in the app" to ks-utility.
+**Status:** approved by the owner, 2026-11-30 ("Approve the plan"). **Mockups approved** by the owner, 2026-11-30 ("Approve mockups"): nine screens, kept in the private architecture repository, (TV controls, resume, Skip intro, Next episode, subtitles and speed, still watching, Sound; phone; Mac). The built screen follows them; colours and logo come from each app. The owner asked on 2026-11-30: "should both also share the same screen… one shared screen playback can serve both", and "Skip intro button, the Next episode, prev episode can be shared by both". Made by Claude Opus 5.5 · medium effort in the KS-Suite orchestrator session. It sits next to the [playback engine plan](plan-playback-library.md) and changes that plan's boundary: the player screen and its controls move from "stays in the app" to ks-utility.
 
 ## Why
 
@@ -74,6 +74,6 @@ The owner, 2026-11-30: "both… should build their own extras on top of that… 
 - 2026-11-30: approved by the owner.
 - 2026-11-30, Claude Opus 5.5 · medium: U2a, subtitles and speeds as decided in Streamflix (owner).
 - 2026-11-30, Claude Opus 5.5 · medium: U2b, resume or start over (owner).
-- 2026-11-30, Claude Opus 5.5 · medium: U2c, the Sound menu is shared (owner); mockups at https://claude.ai/artifact/Kr55isCixJtXkgEcA5fK6U.
+- 2026-11-30, Claude Opus 5.5 · medium: U2c, the Sound menu is shared (owner).
 - 2026-11-30, Claude Opus 5.5 · medium: U2c regrouped (movies, music, Auto, Vocals) and U2d, proof that each sound mode works (owner).
 - 2026-11-30: mockups approved by the owner.
