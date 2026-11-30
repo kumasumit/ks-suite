@@ -112,7 +112,8 @@ Owner's rule (2026-11-29), after JaiPlayer 1.12.0 was published reporting a DEV 
 
 ### Signing and checksums
 
-- **Android and Google TV:** signing with the suite key is mandatory and the release workflow verifies each APK and AAB signature before publishing; a release whose signing or verification fails is blocked. The keystore and its secrets are never replaced or regenerated ([Versioning and signing](versioning-signing.md)).
+- **No AAB for now (owner, 2026-11-30, "Stop AAB, keep a switch"):** apps are side-loaded, not on Google Play, so DEV builds and releases build no AAB. ks-utility's release workflow has `build-aab` (default off); each app keeps its Gradle bundle setup, so a future Play listing turns it on with one switch.
+- **Android and Google TV:** signing with the suite key is mandatory and the release workflow verifies each APK signature (and each AAB's, when `build-aab` is on) before publishing; a release whose signing or verification fails is blocked. The keystore and its secrets are never replaced or regenerated ([Versioning and signing](versioning-signing.md)).
 - **macOS and Windows:** unsigned `.dmg`, `.app`, `.msi` and `.exe` files are allowed; no Apple Developer ID, notarisation, Authenticode or other paid signing is required or added without the owner's approval. The workflow checks that each installer is built and complete.
 - **Chrome extension and other platforms:** their existing packaging and distribution.
 - **Every production release** carries a SHA-256 checksum of each file (`SHA256SUMS`), each file's GitHub build-provenance attestation, and its signing status per platform in the release notes. No key, password or secret is ever printed in a log.

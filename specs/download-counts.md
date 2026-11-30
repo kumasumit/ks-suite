@@ -38,7 +38,7 @@ The owner saw the first numbers and said they "are not real": most downloads wer
 | Android (phone) | `.apk` without `google-tv` in the name |
 | Google TV | `.apk` with `google-tv` in the name; every `ks-tv-launcher` APK |
 | Chrome | the extension's `.zip` |
-| Not counted | `SHA256SUMS`, signatures, attestations, `download-baseline.json`, `.aab` (kept for a future Play listing), source archives such as `ffmpeg-*.tar.xz` |
+| Not counted | `SHA256SUMS`, signatures, attestations, `download-baseline.json`, `.aab` (not built for now), source archives such as `ffmpeg-*.tar.xz` |
 
 ## What it reports
 

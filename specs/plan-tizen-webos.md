@@ -23,7 +23,7 @@ Yes, it looks possible, with real limits that a short feasibility check must con
 "For Samsung and LG, the beta versions will be side-loaded apps. They will not be store versions… For Google TVs also, we are not adding them to the Play Store. We are keeping our .aab file to add them in the future Google Play Stores. They are all going to be side-loaded apps."
 
 - **Samsung and LG:** side-loaded `.wgt` and `.ipk` from the GitHub release, installed in Developer Mode; no store submission, review or store account. Where Samsung's retail TVs need a Samsung certificate to side-load (as Jellyfin's notes say for some TVs), that certificate is the owner's to create; the feasibility check says whether a plain Tizen certificate is enough on the emulator.
-- **Google TV and Android:** side-loaded APKs from the GitHub release, as today; the AAB is still built and kept in the release for a future Play Store listing, but not uploaded.
+- **Google TV and Android:** side-loaded APKs from the GitHub release, as today; the AAB was later switched off (see the release cycle, "No AAB for now").
 - Steps that mention a store (the store's beta track, store submissions, review times) are dropped from this plan.
 
 ## Testing and signing without TV emulators on the Mac (owner, 2026-11-30)

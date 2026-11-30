@@ -41,7 +41,7 @@ The desktop files are about 25× the Android ones. Most of that is the bundled J
 | macOS, Windows | **Shrink the code:** Compose Desktop's ProGuard release step, with rules kept in ks-utility. | fewer and smaller jars, faster start |
 | Streamflix server | **Small FFmpeg:** build it with only the decoders, encoders, muxers and filters Streamflix uses, plus the hardware encoders. | often 60–80% smaller than a full build |
 | Android, Google TV | **R8 full mode and resource shrinking;** only the Media3 modules used; FFmpeg with only the AC-3 and E-AC-3 decoders (as now). | stays small as features grow |
-| Android, Google TV | **One APK per chip type** for direct installs (arm64 for phones; 32- and 64-bit ARM for TVs), and the AAB for stores. No x86. | each APK carries one set of native libraries |
+| Android, Google TV | **One APK per chip type** for direct installs (arm64 for phones; 32- and 64-bit ARM for TVs), and the AAB only when a store listing turns `build-aab` on (off for now). No x86. | each APK carries one set of native libraries |
 | All | Pictures as vector or WebP, no unused fonts, no bundled sample media. | small, steady savings |
 | macOS, Windows installers | Strongest dmg (`ULFO`) and MSI compression; strip native symbols. | smaller downloads |
 
