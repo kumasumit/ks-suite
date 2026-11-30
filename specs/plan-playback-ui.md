@@ -72,6 +72,14 @@ The owner: everything found tonight that isn't a phase 1 fix is built after toni
 3. **Audio button always shown (owner; moved into tonight's v0.22.0 at 20:17, so done there):** labelled "Audio" on the phone too, not only a speaker icon; with one track it is shown dimmed as "1 track" instead of hidden, like the approved episode page.
 4. Anything from tonight's hand tests that misses the v0.22.0 candidate. Known so far: on TV, the Sound panel's "Auto: Cinema…" line overlaps its hint; a not-seekable notice and handling of a rejected seek (with item 1). On the Mac, a subtitle line draws under the controls while they show; on the phone, returning from the app switcher plays on (Android gives only a focus loss there, as with the shade).
 
+### How phase 2 runs (owner, 2026-11-30)
+
+- Goal: phase 2 live on 2026-12-01.
+- After phase 1 is released, every session (the repository sessions and the orchestrator) starts clean (`/clear`), with the knowledge in the specs and each repository's `progress.md`.
+- Build in one go: ks-utility first (all its phase 2 items in one candidate), then StreamFlix and JaiPlayer in parallel on that candidate.
+- Test StreamFlix first (automated, then the session's device checks) until its issues are fixed; then JaiPlayer the same way.
+- When both apps' automated and device tests pass, the owner hand-tests StreamFlix, then JaiPlayer, and approves both; ks-utility is tagged and the three release together.
+
 ## Acceptance criteria
 
 1. Both apps show the same player screen on the Pixel, the TV and the Mac, each with its own extras in the slots.
