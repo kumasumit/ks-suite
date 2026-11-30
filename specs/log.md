@@ -1,5 +1,9 @@
 # 2026-11-30
 
+* **Update**: [Release cycle](release-cycle.md#beta-for-platforms-not-tested-on-a-real-machine): owner's rule, any platform build not tested on an actual machine (by hand or automated on real hardware) is released as Beta: Windows, Tizen and webOS today. `CLAUDE.md` follows, with the Tizen and webOS rule and folders.
+
+* **Added**: [Samsung Tizen and LG webOS TV apps](plan-tizen-webos.md): approved by the owner. A suite rule for every app with a Google TV version (TV launcher excepted), Kotlin/JS TV web apps, two new platform folders, `tizen-v` and `webos-v` tags, always Beta with a basic emulator test; today side-loadable betas for JaiPlayer and StreamFlix, stores later. Jellyfin's TV clients as reference.
+
 * **Update**: [Progress](progress.md#active-group): the owner chose to finish Streamflix fast once ks-utility's work is done: phase 1 → 2A on the shared player screen → 2B, 2C and 2D released together → 2E.
 
 * **Update**: [Shared player screen](plan-playback-ui.md): the owner approved the mockups.

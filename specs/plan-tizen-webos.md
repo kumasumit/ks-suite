@@ -1,0 +1,79 @@
+---
+type: Plan
+title: Samsung Tizen and LG webOS TV apps
+description: "Approved by the owner on 2026-11-30: beta TV apps for Samsung (Tizen) and LG (webOS) for every app with a Google TV version, built first for JaiPlayer and StreamFlix, starting with a feasibility check."
+tags: [plan, tv, tizen, webos, samsung, lg, beta]
+---
+
+# Samsung Tizen and LG webOS TV apps
+
+**Status:** approved by the owner, 2026-11-30 ("Approve the plan"). **Today's goal (owner, 2026-11-30):** StreamFlix and JaiPlayer released by the end of the day on Mac, phone, Google TV and Windows (Beta), plus **side-loadable Tizen and webOS betas** ("Side-load betas"): the feasibility check, then basic TV web apps that pass T8's test on the emulators, published as Beta files on GitHub for Developer Mode install. Store submissions follow, after the owner creates the Samsung and LG developer accounts. The owner, 2026-11-30: "see if we can have beta release of both jaiplayer, streamflix for samsung tizen and lg web os versions, as people use these tvs. do this for all apps building a google tv version. do the development work only for these two… we will add tizen os and web os support for other apps when they wake up." Made by Claude Opus 5.5 · medium effort in the KS-Suite orchestrator session.
+
+## Short answer
+
+Yes, it looks possible, with real limits that a short feasibility check must confirm before building:
+
+- Both TVs run **web apps** (HTML and JavaScript, packaged as `.wgt` for Samsung and `.ipk` for LG). Android code doesn't run on them, so each app needs a separate TV web app. **Kotlin stays the only language:** Kotlin/JS compiles to plain JavaScript, built with Gradle Kotlin DSL.
+- **StreamFlix fits best:** it streams from the server, and both TVs play HLS and common codecs in hardware. The open question is the **pinned TLS connection**. A TV's browser engine refuses the server's own certificate and can't pin a key. LG allows a background JavaScript service on the TV that could hold the pinned connection. Samsung web apps have no such service, so StreamFlix on Samsung may need a small native part, or a weaker connection. That is a security decision for the owner.
+- **JaiPlayer is harder:** it plays local files. Samsung web apps can read USB drives with a public permission. LG web apps have little or no general file access, so JaiPlayer on LG may be limited to network sources.
+- **Beta distribution is the other hard part.** Installing on your own TV is easy in developer mode. Reaching other people means each company's store, its review, and a developer account and signing certificates from each company. A store's beta or test track, where it exists, is the "beta release" for other people.
+
+## Reference: Jellyfin (owner, 2026-11-30)
+
+Jellyfin's downloads page and its open-source TV repositories (checked 2026-11-30) show that this is done and accepted by both stores. As everywhere in StreamFlix, Jellyfin is a feature reference only: its code (GPL-2.0), assets and text are never copied.
+
+- **Both are in the official stores,** marked "Official", not beta: the LG Content Store and Samsung's Smart TV App Store.
+- **Both are web apps:** LG's is a small wrapper around the web pages the server provides; Samsung's packages the same web client as a `.wgt` with Tizen Studio's tools. Neither mentions native code.
+- **Samsung side-loading,** as Jellyfin documents it: Tizen Studio 4.6 or newer, a Tizen or Samsung certificate, Developer Mode on the TV, `sdb connect`, then `tizen install`. LG side-loading uses Developer Mode; a side-loaded copy must be removed before the store version installs.
+- **Not covered by Jellyfin:** HTTPS with a server's own certificate (Jellyfin connects to whatever address and scheme the user enters, so a pinned key isn't its model), and the minimum TV versions. These stay questions for the feasibility check.
+
+So store distribution is realistic for StreamFlix. The pinned-connection question (point 2 below) is ours alone, because of StreamFlix's stricter security.
+
+## Decisions
+
+| # | Decision |
+|---|---|
+| T1 | **Suite rule (once approved):** every app with a Google TV version also gets a **Samsung Tizen** and an **LG webOS** version, released as **Beta** until the owner tests it on a real TV of that brand (like Windows). Development now is only for **JaiPlayer** and **StreamFlix**; Beam and others get theirs when they wake up. **Exception:** `ks-tv-launcher`, because neither Samsung nor LG lets an app replace the TV's home screen. |
+| T2 | **Technology:** Kotlin/JS (IR) to plain JavaScript; UI written in Kotlin against the browser DOM, with no React, Enact or other UI framework (fewest dependencies). Compose for Web (Wasm) is not used unless the check shows the TVs' browser engines support WebAssembly GC, which most current TVs are not expected to. |
+| T3 | **Folders:** two new platform folders in every app repo, `tv/samsung-tizen/` and `tv/lg-webos/`, empty with `.gitkeep` where unused. Code both TV web apps share goes in the repo's `shared/`. This changes the suite's platform-folder rule (seven folders) and `ks-suite-check` (ks-utility). |
+| T4 | **Shared code in ks-utility:** `playback-engine` gets a web target, with a Samsung backend (the TV's own AVPlay player) and an LG backend (the TV's media player through HTML5 video). `playback-ui` gets a TV-web version with the same API and the [approved mockups](plan-playback-ui.md) (D-pad, 10-foot, Skip intro, Next and Previous episode, resume, subtitles, speeds, Sound where the TV allows). Languages from ks-utility's catalogue (English and Hindi), and the updater (T7). |
+| T5 | **Versions and IDs:** release tags `tizen-vX.Y.Z` and `webos-vX.Y.Z` (plain `v…` releases them too); DEV builds have their own app IDs with `.dev` and " DEV" names, installed next to PROD; separate signing for DEV. `ks-suite-check` learns the new prefixes. |
+| T6 | **Signing:** Samsung's author and distributor certificates and LG's signing, kept only as GitHub secrets, never committed or printed (suite rule). The owner creates the Samsung and LG developer accounts and certificates; sessions never create accounts. |
+| T7 | **Updates:** apps from a store update through the store; the updater's web target only tells the user that a newer version exists. A side-loaded beta shows the same notice. |
+| T8 | **Always Beta, tested first (owner, 2026-11-30):** "Both Tizen and WebOS will be beta builds because we cannot test them on actual machines. But before releasing them as beta builds, let's do some basic testing as well." No Samsung or LG TV is available, so these versions stay **Beta** (labelled in the release notes and on the landing page) until one is. Before any beta release, every build passes this **basic test**, automated where the tools allow and recorded in the DEV build report: (1) builds, signs and installs on Samsung's TV emulator (Tizen Studio) and LG's webOS TV emulator, for the oldest and newest supported TV versions the emulators offer; (2) starts within the [performance budgets](performance-budgets.md) and shows its first screen in English and Hindi; (3) every screen reachable and usable with the remote's arrows, OK and Back only, focus visible, Back from the player returns to the right item; (4) plays a direct file, a converted (HLS) stream and a file with subtitles and two audio tracks (StreamFlix: from a DEV server; JaiPlayer: from the emulator's storage or a USB image), with seek, pause, ±10 s and track switching; (5) StreamFlix: pairs by PIN and refuses a server with another key (whichever connection the feasibility check settles on); (6) the updater's notice appears for a newer test release; (7) uninstalls cleanly, and reinstalling keeps no old data where the TV allows; (8) the language-file check, `ks-suite-check` and the app's unit tests pass. The owner approves each beta release on that evidence, as for Windows. |
+| T9 | **No analytics, ads or online lookups** added by these versions; network only for what the app already does (suite rule). |
+
+## First: a feasibility check (about two days, no app code)
+
+The ks-utility session, with a small Kotlin/JS test app, on both emulators, answers in one report:
+
+1. Each TV's browser engine version on the oldest supported models (target: 2020 models onward), and whether Kotlin/JS output runs there.
+2. **StreamFlix's connection:** whether the pinned TLS key can be checked on each TV (LG: a JavaScript service; Samsung: what is possible without a native part) and, if not, the options with their security cost.
+3. Playback: HLS, HEVC, Dolby (AC-3, E-AC-3), HDR10, subtitles and audio track switching, through AVPlay and LG's player.
+4. **JaiPlayer's files:** USB access on Samsung and LG.
+5. Packaging, signing, side-loading, the emulators in CI, and each store's beta or test track: what an account needs and what review takes.
+6. App sizes and start-up against the [performance budgets](performance-budgets.md).
+
+The report goes to the owner with a go or no-go per app and TV, and any decision they must make (for example, StreamFlix on Samsung).
+
+## Then, if go
+
+| Step | Work |
+|---|---|
+| 1 | ks-utility: `ks-suite-check` (folders, tags), the engine's web target and the TV-web `playback-ui`, the updater's notice |
+| 2 | **StreamFlix TV web client** (pairing by PIN, home, details, player, Photos), LG first if Samsung's connection needs a decision |
+| 3 | **JaiPlayer TV web app**, Samsung first (USB files) |
+| 4 | One DEV build each, the owner's emulator or TV check, store beta submissions |
+
+StreamFlix's phase 1 and phase 2 releases don't wait for this; the TV web client is its own track. The shared player screen ([plan](plan-playback-ui.md)) comes first, so the TV web screen follows the same design.
+
+## Not in scope
+
+Other TV systems (Roku, Fire TV's own OS, Vidaa, Apple TV), a Samsung or LG home-screen launcher, DRM-protected content.
+
+## Version history
+
+- 2026-11-30, Claude Opus 5.5 · medium: first draft, from the owner's request.
+- 2026-11-30, Claude Opus 5.5 · medium: Jellyfin as a reference for distribution and packaging (owner).
+- 2026-11-30, Claude Opus 5.5 · medium: T8, always Beta (no real TVs) with a basic test before each beta release (owner).
+- 2026-11-30: approved by the owner; today: side-loadable betas, stores later.
