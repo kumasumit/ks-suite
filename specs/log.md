@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [playback-ui plan](plan-playback-ui.md): U21, Songs include both audio and video songs; video songs play as video with the song controls (owner).
+
 * **Update**: [playback-ui plan](plan-playback-ui.md): how phase 2 runs (owner): clean sessions after phase 1, ks-utility first, then StreamFlix and JaiPlayer in parallel, StreamFlix tested first, the owner's hand tests last; goal live 2026-12-01.
 
 * **Update**: [playback-ui plan](plan-playback-ui.md): the Audio button always shown ("1 track" dimmed) moves into tonight's v0.22.0 with the slider fix; the last change today. Phase 1 deadline 21:00 (owner).
