@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [playback-ui plan](plan-playback-ui.md): U2g with Picture-in-Picture: Home moves a playing video into PiP and it keeps playing; Home pauses only without PiP.
+
 * **Update**: [playback-ui plan](plan-playback-ui.md): U2h, playback pauses while a player panel is open and plays on when it closes, in both apps, in tonight's v0.22.0 candidate (owner).
 
 * **Update**: StreamFlix [Songs & Photos plan](https://github.com/kumasumit/ks-streamflix/blob/dev/specs/plan-songs-photos.md): Songs moves from after phase 2 into the DEV build right after tonight's release (owner: "add it in next build which i am going to test", then "Fixes only tonight" once StreamFlix estimated many hours).
