@@ -54,7 +54,7 @@ The owner, 2026-11-30: "both… should build their own extras on top of that… 
 ## Order
 
 1. ks-utility makes `playback-ui` on `dev` from JaiPlayer's screen, with U3 to U5 and tests (focus on TV, the countdown, Previous episode in the first 5 s and later, chapter names).
-2. **Streamflix moves first,** because its TV player work needs it: it replaces its own Android player screen, feeds its server's marks and episode list, and drops the TV controls it had planned to build. Its phase 1 release on ks-utility v0.22.0 doesn't wait for this; the move lands in a later release.
+2. **Streamflix moves first, before its phase 1 release** (owner, 2026-11-30: "I want to build and test dev build for streamflix first based on shared playback utility and playback ui"): it replaces its phone and TV player screens, feeds its server's marks and episode list, and keeps its own sound options in a slot until the Sound panel lands. ks-utility's v0.22.0 is tagged at the commit that DEV build used, after the owner's test.
 3. **JaiPlayer moves next:** its own screen is frozen, and it adds chapters, learned skips and folder episodes (U4).
 4. One DEV build of each app and the owner's test, then a ks-utility release with the module.
 
@@ -78,3 +78,4 @@ The owner, 2026-11-30: "both… should build their own extras on top of that… 
 - 2026-11-30, Claude Opus 5.5 · medium: U2c regrouped (movies, music, Auto, Vocals) and U2d, proof that each sound mode works (owner).
 - 2026-11-30: mockups approved by the owner.
 - 2026-11-30, Claude Opus 5.5 · medium: U2b's near-the-end rule is either 2 minutes or 5%; background position via an app event; U5 chapters on desktop only (from ks-utility's build). Accepted differences from the mockups: a back arrow on the Mac title strip, the keyboard card on "/", the episode list button off by default.
+- 2026-11-30, Claude Opus 5.5 · medium: Streamflix moves before its phase 1 release (owner).
