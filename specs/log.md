@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [playback-ui plan](plan-playback-ui.md): the Audio button always shown ("1 track" dimmed) moves into tonight's v0.22.0 with the slider fix; the last change today. Phase 1 deadline 21:00 (owner).
+
 * **Update**: [playback-ui plan](plan-playback-ui.md): phase 2, the Audio button is labelled on the phone and shown dimmed as "1 track" with one track (owner).
 
 * **Update**: [playback-ui plan](plan-playback-ui.md): U2i, phone brightness and volume slider, visible while dragging and 5 s after (owner), in tonight's v0.22.0.
