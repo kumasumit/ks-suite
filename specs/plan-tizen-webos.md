@@ -1,13 +1,13 @@
 ---
 type: Plan
 title: Samsung Tizen and LG webOS TV apps
-description: "Approved by the owner on 2026-11-30: beta TV apps for Samsung (Tizen) and LG (webOS) for every app with a Google TV version, built first for JaiPlayer and StreamFlix, starting with a feasibility check."
+description: "Withdrawn by the owner on 2026-11-30: KS-Suite has no Samsung Tizen or LG webOS versions; kept as the record of the feasibility work."
 tags: [plan, tv, tizen, webos, samsung, lg, beta]
 ---
 
 # Samsung Tizen and LG webOS TV apps
 
-**Status:** approved by the owner, 2026-11-30 ("Approve the plan"). **Today's goal (owner, 2026-11-30):** StreamFlix and JaiPlayer released by the end of the day on Mac, phone, Google TV and Windows (Beta), plus **side-loadable Tizen and webOS betas** ("Side-load betas"): the feasibility check, then basic TV web apps that pass T8's test on the emulators, published as Beta files on GitHub for Developer Mode install. The owner, 2026-11-30: "see if we can have beta release of both jaiplayer, streamflix for samsung tizen and lg web os versions, as people use these tvs. do this for all apps building a google tv version. do the development work only for these two… we will add tizen os and web os support for other apps when they wake up." Made by Claude Opus 5.5 · medium effort in the KS-Suite orchestrator session.
+**Status:** **withdrawn by the owner, 2026-11-30** ("lets remove samsung and lg builds from the ks suite we dont need them"; "add this as a rule in ks suite"). Suite rule: no Samsung Tizen or LG webOS versions of any app; no builds, folders, tags or release files for them. Everything below is the record of what was planned and found, not work to do.
 
 ## Short answer
 
@@ -120,3 +120,4 @@ Other TV systems (Roku, Fire TV's own OS, Vidaa, Apple TV), a Samsung or LG home
 - 2026-11-30, Claude Opus 5.5 · medium: testing on LG's Simulator and Samsung in CI or a matching browser engine; Samsung re-sign guide (owner).
 - 2026-11-30, Claude Opus 5.5 · medium: install guides from the owner's notes, to be confirmed.
 - 2026-11-30, Claude Opus 5.5 · medium: feasibility outcome; JaiPlayer Samsung beta today, JaiPlayer LG skipped, StreamFlix TV versions wait (owner).
+- 2026-11-30: withdrawn by the owner; the suite rule is now "no Samsung Tizen or LG webOS versions".

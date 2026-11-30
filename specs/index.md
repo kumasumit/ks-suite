@@ -20,7 +20,7 @@ okf_version: "0.2"
 * [Per-platform optimization rollout](plan-per-platform.md) - The order in which every KS-Suite app audits, plans and tunes each platform build for its own OS, the gaps to check in each, and where each app stands.
 * [Playback engine in ks-utility](plan-playback-library.md) - Draft, awaiting the owner's approval: one playback-engine module in ks-utility, which owns the engine from 2026-11-29, imported by JaiPlayer and Streamflix.
 * [Shared player screen in ks-utility](plan-playback-ui.md) - Approved by the owner on 2026-11-30: one playback-ui module in ks-utility, made from JaiPlayer's player screen, with Skip intro, Next episode and Previous episode shared by JaiPlayer and Streamflix.
-* [Samsung Tizen and LG webOS TV apps](plan-tizen-webos.md) - Approved by the owner on 2026-11-30: beta TV apps for Samsung (Tizen) and LG (webOS) for every app with a Google TV version, built first for JaiPlayer and StreamFlix, starting with a feasibility check.
+* [Samsung Tizen and LG webOS TV apps](plan-tizen-webos.md) - Withdrawn by the owner on 2026-11-30: KS-Suite has no Samsung Tizen or LG webOS versions; kept as the record of the feasibility work.
 
 # Playbooks
 
