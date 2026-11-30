@@ -1,3 +1,7 @@
+# 2026-11-30
+
+* **Added**: [Shared player screen in ks-utility](plan-playback-ui.md): approved by the owner. One `playback-ui` module, made from JaiPlayer's screen, with Skip intro, Next episode and Previous episode shared by both apps, each app's extras in its own repo, and U10 to U20 for stability and separation. [Playback engine plan](plan-playback-library.md#where-a-fix-goes): the player screen moves to ks-utility in the fix table.
+
 # 2026-11-29
 
 * **Update**: [Progress](progress.md#active-group): the owner approved Skip intro, Skip recap and Next episode for Streamflix's phase 2, train 2A.

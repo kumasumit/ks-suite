@@ -1,0 +1,70 @@
+---
+type: Plan
+title: Shared player screen in ks-utility
+description: "Approved by the owner on 2026-11-30: one playback-ui module in ks-utility, made from JaiPlayer's player screen, with Skip intro, Next episode and Previous episode shared by JaiPlayer and Streamflix."
+tags: [plan, playback, shared-code, ks-utility, player-screen]
+---
+
+# Shared player screen in ks-utility
+
+**Status:** approved by the owner, 2026-11-30 ("Approve the plan"). The owner asked on 2026-11-30: "should both also share the same screen… one shared screen playback can serve both", and "Skip intro button, the Next episode, prev episode can be shared by both". Made by Claude Opus 5.5 · medium effort in the KS-Suite orchestrator session. It sits next to the [playback engine plan](plan-playback-library.md) and changes that plan's boundary: the player screen and its controls move from "stays in the app" to ks-utility.
+
+## Why
+
+- JaiPlayer's player screen is already one Compose Multiplatform screen for Android, Google TV and macOS (`shared/src/commonMain/.../ui/PlayerScreen.kt`). Streamflix's is Android-only and has fewer features.
+- Streamflix was about to build TV controls (play/pause, rewind, the clock and the end time) that JaiPlayer already has. Without a shared screen, the same screen is built twice and every fix is made twice.
+- With one screen, both apps play the same way on every device, and a fix to focus, seeking or the track menus reaches both apps.
+
+## Decisions
+
+| # | Decision |
+|---|---|
+| U1 | **A `playback-ui` module in ks-utility** (`kotlin/playback-ui`, `com.ks:playback-ui`), next to `playback-engine` and built on it. It is made from JaiPlayer's player screen, moved with its history, as the engine was. ks-utility owns it: JaiPlayer's copy is frozen, and every fix to the screen goes to ks-utility. |
+| U2 | **What it holds (generic):** the player screen and controls; play/pause, seek, rewind and forward; the seek bar; audio, subtitle and speed menus; the clock and the end time; D-pad, remote, keyboard, touch and gesture input with focus rules (10-foot layout on TV); error and buffering states. Its text is in English and Hindi, from ks-utility's shared catalogue. |
+| U3 | **Shared episode controls:** **Skip intro**, **Skip recap**, the **Next episode** card (10 s countdown, **Watch credits**), a **Previous episode** button, and **Are you still watching?** after three episodes without input. Their behaviour and per-platform keys are those of Streamflix's [Skip intro and Next episode plan](https://github.com/kumasumit/ks-streamflix/blob/dev/specs/plan-skip-intro-next.md), with Previous episode added. Previous episode is shown when there is an earlier episode and, as Next is, on the TV it is reachable with the D-pad; pressed in the first 5 s of an episode it goes to the previous episode, later it goes back to the start of the current one. |
+| U4 | **Apps supply the data, the screen draws it.** The screen takes marks (intro, recap, credits: start, end, source) and the previous and next items through a small interface (`EpisodeNavigator`, `PlaybackMarks`). It never decides where they come from: **Streamflix** from its server (chapters, season comparison, the owner's marks); **JaiPlayer** from the file's chapters, from the viewer's own skips (a skipped stretch is offered at the same place in the folder's other episodes, until switched off), and from the folder's episode order (`S01E03`, `1x03`, `Episode 3`; the playlist order otherwise). |
+| U5 | **Chapter reading** (names meaning intro, opening, recap, previously, credits, ending, in English and Hindi) is generic and lives in ks-utility, through the engine's track and chapter information. Comparing episodes' audio stays in Streamflix's server; JaiPlayer may get it later, on the Mac only, as a separate decision. |
+| U6 | **Slots for app extras:** the screen has fixed places for app-specific buttons and panels (JaiPlayer: audio effects, playlists, A-B repeat; Streamflix: server and quality information). App logic never goes into ks-utility. |
+| U7 | **Stays in each app for now:** Picture-in-Picture, media notifications, background-play policy, settings storage, watch progress (Streamflix saves it on the server, JaiPlayer locally), and navigation into and out of the player. |
+| U8 | **Each platform stays tuned to its OS** (suite rule): Android and Google TV on Media3 through the engine; macOS and Windows desktop clients on libVLC. Platform-only code sits in the module's own source sets; no app carries another platform's code. |
+| U9 | **Versioning:** it ships in a ks-utility release only after both apps' DEV builds have used it and the owner has tested them. Until then, the apps pin a ks-utility `dev` commit in their DEV builds (suite rule). |
+
+## Stability and separation
+
+The owner, 2026-11-30: "both… should build their own extras on top of that… owned by their separate repos", and asked for more ways to keep it stable and both apps separate and maintainable.
+
+| # | Decision |
+|---|---|
+| U10 | **One-way dependencies:** app → `playback-ui` → `playback-engine`. ks-utility never imports or names an app; `ks-suite-check` fails a ks-utility build that contains `com.ks.jaiplayer`, `com.ks.streamflix` or another app's package. The apps never depend on each other (Streamflix's JaiPlayer submodule goes, as the engine plan says). |
+| U11 | **A small public API, everything else internal:** one entry point (`PlayerScreen(state, onEvent, config, slots)`), an immutable `PlayerUiState` in and `PlayerEvent`s out, plus `EpisodeNavigator`, `PlaybackMarks` and `PlayerTheme`. No singletons and no global state. Everything else is `internal`, so apps can't come to rely on details. |
+| U12 | **An API check:** the build records the public API in a checked-in file and fails when it changes without the file being updated. A change that breaks it raises MINOR (while in 0.x) and is listed in the release notes. Apps then move at their own pace. |
+| U13 | **Deprecate, don't break:** a replaced function stays for at least one MINOR release, marked `@Deprecated` with its replacement, so neither app has to change on the day of a ks-utility release. |
+| U14 | **Configuration, not copies:** each app switches features on through `config` (episode controls, speeds, gestures, which menus show) and fills the slots. It never forks or subclasses the screen. A need the slots can't meet becomes a request to ks-utility, not a local change. |
+| U15 | **Each app keeps its own look:** colours, fonts and the logo come from the app through `PlayerTheme`; the screen has no app's look built in. |
+| U16 | **Contract tests in ks-utility, run by each app:** ks-utility tests the screen with a fake engine and a fake navigator, including focus on the TV, the countdown, Previous episode, track menus and error states, and screenshots at phone, TV and desktop sizes. It also ships a small test kit that each app runs against its own `EpisodeNavigator` and `PlaybackMarks`. A pin move happens only when both pass. |
+| U17 | **Typed errors, app-chosen recovery:** the engine reports typed error codes; the screen shows one standard error view with Retry, and tells the app. The app decides what else to do (Streamflix asks its server for a converted stream; JaiPlayer suggests another audio track). |
+| U18 | **A clear owner for every bug:** the screen, controls, focus and the episode buttons' behaviour belong to ks-utility; the data (marks, the episode list, watch progress, the server) and the slot contents belong to the app. The [hand-over rule](plan-playback-library.md#where-a-fix-goes) gets this row. |
+| U19 | **A debug log for hand-overs:** the screen and engine write a local, opt-in debug log that can be shared with a bug report, with stream keys and server addresses removed. No telemetry; nothing leaves the device unless the user sends it. |
+| U20 | **Measured in ks-utility:** time to first frame, seek time, memory and idle CPU of the screen are measured on every ks-utility DEV build against the [performance budgets](performance-budgets.md), so a slower screen is caught before an app moves to it. |
+
+## Order
+
+1. ks-utility makes `playback-ui` on `dev` from JaiPlayer's screen, with U3 to U5 and tests (focus on TV, the countdown, Previous episode in the first 5 s and later, chapter names).
+2. **Streamflix moves first,** because its TV player work needs it: it replaces its own Android player screen, feeds its server's marks and episode list, and drops the TV controls it had planned to build. Its phase 1 release on ks-utility v0.22.0 doesn't wait for this; the move lands in a later release.
+3. **JaiPlayer moves next:** its own screen is frozen, and it adds chapters, learned skips and folder episodes (U4).
+4. One DEV build of each app and the owner's test, then a ks-utility release with the module.
+
+## Acceptance criteria
+
+1. Both apps show the same player screen on the Pixel, the TV and the Mac, each with its own extras in the slots.
+2. Skip intro, Next episode and Previous episode work in both apps: Streamflix with its server's marks, JaiPlayer with a file that has an "Intro" chapter and with a folder of `S01E01…E03` files.
+3. In JaiPlayer, after skipping 0:58 to 2:28 in episode 1, episode 2 offers Skip intro at 0:58.
+4. Previous episode in the first 5 s goes to the previous episode, and later restarts the current one; the first episode has no Previous button and the last has no Next card.
+5. No JaiPlayer-only or Streamflix-only code is in `playback-ui` (review and `ks-suite-check`).
+6. Every new text in English and Hindi; the apps' sizes and start-up stay within the [performance budgets](performance-budgets.md).
+
+## Version history
+
+- 2026-11-30, Claude Opus 5.5 · medium: first draft, from the owner's request.
+- 2026-11-30, Claude Opus 5.5 · medium: U10 to U20, stability and separation, at the owner's request.
+- 2026-11-30: approved by the owner.

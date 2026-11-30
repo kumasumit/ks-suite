@@ -65,7 +65,8 @@ Granted by the owner for `kotlin/playback-engine` only ("Yes, move it now", 2026
 | To `playback-engine` (ks-utility) | Stays in the app |
 |---|---|
 | Time to first frame, seek and buffering | App start-up, library and poster loading |
-| Decoding, picture (such as a green screen), HDR, Dolby and audio output | The player screen, controls, PiP and notifications |
+| Decoding, picture (such as a green screen), HDR, Dolby and audio output | PiP and notifications; the data the player screen shows (marks, episode list, watch progress) and the contents of its slots |
+| The player screen, its controls, focus, and the Skip intro, Next and Previous episode buttons (`playback-ui`, [plan](plan-playback-ui.md)) | |
 | Subtitles and audio tracks | Streamflix's server: transcoding, stream links, pairing |
 | Memory, stability and crashes inside the engine | |
 | Pinned HTTPS and the loopback proxy | |
