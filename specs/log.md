@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [Samsung Tizen and LG webOS TV apps](plan-tizen-webos.md): feasibility outcome; today only JaiPlayer's Samsung beta; JaiPlayer on LG skipped and StreamFlix's TV versions wait (owner).
+
 * **Update**: [Samsung Tizen and LG webOS TV apps](plan-tizen-webos.md): no TV emulator runs on Apple Silicon; LG tested on the webOS Simulator, Samsung on a CI emulator (2-hour try) or a matching browser engine; the Samsung `.wgt` ships with a re-sign guide (owner).
 
 * **Update**: [Samsung Tizen and LG webOS TV apps](plan-tizen-webos.md#distribution-side-loaded-only-owner-2026-11-30): every TV app is side-loaded, no stores; Google TV APKs side-loaded and the AAB kept for a future Play listing (owner).

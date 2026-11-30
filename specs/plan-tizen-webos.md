@@ -46,6 +46,17 @@ Each beta release carries an install guide per TV. From notes the owner shared, 
 - **Neither runs Android `.apk` files.**
 - Our guides use the official tools (Tizen Studio or its CLI; LG's webOS CLI or Studio). Community installers (such as Apps2Samsung or webOS Dev Manager) may be mentioned as alternatives the user chooses, never bundled or required.
 
+## Feasibility outcome and the owner's decisions (2026-11-30)
+
+From the JaiPlayer session's desk research (nothing yet run on a TV or emulator). Engines: Samsung Chromium 69 (2020) to 130 (2026); LG 68 to 132; Kotlin/JS ES5 output suits both. Samsung reads USB through `tizen.filesystem` and plays with AVPlay (whole-number speeds only); LG web apps can't open USB or TV files. A plain Tizen author certificate no longer installs even on the emulator: a Samsung certificate with the device ID is needed. Neither TV's web app accepts a self-signed server certificate.
+
+| App | Samsung Tizen | LG webOS |
+|---|---|---|
+| JaiPlayer | **Beta today** (USB files, AVPlay), tested in a matching Chromium plus automated tests; speeds limited to what AVPlay plays | **Skipped for now** (owner: no file access, so a file player would disappoint) |
+| StreamFlix | **Waits** (no pinned connection possible in a web app; a later, separate security decision) | **Waits** (owner: "Both wait") |
+
+The owner approved the six Mac test downloads (LG Simulators 26, 22 and 6.0; `@webos-tools/cli` 3.2.6; Chrome for Testing 130; Chromium 69 snapshot). The Samsung emulator in CI is not tried today (it needs the owner's Samsung certificate and licence acceptance).
+
 ## Reference: Jellyfin (owner, 2026-11-30)
 
 Jellyfin's downloads page and its open-source TV repositories (checked 2026-11-30) show that this is done and accepted by both stores. As everywhere in StreamFlix, Jellyfin is a feature reference only: its code (GPL-2.0), assets and text are never copied.
@@ -108,3 +119,4 @@ Other TV systems (Roku, Fire TV's own OS, Vidaa, Apple TV), a Samsung or LG home
 - 2026-11-30, Claude Opus 5.5 · medium: side-loaded only, no stores; Google TV APKs side-loaded, AAB kept for later (owner).
 - 2026-11-30, Claude Opus 5.5 · medium: testing on LG's Simulator and Samsung in CI or a matching browser engine; Samsung re-sign guide (owner).
 - 2026-11-30, Claude Opus 5.5 · medium: install guides from the owner's notes, to be confirmed.
+- 2026-11-30, Claude Opus 5.5 · medium: feasibility outcome; JaiPlayer Samsung beta today, JaiPlayer LG skipped, StreamFlix TV versions wait (owner).
