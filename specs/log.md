@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [Shared player screen](plan-playback-ui.md): the owner approved the mockups.
+
 * **Update**: [Shared player screen](plan-playback-ui.md): sound modes grouped for movies and for music with descriptions, Auto and a new Vocals mode (U2c); loudness matching, hold-to-compare, tuning per output, measured tests and the owner's listening check (U2d).
 
 * **Update**: [Shared player screen](plan-playback-ui.md): U2c, the Sound menu (Cinema, Clear dialogue, Loud and clear, Bass boost, Music, Night mode, Bass and Dialogue, equalizer) is part of the shared screen in both apps (owner).
