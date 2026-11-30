@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [playback-ui plan](plan-playback-ui.md): U2i, phone brightness and volume slider, visible while dragging and 5 s after (owner), in tonight's v0.22.0.
+
 * **Update**: [playback-ui plan](plan-playback-ui.md): U2h, the Sound panel keeps playing after all (owner); v0.22.0 candidate is 6663e7e.
 
 * **Update**: [playback-ui plan](plan-playback-ui.md): U2h, "Sound panel keeps playing" withdrawn by the owner before release; v0.22.0 is the tested 04ea054 code (ks-utility reverts 6663e7e).
