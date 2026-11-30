@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Added**: [Download counts](download-counts.md): per release, platform and app, from GitHub's release download counters; no tracking in apps (owner's request).
+
 * **Update**: [Samsung Tizen and LG webOS TV apps](plan-tizen-webos.md): withdrawn by the owner; new suite rule in `CLAUDE.md`: no Samsung Tizen or LG webOS versions of any app. [Release cycle](release-cycle.md#beta-for-platforms-not-tested-on-a-real-machine): Beta applies to Windows today.
 
 * **Update**: [Samsung Tizen and LG webOS TV apps](plan-tizen-webos.md): feasibility outcome; today only JaiPlayer's Samsung beta; JaiPlayer on LG skipped and StreamFlix's TV versions wait (owner).

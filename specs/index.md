@@ -51,3 +51,4 @@ Each app is its own git repository with its own bundle; these links point to eac
 # Shared code
 
 * [ks-utility](https://github.com/kumasumit/ks-utility/blob/main/specs/index.md) - The specs of `ks-utility`, the generic utilities every app depends on.
+* [Download counts per release, platform and app](download-counts.md) - Owner's request of 2026-11-30: count how often each release file is downloaded, per platform, per release and per app, from GitHub's own release counters, with no tracking inside any app.
