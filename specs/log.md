@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [Shared player screen](plan-playback-ui.md): U2b, the screen asks Resume from the saved time or Start over, as VLC and IINA do; each app stores the position (owner).
+
 * **Update**: [Shared player screen](plan-playback-ui.md): U2a, subtitles and speeds as the owner decided in Streamflix (0.25×, 0.5×, 1× to 4× in 0.25 steps; tracks named language first; Off; outside subtitles added by the app).
 
 * **Added**: [Shared player screen in ks-utility](plan-playback-ui.md): approved by the owner. One `playback-ui` module, made from JaiPlayer's screen, with Skip intro, Next episode and Previous episode shared by both apps, each app's extras in its own repo, and U10 to U20 for stability and separation. [Playback engine plan](plan-playback-library.md#where-a-fix-goes): the player screen moves to ks-utility in the fix table.
