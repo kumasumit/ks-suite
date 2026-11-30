@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [Cross-repo](cross-repo.md): one-off exception to ks-utility's one-tag-a-day rule: v0.22.0 may be tagged on 2026-11-30, after v0.21.0, so StreamFlix and JaiPlayer can release by 21:00 IST (owner: "Allow it today"). The tag still needs the owner's approval of the exact commit.
+
 * **Added**: [Download counts](download-counts.md): per release, platform and app, from GitHub's release download counters; no tracking in apps (owner's request).
 
 * **Update**: [Samsung Tizen and LG webOS TV apps](plan-tizen-webos.md): withdrawn by the owner; new suite rule in `CLAUDE.md`: no Samsung Tizen or LG webOS versions of any app. [Release cycle](release-cycle.md#beta-for-platforms-not-tested-on-a-real-machine): Beta applies to Windows today.
