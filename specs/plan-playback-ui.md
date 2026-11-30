@@ -62,6 +62,14 @@ The owner, 2026-11-30: "both… should build their own extras on top of that… 
 3. **JaiPlayer moves at the same time** (owner, 2026-11-30): it takes both `playback-ui` and `playback-engine` from ks-utility, so both apps release on the same ks-utility v0.22.0, which is tagged only after the owner passes both apps' DEV builds on one release-candidate commit; a JaiPlayer bug then never forces a new ks-utility release after StreamFlix ships. Previously: **JaiPlayer moves next:** its own screen is frozen, and it adds chapters, learned skips and folder episodes (U4).
 4. One DEV build of each app and the owner's test, then a ks-utility release with the module.
 
+## After tonight's release: phase 2 (owner, 2026-11-30)
+
+The owner: everything found tonight that isn't a phase 1 fix is built after tonight's release (StreamFlix, JaiPlayer and ks-utility by 21:30 IST at the latest), all at once as part of phase 2. ks-utility's part:
+
+1. **MKV seek fix in `playback-engine` (Android and Google TV, both apps):** Media3 1.11.1's MatroskaExtractor ignores Cues listed only in a second, chained SeekHead, so such files play but can't be sought (22 of the owner's files, for example "The Vvaan"; known issue in tonight's release notes). Try a newer Media3 first; otherwise a minimal patched extractor that follows chained SeekHeads, or scans for Cues when none were found, with a test file; report it upstream. Desktop (libVLC) isn't affected.
+2. **U21, audio-only view for StreamFlix Songs** (owner: songs use the same player screen as films and series, StreamFlix SP10): cover art instead of video; track, artist and album; a queue with next and previous; background play with a media session on the phone; the same controls and focus rules on TV.
+3. Anything from tonight's hand tests that misses the v0.22.0 candidate.
+
 ## Acceptance criteria
 
 1. Both apps show the same player screen on the Pixel, the TV and the Mac, each with its own extras in the slots.

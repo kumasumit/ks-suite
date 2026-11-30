@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [playback-ui plan](plan-playback-ui.md): "After tonight's release: phase 2": the MKV seek fix in playback-engine and U21 (audio-only view for Songs) are built after tonight, all at once with StreamFlix's phase 2 (owner). Tonight's deadline for StreamFlix, JaiPlayer and ks-utility moved to 21:30 IST.
+
 * **Update**: Known issue for tonight's StreamFlix and JaiPlayer releases (owner: "Release, fix next"): on Android and Google TV, MKV files whose Cues are listed only in a chained second SeekHead can't be sought (Media3 1.11.1); ks-utility fixes playback-engine after v0.22.0.
 
 * **Update**: [playback-ui plan](plan-playback-ui.md): U2g with Picture-in-Picture: Home moves a playing video into PiP and it keeps playing; Home pauses only without PiP.
