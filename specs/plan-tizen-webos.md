@@ -37,6 +37,15 @@ Found by the JaiPlayer session: Samsung's TV emulator has no Apple Silicon build
 - **LG:** the `.ipk` installs in Developer Mode with LG's own tools; the release carries the steps.
 - SDK downloads (Tizen Studio's CLI, about 280 MB, and a TV image, about 1.1 GB; LG's Simulator) need the owner's approval of each file before a session downloads it.
 
+## Install guides for side-loading (owner's notes, 2026-11-30; to be checked)
+
+Each beta release carries an install guide per TV. From notes the owner shared, still to be confirmed by the feasibility check before a guide is published:
+
+- **Samsung:** Developer Mode is turned on from the Apps screen by entering 1-2-3-4-5 on the remote, then setting the computer's address; packages are `.wgt` (web) or `.tpk` (native); a signing certificate is needed (the re-sign guide above).
+- **LG:** install LG's Developer Mode app and sign in with a free LG developer account; packages are `.ipk`. The Developer Mode session expires unless extended in that app, and side-loaded apps are removed when it does; the guide states the current limit (the owner's notes say 1,000 hours; older LG documents gave a much shorter session, so the check confirms it) and how to extend it.
+- **Neither runs Android `.apk` files.**
+- Our guides use the official tools (Tizen Studio or its CLI; LG's webOS CLI or Studio). Community installers (such as Apps2Samsung or webOS Dev Manager) may be mentioned as alternatives the user chooses, never bundled or required.
+
 ## Reference: Jellyfin (owner, 2026-11-30)
 
 Jellyfin's downloads page and its open-source TV repositories (checked 2026-11-30) show that this is done and accepted by both stores. As everywhere in StreamFlix, Jellyfin is a feature reference only: its code (GPL-2.0), assets and text are never copied.
@@ -98,3 +107,4 @@ Other TV systems (Roku, Fire TV's own OS, Vidaa, Apple TV), a Samsung or LG home
 - 2026-11-30: approved by the owner; today: side-loadable betas, stores later.
 - 2026-11-30, Claude Opus 5.5 · medium: side-loaded only, no stores; Google TV APKs side-loaded, AAB kept for later (owner).
 - 2026-11-30, Claude Opus 5.5 · medium: testing on LG's Simulator and Samsung in CI or a matching browser engine; Samsung re-sign guide (owner).
+- 2026-11-30, Claude Opus 5.5 · medium: install guides from the owner's notes, to be confirmed.
