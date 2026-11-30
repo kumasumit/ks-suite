@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [playback-ui plan](plan-playback-ui.md): phase 2, the Audio button is labelled on the phone and shown dimmed as "1 track" with one track (owner).
+
 * **Update**: [playback-ui plan](plan-playback-ui.md): U2i, phone brightness and volume slider, visible while dragging and 5 s after (owner), in tonight's v0.22.0.
 
 * **Update**: [playback-ui plan](plan-playback-ui.md): U2h, the Sound panel keeps playing after all (owner); v0.22.0 candidate is 6663e7e.
