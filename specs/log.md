@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [Versioning and signing](versioning-signing.md): update key used by the release workflow, no extra step; the user sees notification → click → installed and reopened (owner).
+
 * **Update**: [Versioning and signing](versioning-signing.md): Mac in-app updates for every Mac app, Gatekeeper only on the first install, our own Ed25519 update signature checked by the app (owner); built in phase 2.
 
 * **Update**: [Release cycle](release-cycle.md#mac-machines-at-release-time-owner-2026-11-30): no duplicate tests on tag and main pushes, phase 2 CI on dev only, release order ks-utility → StreamFlix → JaiPlayer after StreamFlix's Mac build, split by platform after about 20 minutes of waiting (owner).
