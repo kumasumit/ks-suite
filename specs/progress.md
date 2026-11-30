@@ -7,7 +7,13 @@ tags: [plan, progress, tracker]
 
 # Progress
 
-Updated 2026-11-29. How it is kept: [Working method](working-method.md).
+Updated 2026-11-30. How it is kept: [Working method](working-method.md).
+
+## Checkpoint, 2026-11-30 night: phase 1 released
+
+- **Released:** ks-utility v0.22.0 (`d937932`, shared player screen and engine); StreamFlix 1.5.1 on Android, Google TV and Mac, and 1.5.2 on Windows (Beta, packaging fix `dfdc71f`); JaiPlayer 1.14.0 on all four platforms (`f484a1c`). Released per platform because GitHub had no Mac machines for hours.
+- **Phase 2 starts 2026-12-01 with clean sessions** (owner): ks-utility first (the Mac-runner and Windows version-check fixes on `dev` `5b01922`, the Mac in-app update with our signature, the MKV seek fix, U21 audio and video songs, the items in [playback-ui plan](plan-playback-ui.md#after-tonights-release-phase-2-owner-2026-11-30)), then StreamFlix and JaiPlayer in parallel; StreamFlix tested first. StreamFlix starts with its CI trigger change, then Songs (patch in its `songs-patches/`), the Love match and the phase 2 list. Goal: live on 2026-12-01. Release order and Mac-runner rules: [release cycle](release-cycle.md#mac-machines-at-release-time-owner-2026-11-30).
+- **Owner, when testing is over:** undo `sudo pmset -a disablesleep 1` with `sudo pmset -a disablesleep 0`, and the Pixel's and TV's stay-awake settings.
 
 ## Active group
 
