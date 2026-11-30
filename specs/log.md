@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [playback-ui plan](plan-playback-ui.md): U2g, leaving the player on Android: Home and the app switcher pause at once, volume never pauses, the notification shade pauses and resumes by itself (owner).
+
 * **Update**: [Release cycle](release-cycle.md): no AAB for now; ks-utility's release workflow gets `build-aab` (default off), apps keep their bundle setup for a future Play listing (owner). Budgets, download counts and the withdrawn TV plan follow.
 
 * **Update**: [Cross-repo](cross-repo.md): one-off exception to ks-utility's one-tag-a-day rule: v0.22.0 may be tagged on 2026-11-30, after v0.21.0, so StreamFlix and JaiPlayer can release by 21:00 IST (owner: "Allow it today"). The tag still needs the owner's approval of the exact commit.
