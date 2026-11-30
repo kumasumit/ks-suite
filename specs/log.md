@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [Progress](progress.md#active-group): the owner chose to finish Streamflix fast once ks-utility's work is done: phase 1 → 2A on the shared player screen → 2B, 2C and 2D released together → 2E.
+
 * **Update**: [Shared player screen](plan-playback-ui.md): the owner approved the mockups.
 
 * **Update**: [Shared player screen](plan-playback-ui.md): sound modes grouped for movies and for music with descriptions, Auto and a new Vocals mode (U2c); loudness matching, hold-to-compare, tuning per output, measured tests and the owner's listening check (U2d).
