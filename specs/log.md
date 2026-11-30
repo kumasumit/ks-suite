@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [Release cycle](release-cycle.md#mac-machines-at-release-time-owner-2026-11-30): no duplicate tests on tag and main pushes, phase 2 CI on dev only, release order ks-utility → StreamFlix → JaiPlayer after StreamFlix's Mac build, split by platform after about 20 minutes of waiting (owner).
+
 * **Update**: [playback-ui plan](plan-playback-ui.md): U21, Songs include both audio and video songs; video songs play as video with the song controls (owner).
 
 * **Update**: [playback-ui plan](plan-playback-ui.md): how phase 2 runs (owner): clean sessions after phase 1, ks-utility first, then StreamFlix and JaiPlayer in parallel, StreamFlix tested first, the owner's hand tests last; goal live 2026-12-01.

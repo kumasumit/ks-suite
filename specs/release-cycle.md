@@ -124,6 +124,16 @@ Owner's rule (2026-11-29), after JaiPlayer 1.12.0 was published reporting a DEV 
 - **By GitHub (applied 2026-11-27 with the owner's approval):** every app repository has a `production` environment with the owner (`kumasumit`) as required reviewer, deployable only from release tags (`v*`, `android-v*`, `google-tv-v*`, `mac-v*`, `windows-v*`, `chrome-v*`); every app repository, ks-utility and ks-suite have the rulesets "Protect main" (no deletion, no force-push) and "Protect release tags" (no deletion, no moving).
 - **Limit:** the environment pauses a release only where the app's release runs a ks-utility workflow whose publish job declares `environment: production` (`v0.19.0` and later). Otherwise the gate is a process rule: sessions push a production tag only after the owner's explicit approval.
 
+## Mac machines at release time (owner, 2026-11-30)
+
+On 2026-11-30 the releases waited over an hour: about 12 macOS jobs queued against about 2 runners, most of them our own duplicate test runs on the tag and `main` pushes. From phase 2:
+
+- Tests don't run again on tag pushes or the `main` fast-forward; that commit already passed on `dev`. A newer push cancels the older run on the same branch.
+- "CI phase 2" (flags on) runs on `dev` only. The engine's macOS check runs on `dev` and pull requests only.
+- One macOS build per release, in the release run.
+- Order: ks-utility is tagged first; StreamFlix's release starts right after; JaiPlayer's starts once StreamFlix's macOS build has finished, not after it publishes.
+- If a macOS build still waits more than about 20 minutes, split by platform: Android, Google TV and Windows release on their tags, and Mac follows on the same approved commit (`mac-v…`).
+
 ## Branches
 
 Every KS-Suite repository (the apps, `ks-utility` and this workspace repository) has exactly two branches, `dev` and `main`, both on GitHub. No other branch is kept, locally or on GitHub.
