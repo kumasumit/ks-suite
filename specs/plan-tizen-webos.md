@@ -7,7 +7,7 @@ tags: [plan, tv, tizen, webos, samsung, lg, beta]
 
 # Samsung Tizen and LG webOS TV apps
 
-**Status:** approved by the owner, 2026-11-30 ("Approve the plan"). **Today's goal (owner, 2026-11-30):** StreamFlix and JaiPlayer released by the end of the day on Mac, phone, Google TV and Windows (Beta), plus **side-loadable Tizen and webOS betas** ("Side-load betas"): the feasibility check, then basic TV web apps that pass T8's test on the emulators, published as Beta files on GitHub for Developer Mode install. Store submissions follow, after the owner creates the Samsung and LG developer accounts. The owner, 2026-11-30: "see if we can have beta release of both jaiplayer, streamflix for samsung tizen and lg web os versions, as people use these tvs. do this for all apps building a google tv version. do the development work only for these two… we will add tizen os and web os support for other apps when they wake up." Made by Claude Opus 5.5 · medium effort in the KS-Suite orchestrator session.
+**Status:** approved by the owner, 2026-11-30 ("Approve the plan"). **Today's goal (owner, 2026-11-30):** StreamFlix and JaiPlayer released by the end of the day on Mac, phone, Google TV and Windows (Beta), plus **side-loadable Tizen and webOS betas** ("Side-load betas"): the feasibility check, then basic TV web apps that pass T8's test on the emulators, published as Beta files on GitHub for Developer Mode install. The owner, 2026-11-30: "see if we can have beta release of both jaiplayer, streamflix for samsung tizen and lg web os versions, as people use these tvs. do this for all apps building a google tv version. do the development work only for these two… we will add tizen os and web os support for other apps when they wake up." Made by Claude Opus 5.5 · medium effort in the KS-Suite orchestrator session.
 
 ## Short answer
 
@@ -17,6 +17,14 @@ Yes, it looks possible, with real limits that a short feasibility check must con
 - **StreamFlix fits best:** it streams from the server, and both TVs play HLS and common codecs in hardware. The open question is the **pinned TLS connection**. A TV's browser engine refuses the server's own certificate and can't pin a key. LG allows a background JavaScript service on the TV that could hold the pinned connection. Samsung web apps have no such service, so StreamFlix on Samsung may need a small native part, or a weaker connection. That is a security decision for the owner.
 - **JaiPlayer is harder:** it plays local files. Samsung web apps can read USB drives with a public permission. LG web apps have little or no general file access, so JaiPlayer on LG may be limited to network sources.
 - **Beta distribution is the other hard part.** Installing on your own TV is easy in developer mode. Reaching other people means each company's store, its review, and a developer account and signing certificates from each company. A store's beta or test track, where it exists, is the "beta release" for other people.
+
+## Distribution: side-loaded only (owner, 2026-11-30)
+
+"For Samsung and LG, the beta versions will be side-loaded apps. They will not be store versions… For Google TVs also, we are not adding them to the Play Store. We are keeping our .aab file to add them in the future Google Play Stores. They are all going to be side-loaded apps."
+
+- **Samsung and LG:** side-loaded `.wgt` and `.ipk` from the GitHub release, installed in Developer Mode; no store submission, review or store account. Where Samsung's retail TVs need a Samsung certificate to side-load (as Jellyfin's notes say for some TVs), that certificate is the owner's to create; the feasibility check says whether a plain Tizen certificate is enough on the emulator.
+- **Google TV and Android:** side-loaded APKs from the GitHub release, as today; the AAB is still built and kept in the release for a future Play Store listing, but not uploaded.
+- Steps that mention a store (the store's beta track, store submissions, review times) are dropped from this plan.
 
 ## Reference: Jellyfin (owner, 2026-11-30)
 
@@ -77,3 +85,4 @@ Other TV systems (Roku, Fire TV's own OS, Vidaa, Apple TV), a Samsung or LG home
 - 2026-11-30, Claude Opus 5.5 · medium: Jellyfin as a reference for distribution and packaging (owner).
 - 2026-11-30, Claude Opus 5.5 · medium: T8, always Beta (no real TVs) with a basic test before each beta release (owner).
 - 2026-11-30: approved by the owner; today: side-loadable betas, stores later.
+- 2026-11-30, Claude Opus 5.5 · medium: side-loaded only, no stores; Google TV APKs side-loaded, AAB kept for later (owner).
