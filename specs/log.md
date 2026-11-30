@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [playback-ui plan](plan-playback-ui.md): U2h, the Sound panel keeps playing after all (owner); v0.22.0 candidate is 6663e7e.
+
 * **Update**: [playback-ui plan](plan-playback-ui.md): U2h, "Sound panel keeps playing" withdrawn by the owner before release; v0.22.0 is the tested 04ea054 code (ks-utility reverts 6663e7e).
 
 * **Update**: [playback-ui plan](plan-playback-ui.md): "After tonight's release: phase 2": the MKV seek fix in playback-engine and U21 (audio-only view for Songs) are built after tonight, all at once with StreamFlix's phase 2 (owner). Tonight's deadline for StreamFlix, JaiPlayer and ks-utility moved to 21:30 IST.
