@@ -1,7 +1,7 @@
 // node --test scripts/downloads.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { platformOf, report, summarize, tables } from "./downloads.mjs";
+import { parseBaseline, parseLedger, platformOf, report, summarize, tables } from "./downloads.mjs";
 
 const app = "kumasumit/ks-app";
 
@@ -15,6 +15,7 @@ test("each file counts for the platform in specs/download-counts.md", () => {
     "app-release.apk": "android",
     "ks-app-v1.0.0-google-tv.apk": "google-tv",
     "ks-app-extension-v1.0.0.zip": "chrome",
+    "download-baseline.json": "skip",
     "SHA256SUMS": "skip",
     "SHA256SUMS.txt": "skip",
     "ks-app-v1.0.0.apk.sha256": "skip",
@@ -55,4 +56,40 @@ test("latest is per platform, drafts and pre-releases aside, and totals add up",
   assert.equal(data.suite.all.total, 18);
   assert.equal(data.unclassified.length, 1);
   assert.match(tables(data), /\| ks-app \| 5 \| - \| 2 \| - \| - \| 7 \|/);
+});
+
+test("a release's baseline and our logged downloads are taken off, never below zero", () => {
+  const ledger = [
+    { app: "ks-app", release: "v1.1.0", file: "a.dmg", count: 2 },
+    { app: "ks-app", release: "v1.1.0", file: "a.dmg", count: 1 },
+    { app: "ks-app", release: "v1.0.0", file: "a.apk", count: 50 },
+    { app: "ks-app", release: "v1.0.0", file: "typo.apk", count: 1 },
+    { app: "ks-nothing", release: "v1.0.0", file: "a.apk", count: 1 },
+  ];
+  const summary = summarize(app, [
+    release("v1.0.0", "01", [asset("a.apk", 7)]),
+    release("v1.1.0", "02", [asset("a.dmg", 10), asset("a.apk", 4), asset("download-baseline.json", 6)]),
+  ], { baselines: { "v1.1.0": { "a.dmg": 3, "a.apk": 4 } }, ledger });
+  const [clean, mixed] = summary.releases;
+  assert.deepEqual([clean.counts.mac, clean.counts.android, clean.includesOwnDownloads], [4, 0, false]);
+  assert.deepEqual([mixed.counts.android, mixed.includesOwnDownloads], [0, true]);
+  assert.equal(summary.all.total, 4);
+  const data = report([summary], { ledger });
+  assert.deepEqual(data.unmatchedOwn.map((e) => `${e.app} ${e.file}`), ["ks-app typo.apk", "ks-nothing a.apk"]);
+  assert.equal(data.unclassified.length, 0);
+});
+
+test("the report is titled as downloads by others and marks releases without a baseline", () => {
+  const out = tables(report([summarize(app, [release("v1.0.0", "01", [asset("a.apk", 7)])])]));
+  assert.match(out, /^Downloads by others \(approximate\), /);
+  assert.match(out, /v1\.0\.0 \*/);
+  assert.doesNotMatch(out, /install/i);
+  assert.match(tables(report([], { ledgerFound: false })), /own\.json was not found/);
+});
+
+test("a baseline or ledger in another format stops the run", () => {
+  assert.deepEqual(parseBaseline('{"files": {"a.apk": 2}}'), { "a.apk": 2 });
+  for (const bad of ['{"a.apk": 2}', '{"files": {"a.apk": "2"}}', '{"files": []}', "not json"]) assert.throws(() => parseBaseline(bad), bad);
+  assert.deepEqual(parseLedger("[]"), []);
+  for (const bad of ["{}", '[{"app": "ks-app", "release": "v1", "file": "a"}]', '[{"app": "", "release": "v1", "file": "a", "count": 1}]']) assert.throws(() => parseLedger(bad), bad);
 });

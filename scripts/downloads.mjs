@@ -1,5 +1,5 @@
-// Download counts per release, platform and app, from GitHub's own release counters.
-// See specs/download-counts.md. Nothing runs in any app.
+// Downloads by others (approximate) per release, platform and app, from GitHub's own release
+// counters. See specs/download-counts.md. Nothing runs in any app.
 //
 //   node scripts/downloads.mjs             the tables
 //   node scripts/downloads.mjs --json      the same data as JSON
@@ -7,7 +7,11 @@
 //                                          saved with `architecture.mjs save` (the daily job)
 //
 // Reads the apps from site/apps.json and their published releases through `gh api` (read only).
-// No dependencies. A failed call stops the run: partial totals are never printed or saved.
+// Our own downloads are subtracted: each release's download-baseline.json (its counts right after
+// publishing, {"files": {"<file name>": <count>}}) and the private ledger downloads/own.json
+// ([{"app": "ks-app", "release": "<tag>", "file": "<file name>", "count": 1}]).
+// No dependencies. A failed call or an unreadable baseline or ledger stops the run: partial totals
+// are never printed or saved.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
@@ -17,6 +21,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PRIVATE = process.env.KS_PRIVATE_DIR || join(ROOT, "..", "ks-suite-private");
 
+export const TITLE = "Downloads by others (approximate)";
+const BASELINE = "download-baseline.json";
 export const PLATFORMS = ["mac", "windows", "android", "google-tv", "chrome"];
 const LABELS = { mac: "Mac", windows: "Windows", android: "Android", "google-tv": "Google TV", chrome: "Chrome" };
 
@@ -25,7 +31,7 @@ const NOT_COUNTED = /^sha256sums(\.txt)?$|\.(sha256|sig|asc|minisig|intoto\.json
 
 /** The platform a release file counts for; "skip" for a file that is not counted; null if unknown. */
 export function platformOf(name, repo) {
-  if (NOT_COUNTED.test(name)) return "skip";
+  if (name === BASELINE || NOT_COUNTED.test(name)) return "skip";
   const n = name.toLowerCase();
   if (n.endsWith(".dmg")) return "mac";
   if (n.endsWith(".msi") || n.endsWith(".exe")) return "windows";
@@ -37,47 +43,78 @@ export function platformOf(name, repo) {
 const zero = () => Object.fromEntries(PLATFORMS.map((p) => [p, 0]));
 const total = (counts) => PLATFORMS.reduce((n, p) => n + counts[p], 0);
 
+const isCount = (n) => Number.isInteger(n) && n >= 0;
+
+/** The counts in a release's download-baseline.json, by file name. */
+export function parseBaseline(text) {
+  const files = JSON.parse(text)?.files;
+  if (!files || typeof files !== "object" || Array.isArray(files) || !Object.values(files).every(isCount)) {
+    throw new Error(`${BASELINE} must be {"files": {"<file name>": <count>}}.`);
+  }
+  return files;
+}
+
+/** The ledger of our own downloads, checked; entries for the same file add up. */
+export function parseLedger(text) {
+  const entries = JSON.parse(text);
+  const valid = (e) => e && [e.app, e.release, e.file].every((s) => typeof s === "string" && s) && isCount(e.count);
+  if (!Array.isArray(entries) || !entries.every(valid)) {
+    throw new Error('downloads/own.json must be a list of {"app", "release", "file", "count"}.');
+  }
+  return entries;
+}
+
 /**
  * One app's numbers from the GitHub releases of its repository. Drafts are left out. The latest
  * release is found per platform (apps tag platforms separately): the newest published release,
- * not a pre-release, that has a file for that platform.
+ * not a pre-release, that has a file for that platform. `baselines` holds each tag's
+ * download-baseline.json counts; `ledger` our own downloads. Both are subtracted, never below 0.
  */
-export function summarize(repo, raw) {
-  const unknown = [];
+export function summarize(repo, raw, { baselines = {}, ledger = [] } = {}) {
+  const id = repo.split("/")[1];
+  const unknown = [], used = new Set();
   const releases = raw
     .filter((r) => !r.draft)
     .sort((a, b) => b.published_at.localeCompare(a.published_at))
     .map((r) => {
-      const counts = zero(), platforms = new Set();
+      const counts = zero(), platforms = new Set(), baseline = baselines[r.tag_name];
       for (const asset of r.assets) {
         const platform = platformOf(asset.name, repo);
         if (platform === "skip") continue;
-        if (!platform) { unknown.push({ repo, tag: r.tag_name, asset: asset.name, downloads: asset.download_count }); continue; }
-        counts[platform] += asset.download_count;
+        const own = ledger.filter((e) => e.app === id && e.release === r.tag_name && e.file === asset.name);
+        own.forEach((e) => used.add(e));
+        const ours = (baseline?.[asset.name] ?? 0) + own.reduce((n, e) => n + e.count, 0);
+        const downloads = Math.max(0, asset.download_count - ours);
+        if (!platform) { unknown.push({ repo, tag: r.tag_name, asset: asset.name, downloads }); continue; }
+        counts[platform] += downloads;
         platforms.add(platform);
       }
-      return { tag: r.tag_name, published: r.published_at, prerelease: r.prerelease, platforms: [...platforms], counts, total: total(counts) };
+      return { tag: r.tag_name, published: r.published_at, prerelease: r.prerelease, includesOwnDownloads: !baseline, platforms: [...platforms], counts, total: total(counts) };
     });
   const latest = {}, latestCounts = zero(), all = zero();
   for (const p of PLATFORMS) {
     const found = releases.find((r) => !r.prerelease && r.platforms.includes(p));
-    if (found) { latest[p] = { tag: found.tag, published: found.published, downloads: found.counts[p] }; latestCounts[p] = found.counts[p]; }
+    if (found) { latest[p] = { tag: found.tag, published: found.published, downloads: found.counts[p], includesOwnDownloads: found.includesOwnDownloads }; latestCounts[p] = found.counts[p]; }
     all[p] = releases.reduce((n, r) => n + r.counts[p], 0);
   }
   return {
-    repo, id: repo.split("/")[1],
+    repo, id,
+    unmatched: ledger.filter((e) => e.app === id && !used.has(e)),
     latest: { platforms: latest, counts: latestCounts, total: total(latestCounts) },
     all: { counts: all, total: total(all) },
     releases, unknown,
   };
 }
 
-export function report(apps, date = new Date()) {
+export function report(apps, { date = new Date(), ledger = [], ledgerFound = true } = {}) {
   const suite = zero(), latestSuite = zero();
   for (const a of apps) for (const p of PLATFORMS) { suite[p] += a.all.counts[p]; latestSuite[p] += a.latest.counts[p]; }
   return {
+    title: TITLE,
     generated: date.toISOString(),
-    apps: apps.map(({ unknown, ...app }) => app),
+    ledgerFound,
+    unmatchedOwn: ledger.filter((e) => !apps.some((a) => a.id === e.app) || apps.some((a) => a.unmatched.includes(e))),
+    apps: apps.map(({ unknown, unmatched, ...app }) => app),
     suite: { latest: { counts: latestSuite, total: total(latestSuite) }, all: { counts: suite, total: total(suite) } },
     unclassified: apps.flatMap((a) => a.unknown),
   };
@@ -92,33 +129,54 @@ export function tables(data) {
   const tags = (a) => {
     const found = Object.entries(a.latest.platforms);
     const unique = [...new Set(found.map(([, v]) => v.tag))];
-    if (unique.length < 2) return unique[0] ?? "-";
-    return unique.map((t) => `${t} (${found.filter(([, v]) => v.tag === t).map(([p]) => LABELS[p]).join(", ")})`).join("; ");
+    const mark = (t) => (found.some(([, v]) => v.tag === t && v.includesOwnDownloads) ? `${t} *` : t);
+    if (unique.length < 2) return unique[0] ? mark(unique[0]) : "-";
+    return unique.map((t) => `${mark(t)} (${found.filter(([, v]) => v.tag === t).map(([p]) => LABELS[p]).join(", ")})`).join("; ");
   };
-  const out = [`Release downloads, ${data.generated.slice(0, 10)} (downloads of release files, not installs; our own included)`,
+  const mixed = (a) => a.releases.filter((r) => r.includesOwnDownloads).length;
+  const out = [`${data.title}, ${data.generated.slice(0, 10)}`, "",
+    "Counts of release files, with release baselines and our logged downloads taken off. Still in: updater downloads (one per user's update) and bots and scanners (unknown, usually small).",
+    "* includes our own downloads: the release has no download-baseline.json.",
+    ...(data.ledgerFound ? [] : ["The ledger downloads/own.json was not found: logged downloads are not taken off."]),
     "", "## Latest release of each app", "", ...head("Release")];
   for (const a of data.apps) out.push(row([a.id, ...cells(a.latest.counts, (p) => a.latest.platforms[p]), a.latest.total, tags(a)]));
   out.push(row(["Total", ...PLATFORMS.map((p) => data.suite.latest.counts[p]), data.suite.latest.total, ""]));
-  out.push("", "## Each app, all releases", "", ...head("Releases"));
-  for (const a of data.apps) out.push(row([a.id, ...cells(a.all.counts, (p) => published(a, p)), a.all.total, a.releases.length]));
+  out.push("", "## Each app, all releases", "", ...head("Releases", "Including our own *"));
+  for (const a of data.apps) out.push(row([a.id, ...cells(a.all.counts, (p) => published(a, p)), a.all.total, a.releases.length, mixed(a)]));
   out.push("", "## Whole suite, all releases", "", row(["Platform", "Downloads"]), row(["---", "--:"]));
   for (const p of PLATFORMS) out.push(row([LABELS[p], data.suite.all.counts[p]]));
   out.push(row(["Total", data.suite.all.total]));
   out.push("", `Unclassified files (not counted): ${data.unclassified.length || "none"}`);
   for (const u of data.unclassified) out.push(`- ${u.repo} ${u.tag} ${u.asset}: ${u.downloads}`);
+  if (data.unmatchedOwn.length) {
+    out.push("", "Ledger entries matching no release file (check own.json):");
+    for (const e of data.unmatchedOwn) out.push(`- ${e.app} ${e.release} ${e.file}: ${e.count}`);
+  }
   return out.join("\n");
 }
 
 const run = (cmd, args, options = {}) => execFileSync(cmd, args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, ...options }).trim();
 
+const api = (...args) => run("gh", ["api", ...args]);
+
 function collect() {
   const { apps } = JSON.parse(readFileSync(join(ROOT, "site", "apps.json"), "utf8"));
-  return report(apps.map(({ repo }) =>
-    summarize(repo, JSON.parse(run("gh", ["api", "--paginate", "--slurp", `repos/${repo}/releases?per_page=100`])).flat())));
+  const file = join(PRIVATE, "downloads", "own.json");
+  const ledgerFound = existsSync(file);
+  const ledger = ledgerFound ? parseLedger(readFileSync(file, "utf8")) : [];
+  return report(apps.map(({ repo }) => {
+    const releases = JSON.parse(api("--paginate", "--slurp", `repos/${repo}/releases?per_page=100`)).flat();
+    const baselines = {};
+    for (const r of releases) {
+      const asset = !r.draft && r.assets.find((a) => a.name === BASELINE);
+      if (asset) baselines[r.tag_name] = parseBaseline(api("-H", "Accept: application/octet-stream", `repos/${repo}/releases/assets/${asset.id}`));
+    }
+    return summarize(repo, releases, { baselines, ledger });
+  }), { ledger, ledgerFound });
 }
 
 // The private README's commit path is `architecture.mjs save`, which commits everything in that
-// repository, so it runs only when nothing but snapshots is waiting there.
+// repository, so it runs only when nothing but snapshots and the ledger is waiting there.
 function snapshot() {
   if (!existsSync(join(PRIVATE, ".git"))) throw new Error(`${PRIVATE} is not a git repository.`);
   const data = collect();
@@ -126,9 +184,9 @@ function snapshot() {
   const day = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
   mkdirSync(join(PRIVATE, "downloads"), { recursive: true });
   writeFileSync(join(PRIVATE, "downloads", `${day}.json`), `${JSON.stringify(data, null, 2)}\n`);
-  console.log(`Wrote downloads/${day}.json: ${data.suite.all.total} downloads in all.`);
+  console.log(`Wrote downloads/${day}.json: ${data.suite.all.total} downloads by others (approximate), all releases.`);
   const others = run("git", ["-C", PRIVATE, "status", "--porcelain", "--untracked-files=all"])
-    .split("\n").filter((l) => l && !/downloads\/\d{4}-\d{2}-\d{2}\.json$/.test(l));
+    .split("\n").filter((l) => l && !/downloads\/(\d{4}-\d{2}-\d{2}|own)\.json$/.test(l));
   if (others.length) throw new Error(`Not committed: the private repository has other uncommitted changes (${others.length}). The snapshot is saved and goes in with the next save.`);
   console.log(run(process.execPath, [join(ROOT, "scripts", "architecture.mjs"), "save", `downloads: snapshot ${day}`]));
 }
