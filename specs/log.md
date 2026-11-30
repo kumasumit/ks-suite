@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [Samsung Tizen and LG webOS TV apps](plan-tizen-webos.md): no TV emulator runs on Apple Silicon; LG tested on the webOS Simulator, Samsung on a CI emulator (2-hour try) or a matching browser engine; the Samsung `.wgt` ships with a re-sign guide (owner).
+
 * **Update**: [Samsung Tizen and LG webOS TV apps](plan-tizen-webos.md#distribution-side-loaded-only-owner-2026-11-30): every TV app is side-loaded, no stores; Google TV APKs side-loaded and the AAB kept for a future Play listing (owner).
 
 * **Update**: [Release cycle](release-cycle.md#beta-for-platforms-not-tested-on-a-real-machine): owner's rule, any platform build not tested on an actual machine (by hand or automated on real hardware) is released as Beta: Windows, Tizen and webOS today. `CLAUDE.md` follows, with the Tizen and webOS rule and folders.

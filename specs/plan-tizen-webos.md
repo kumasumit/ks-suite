@@ -26,6 +26,17 @@ Yes, it looks possible, with real limits that a short feasibility check must con
 - **Google TV and Android:** side-loaded APKs from the GitHub release, as today; the AAB is still built and kept in the release for a future Play Store listing, but not uploaded.
 - Steps that mention a store (the store's beta track, store submissions, review times) are dropped from this plan.
 
+## Testing and signing without TV emulators on the Mac (owner, 2026-11-30)
+
+Found by the JaiPlayer session: Samsung's TV emulator has no Apple Silicon build (Windows, Ubuntu and Intel macOS only), and LG's full emulator is Intel-only and stops before webOS 22; only LG's webOS Simulator (webOS 25 and 26) runs on the owner's Mac. The owner chose:
+
+- **LG (webOS):** T8's basic test runs on the **webOS Simulator** on the Mac, plus the automated tests.
+- **Samsung (Tizen):** the TV emulator is tried headless on GitHub's Ubuntu x86 runners (with KVM) for **at most 2 hours** of work. If it runs, T8 runs there in CI. If not, the Samsung beta is tested in a browser engine of the same version as the target TVs' (Chromium), plus the automated tests; the release notes say so.
+- Both remain **Beta** under the [real-machine rule](release-cycle.md#beta-for-platforms-not-tested-on-a-real-machine).
+- **Samsung signing:** a side-loaded `.wgt` installs only on TVs listed in the signer's Samsung certificate, so the release publishes the `.wgt` with a **step-by-step guide** to re-sign it with the user's own free Samsung certificate in Tizen Studio and install it in Developer Mode (as Jellyfin documents for its Samsung app). The project's own signing secret is used for CI and for the owner's TV only; no user's certificate or TV ID is ever collected.
+- **LG:** the `.ipk` installs in Developer Mode with LG's own tools; the release carries the steps.
+- SDK downloads (Tizen Studio's CLI, about 280 MB, and a TV image, about 1.1 GB; LG's Simulator) need the owner's approval of each file before a session downloads it.
+
 ## Reference: Jellyfin (owner, 2026-11-30)
 
 Jellyfin's downloads page and its open-source TV repositories (checked 2026-11-30) show that this is done and accepted by both stores. As everywhere in StreamFlix, Jellyfin is a feature reference only: its code (GPL-2.0), assets and text are never copied.
@@ -86,3 +97,4 @@ Other TV systems (Roku, Fire TV's own OS, Vidaa, Apple TV), a Samsung or LG home
 - 2026-11-30, Claude Opus 5.5 · medium: T8, always Beta (no real TVs) with a basic test before each beta release (owner).
 - 2026-11-30: approved by the owner; today: side-loadable betas, stores later.
 - 2026-11-30, Claude Opus 5.5 · medium: side-loaded only, no stores; Google TV APKs side-loaded, AAB kept for later (owner).
+- 2026-11-30, Claude Opus 5.5 · medium: testing on LG's Simulator and Samsung in CI or a matching browser engine; Samsung re-sign guide (owner).
