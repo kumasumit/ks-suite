@@ -57,7 +57,7 @@ The owner, 2026-11-30: "both… should build their own extras on top of that… 
 
 1. ks-utility makes `playback-ui` on `dev` from JaiPlayer's screen, with U3 to U5 and tests (focus on TV, the countdown, Previous episode in the first 5 s and later, chapter names).
 2. **Streamflix moves first, before its phase 1 release** (owner, 2026-11-30: "I want to build and test dev build for streamflix first based on shared playback utility and playback ui"): it replaces its phone and TV player screens, feeds its server's marks and episode list, and keeps its own sound options in a slot until the Sound panel lands. ks-utility's v0.22.0 is tagged at the commit that DEV build used, after the owner's test.
-3. **JaiPlayer moves next:** its own screen is frozen, and it adds chapters, learned skips and folder episodes (U4).
+3. **JaiPlayer moves at the same time** (owner, 2026-11-30): it takes both `playback-ui` and `playback-engine` from ks-utility, so both apps release on the same ks-utility v0.22.0, which is tagged only after the owner passes both apps' DEV builds on one release-candidate commit; a JaiPlayer bug then never forces a new ks-utility release after StreamFlix ships. Previously: **JaiPlayer moves next:** its own screen is frozen, and it adds chapters, learned skips and folder episodes (U4).
 4. One DEV build of each app and the owner's test, then a ks-utility release with the module.
 
 ## Acceptance criteria
@@ -84,3 +84,4 @@ The owner, 2026-11-30: "both… should build their own extras on top of that… 
 - 2026-11-30, Claude Opus 5.5 · medium: U2e, desktop shows only equalizer-capable modes; Loud and clear by compression; custom equalizer screen (owner).
 - 2026-11-30, Claude Opus 5.5 · medium: U2a, audio and subtitle lists as mockup A, language-only names numbered; one list component for the player and the item pages (owner).
 - 2026-11-30, Claude Opus 5.5 · medium: U2f, subtitle list as proposal B (owner).
+- 2026-11-30, Claude Opus 5.5 · medium: JaiPlayer moves to both modules together with StreamFlix; v0.22.0 tagged after both apps' DEV builds pass (owner).
