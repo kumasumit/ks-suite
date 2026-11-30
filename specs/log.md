@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: [Shared player screen](plan-playback-ui.md): U2c, the Sound menu (Cinema, Clear dialogue, Loud and clear, Bass boost, Music, Night mode, Bass and Dialogue, equalizer) is part of the shared screen in both apps (owner).
+
 * **Update**: [Shared player screen](plan-playback-ui.md): U2b, the screen asks Resume from the saved time or Start over, as VLC and IINA do; each app stores the position (owner).
 
 * **Update**: [Shared player screen](plan-playback-ui.md): U2a, subtitles and speeds as the owner decided in Streamflix (0.25×, 0.5×, 1× to 4× in 0.25 steps; tracks named language first; Off; outside subtitles added by the app).
