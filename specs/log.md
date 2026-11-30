@@ -1,5 +1,7 @@
 # 2026-11-30
 
+* **Update**: Known issue for tonight's StreamFlix and JaiPlayer releases (owner: "Release, fix next"): on Android and Google TV, MKV files whose Cues are listed only in a chained second SeekHead can't be sought (Media3 1.11.1); ks-utility fixes playback-engine after v0.22.0.
+
 * **Update**: [playback-ui plan](plan-playback-ui.md): U2g with Picture-in-Picture: Home moves a playing video into PiP and it keeps playing; Home pauses only without PiP.
 
 * **Update**: [playback-ui plan](plan-playback-ui.md): U2h, playback pauses while a player panel is open and plays on when it closes, in both apps, in tonight's v0.22.0 candidate (owner).
