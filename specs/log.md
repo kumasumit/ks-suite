@@ -1,6 +1,6 @@
 # 2026-11-30
 
-* **Update**: StreamFlix [Songs & Photos plan](https://github.com/kumasumit/ks-streamflix/blob/dev/specs/plan-songs-photos.md): Songs moves from after phase 2 into the next DEV build, the one before tonight's release (owner: "add it in next build which i am going to test").
+* **Update**: StreamFlix [Songs & Photos plan](https://github.com/kumasumit/ks-streamflix/blob/dev/specs/plan-songs-photos.md): Songs moves from after phase 2 into the DEV build right after tonight's release (owner: "add it in next build which i am going to test", then "Fixes only tonight" once StreamFlix estimated many hours).
 
 * **Update**: [playback-ui plan](plan-playback-ui.md): U2g, leaving the player on Android: Home and the app switcher pause at once, volume never pauses, the notification shade pauses and resumes by itself (owner).
 
