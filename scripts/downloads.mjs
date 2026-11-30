@@ -8,8 +8,9 @@
 //
 // Reads the apps from site/apps.json and their published releases through `gh api` (read only).
 // Our own downloads are subtracted: each release's download-baseline.json (its counts right after
-// publishing, {"files": {"<file name>": <count>}}) and the private ledger downloads/own.json
-// ([{"app": "ks-app", "release": "<tag>", "file": "<file name>", "count": 1}]).
+// publishing, {"files": {"<file name>": <count>}}, plus "earlier": the files of earlier releases the
+// release run downloaded, [{"release": "<tag>", "file": "<file name>", "count": 1}]) and the private
+// ledger downloads/own.json ([{"app": "ks-app", "release": "<tag>", "file": "<file name>", "count": 1}]).
 // No dependencies. A failed call or an unreadable baseline or ledger stops the run: partial totals
 // are never printed or saved.
 
@@ -45,20 +46,26 @@ const total = (counts) => PLATFORMS.reduce((n, p) => n + counts[p], 0);
 
 const isCount = (n) => Number.isInteger(n) && n >= 0;
 
-/** The counts in a release's download-baseline.json, by file name. */
+// One of our own downloads: the named strings, and how many.
+const isDownload = (e, names) => e && names.every((n) => typeof e[n] === "string" && e[n]) && isCount(e.count);
+
+/**
+ * A release's download-baseline.json: `files` holds its own counts by file name; `earlier` the
+ * downloads of earlier releases' files made by that release run (empty if the file has none).
+ */
 export function parseBaseline(text) {
-  const files = JSON.parse(text)?.files;
-  if (!files || typeof files !== "object" || Array.isArray(files) || !Object.values(files).every(isCount)) {
-    throw new Error(`${BASELINE} must be {"files": {"<file name>": <count>}}.`);
+  const { files, earlier = [] } = JSON.parse(text) ?? {};
+  if (!files || typeof files !== "object" || Array.isArray(files) || !Object.values(files).every(isCount) ||
+    !Array.isArray(earlier) || !earlier.every((e) => isDownload(e, ["release", "file"]))) {
+    throw new Error(`${BASELINE} must be {"files": {"<file name>": <count>}, "earlier": [{"release", "file", "count"}]}.`);
   }
-  return files;
+  return { files, earlier };
 }
 
 /** The ledger of our own downloads, checked; entries for the same file add up. */
 export function parseLedger(text) {
   const entries = JSON.parse(text);
-  const valid = (e) => e && [e.app, e.release, e.file].every((s) => typeof s === "string" && s) && isCount(e.count);
-  if (!Array.isArray(entries) || !entries.every(valid)) {
+  if (!Array.isArray(entries) || !entries.every((e) => isDownload(e, ["app", "release", "file"]))) {
     throw new Error('downloads/own.json must be a list of {"app", "release", "file", "count"}.');
   }
   return entries;
@@ -67,12 +74,14 @@ export function parseLedger(text) {
 /**
  * One app's numbers from the GitHub releases of its repository. Drafts are left out. The latest
  * release is found per platform (apps tag platforms separately): the newest published release,
- * not a pre-release, that has a file for that platform. `baselines` holds each tag's
- * download-baseline.json counts; `ledger` our own downloads. Both are subtracted, never below 0.
+ * not a pre-release, that has a file for that platform. `baselines` holds each tag's parsed
+ * download-baseline.json; `ledger` our own downloads. A release's own baseline counts, the
+ * `earlier` downloads any baseline names for its files, and the ledger are subtracted, never below 0.
  */
 export function summarize(repo, raw, { baselines = {}, ledger = [] } = {}) {
   const id = repo.split("/")[1];
   const unknown = [], used = new Set();
+  const upgradeChecks = Object.values(baselines).flatMap((b) => b.earlier);
   const releases = raw
     .filter((r) => !r.draft)
     .sort((a, b) => b.published_at.localeCompare(a.published_at))
@@ -83,7 +92,8 @@ export function summarize(repo, raw, { baselines = {}, ledger = [] } = {}) {
         if (platform === "skip") continue;
         const own = ledger.filter((e) => e.app === id && e.release === r.tag_name && e.file === asset.name);
         own.forEach((e) => used.add(e));
-        const ours = (baseline?.[asset.name] ?? 0) + own.reduce((n, e) => n + e.count, 0);
+        const checked = upgradeChecks.filter((e) => e.release === r.tag_name && e.file === asset.name);
+        const ours = (baseline?.files[asset.name] ?? 0) + [...own, ...checked].reduce((n, e) => n + e.count, 0);
         const downloads = Math.max(0, asset.download_count - ours);
         if (!platform) { unknown.push({ repo, tag: r.tag_name, asset: asset.name, downloads }); continue; }
         counts[platform] += downloads;

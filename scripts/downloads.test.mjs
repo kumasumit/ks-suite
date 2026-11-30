@@ -69,7 +69,7 @@ test("a release's baseline and our logged downloads are taken off, never below z
   const summary = summarize(app, [
     release("v1.0.0", "01", [asset("a.apk", 7)]),
     release("v1.1.0", "02", [asset("a.dmg", 10), asset("a.apk", 4), asset("download-baseline.json", 6)]),
-  ], { baselines: { "v1.1.0": { "a.dmg": 3, "a.apk": 4 } }, ledger });
+  ], { baselines: { "v1.1.0": { files: { "a.dmg": 3, "a.apk": 4 }, earlier: [] } }, ledger });
   const [clean, mixed] = summary.releases;
   assert.deepEqual([clean.counts.mac, clean.counts.android, clean.includesOwnDownloads], [4, 0, false]);
   assert.deepEqual([mixed.counts.android, mixed.includesOwnDownloads], [0, true]);
@@ -77,6 +77,19 @@ test("a release's baseline and our logged downloads are taken off, never below z
   const data = report([summary], { ledger });
   assert.deepEqual(data.unmatchedOwn.map((e) => `${e.app} ${e.file}`), ["ks-app typo.apk", "ks-nothing a.apk"]);
   assert.equal(data.unclassified.length, 0);
+});
+
+test("the earlier releases' files a release run downloaded are taken off those files", () => {
+  const baseline = (apk, earlier) => ({ files: { "a.apk": apk }, earlier });
+  const old = { release: "v1.0.0", file: "a.apk", count: 1 };
+  const summary = summarize(app, [
+    release("v1.0.0", "01", [asset("a.apk", 7)]),
+    release("v1.1.0", "02", [asset("a.apk", 5)]),
+    release("v1.2.0", "03", [asset("a.apk", 0)]),
+  ], { baselines: { "v1.1.0": baseline(1, [old]), "v1.2.0": baseline(0, [{ ...old, count: 2 }, { ...old, release: "v1.1.0" }]) } });
+  assert.deepEqual(summary.releases.map((r) => [r.tag, r.total, r.includesOwnDownloads]), [
+    ["v1.2.0", 0, false], ["v1.1.0", 3, false], ["v1.0.0", 4, true],
+  ]);
 });
 
 test("the report is titled as downloads by others and marks releases without a baseline", () => {
@@ -88,8 +101,10 @@ test("the report is titled as downloads by others and marks releases without a b
 });
 
 test("a baseline or ledger in another format stops the run", () => {
-  assert.deepEqual(parseBaseline('{"files": {"a.apk": 2}}'), { "a.apk": 2 });
-  for (const bad of ['{"a.apk": 2}', '{"files": {"a.apk": "2"}}', '{"files": []}', "not json"]) assert.throws(() => parseBaseline(bad), bad);
+  assert.deepEqual(parseBaseline('{"files": {"a.apk": 2}}'), { files: { "a.apk": 2 }, earlier: [] });
+  const earlier = [{ release: "v1", file: "a.apk", count: 1 }];
+  assert.deepEqual(parseBaseline(JSON.stringify({ files: {}, earlier })), { files: {}, earlier });
+  for (const bad of ['{"a.apk": 2}', '{"files": {"a.apk": "2"}}', '{"files": []}', '{"files": {}, "earlier": {}}', '{"files": {}, "earlier": [{"file": "a", "count": 1}]}', "null", "not json"]) assert.throws(() => parseBaseline(bad), bad);
   assert.deepEqual(parseLedger("[]"), []);
   for (const bad of ["{}", '[{"app": "ks-app", "release": "v1", "file": "a"}]', '[{"app": "", "release": "v1", "file": "a", "count": 1}]']) assert.throws(() => parseLedger(bad), bad);
 });
