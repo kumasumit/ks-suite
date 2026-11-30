@@ -87,6 +87,13 @@ When a new app repository is created, its signing secrets are set and checked **
 3. Check: `gh secret list -R kumasumit/<repo>` lists all four. Once the repository has its release workflow, a rehearsal (manual run) must pass the **Decode and check keystore** step and verify the APK's signing certificate before the first tag.
 4. Never change a secret while a release or rehearsal run is in progress: each job reads the secrets when it starts.
 
+## Mac in-app updates (owner, 2026-11-30; built in phase 2)
+
+- Every Mac app installs its own updates from within the app and reopens: Gatekeeper's check stays for the first, manual install only (owner: "the check should only be there for first time... remove the check when it updates from within the app, build this in ks-utility"). Built once in ks-utility's `DesktopInstaller` for the Kotlin apps, and in Rust for Download Manager and Forge when they are next active.
+- Because Gatekeeper no longer checks updates, the app also checks **our own update signature** (owner: "Yes, add our signature"): each release's `SHA256SUMS` is signed with a suite update key (Ed25519), and the app refuses an update whose signature, checksum, bundle ID or version doesn't match. Free; no Apple Developer ID.
+- Open design point for the phase 2 spec: where the update key lives. A key used only by the release workflow (a GitHub secret behind the production approval) protects against altered files and leaked tokens, but not against someone who takes over the owner's GitHub account; signing `SHA256SUMS` on the owner's Mac protects against that too, at the cost of one local step per release.
+- Falls back to today's open-and-drag flow when Applications isn't writable, the app runs from the disk image or translocated, or it's a DEV build. Tested on a real Mac before release.
+
 ## 3. Pipeline Stages
 
 ```
