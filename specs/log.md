@@ -1,6 +1,6 @@
 # 2026-12-01
 
-* **Update**: [Playback UI plan](plan-playback-ui.md): songs hide the audio language on the Audio button and in its list (owner).
+* **Update**: [Playback UI plan](plan-playback-ui.md): with one audio track, no language on the Audio button or in its list, for every file (owner).
 
 # 2026-11-30
 
