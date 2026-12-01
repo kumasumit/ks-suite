@@ -1,3 +1,7 @@
+# 2026-12-01
+
+* **Update**: [Playback UI plan](plan-playback-ui.md): songs hide the audio language on the Audio button and in its list (owner).
+
 # 2026-11-30
 
 * **Update**: [Progress](progress.md): phase 1 released (ks-utility v0.22.0, StreamFlix 1.5.1 and Windows 1.5.2, JaiPlayer 1.14.0); phase 2 starts 2026-12-01 with clean sessions.
