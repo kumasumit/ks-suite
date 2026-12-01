@@ -1,5 +1,7 @@
 # 2026-12-01
 
+* **Update**: [Playback UI plan](plan-playback-ui.md): the Fit/Fill button moves into the shared player for both apps, music videos included (owner).
+
 * **Update**: [Playback UI plan](plan-playback-ui.md): with one audio track, no language on the Audio button or in its list, for every file (owner).
 
 # 2026-11-30
