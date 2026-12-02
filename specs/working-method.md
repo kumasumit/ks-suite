@@ -32,6 +32,13 @@ Owner's standard (2026-11-29). Approve once, implement everything approved, test
 - **Test-fix loop:** find the root cause, fix it, add a regression test, validate, update the pull request, retry. An identical failed attempt is not repeated: change the approach or recommend a stronger model. Errors are never suppressed, tests removed or criteria weakened to pass.
 - **Genuine blockers only** go to the owner: an ambiguous spec; an architecture change; a security, privacy or licence decision; a paid service; a destructive data change; missing credentials, permissions or hardware; an unresolved cross-repository conflict; an important performance trade-off; a criterion that cannot be met. Report the blocker, evidence, options, recommendation and impact, and carry on with unrelated approved work.
 
+## Build and test in rounds (owner, 2026-12-01 and 2026-12-02)
+
+- Every fix and feature of a round goes into **one** build: ks-utility sends one commit with all its changes, each app pins it once, adds its own changes, and makes one DEV build. Nothing is built one by one.
+- Each round is tested in full on the Android phone emulator, the Google TV emulators (55 inch in full, then the other sizes in [Testing](testing.md)) and the real Mac. Every bug found is collected in one list; all are fixed together in the next round's build.
+- Rounds repeat until the emulators and the Mac show no bugs. Only then is the owner told the builds are ready for the real Pixel, TV and Mac; findings there start another round the same way.
+- The orchestrator keeps the round's list (which fix, which repository, status) and gives each app the emulators in turn.
+
 ## Handoffs
 
 A need in another repository is written as a handoff, and the requesting session waits for the owning session. A handoff states: source, target, responsible session, requirement, reason and evidence, expected interface or behaviour, acceptance criteria, dependency or version, blockers, and next action. Open handoffs are listed in [Progress](progress.md#open-handoffs).

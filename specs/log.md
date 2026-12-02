@@ -1,3 +1,7 @@
+# 2026-12-02
+
+* **Update**: [Working method](working-method.md): build and test in rounds: one build per round, full emulator and Mac tests, all bugs fixed together, real devices only when the emulators are clean (owner).
+
 # 2026-12-01
 
 * **Update**: [Playback UI plan](plan-playback-ui.md): the Fit/Fill button moves into the shared player for both apps, music videos included (owner).
