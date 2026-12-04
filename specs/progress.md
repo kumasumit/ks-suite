@@ -23,6 +23,11 @@ Updated 2026-12-04. How it is kept: [Working method](working-method.md).
 - **Phase 2 starts 2026-12-01 with clean sessions** (owner): ks-utility first (the Mac-runner and Windows version-check fixes on `dev` `5b01922`, the Mac in-app update with our signature, the MKV seek fix, U21 audio and video songs, the items in [playback-ui plan](plan-playback-ui.md#after-tonights-release-phase-2-owner-2026-11-30)), then StreamFlix and JaiPlayer in parallel; StreamFlix tested first. StreamFlix starts with its CI trigger change, then Songs (patch saved in ks-suite-private `apps/ks-streamflix/songs-patches/`), the Love match and the phase 2 list. Goal: live on 2026-12-01. Release order and Mac-runner rules: [release cycle](release-cycle.md#mac-machines-at-release-time-owner-2026-11-30).
 - **Owner, when testing is over:** undo `sudo pmset -a disablesleep 1` with `sudo pmset -a disablesleep 0`, and the Pixel's and TV's stay-awake settings.
 
+## Active work, 2026-12-04 (owner approved both plans)
+
+- **ks-utility:** Rust signed updates and theme helpers on `dev`, untagged.
+- **ks-download-manager:** next MINOR: the in-place Mac updater plus the theme, full lane. Open: the video button on Vimeo and Dailymotion is not yet checked on the released commit. Release-notes nits (an empty bullet, a duplicate Windows Beta line), DEV file names without `-dev+<commit>` and no `production-commit` input in `release.yml` go into ks-utility's and Download Manager's `specs/issues.md`.
+
 ## Active group
 
 `ks-utility`, `ks-jaiplayer` and `ks-streamflix` (owner's decision, 2026-11-28; [One development group at a time](working-method.md#one-development-group-at-a-time)).
@@ -76,16 +81,16 @@ Fields: [Handoffs](working-method.md#handoffs).
 
 | App | Latest production | ks-utility | State |
 |---|---|---|---|
-| `ks-jaiplayer` | v1.13.0 (2026-11-29) | v0.20.0 | **active group** |
+| `ks-jaiplayer` | v1.15.0 (2026-12-04) | v0.23.1 | **active group** |
 | `ks-beam` | v1.7.2 | v0.18.4 | paused |
 | `ks-tv-launcher` | `google-tv-v0.12.4` | v0.18.4 | paused |
 | `ks-vault` | `android-v1.4.6` | v0.18.4 | paused |
 | `ks-expense-manager` | `android-v0.5.4` | v0.18.4 | paused |
-| `ks-download-manager` | v0.4.1 | v0.18.4 | paused |
+| `ks-download-manager` | v0.5.1 (2026-12-04, fast lane, PR #4; Windows Beta) | v0.23.1 | **active** (next MINOR) |
 | `ks-forge` | v0.2.3 | v0.18.4 | paused |
-| `ks-streamflix` | v1.3.1 | v0.20.0 on `dev` | **active group**; **v1.4.0 not released** |
+| `ks-streamflix` | v1.6.0 (2026-12-04; Android, Google TV, Mac, Windows Beta) | v0.23.1 | **active group** |
 
-The initial rollout on ks-utility v0.18.4 (no approval needed) finished for seven apps. StreamFlix's `v1.4.0` run stopped at "the tagged commit is not on `main`", so nothing was published. The tag stays (tags are never moved); releasing it needs `main` fast-forwarded to the tagged commit and the run re-run, or a new tag, and waits for the owner's decision now that StreamFlix is in the active group.
+The initial rollout on ks-utility v0.18.4 (no approval needed) finished for seven apps; paused apps stay on their pins until next worked on (ks-beam's automatic move to v0.23.0 failed).
 
 Paused apps' own to-dos (the DEV variant, clean PROD data, the approval wording in their docs) are in each app's notes and are picked up when the app becomes active.
 
@@ -139,8 +144,8 @@ Latest wall-clock time of a DEV build; target 5 minutes with warm caches ([Fast 
 
 ## Owner steps pending
 
-- **DEV keystore:** create it and add `DEV_KEYSTORE_BASE64`, `DEV_KEYSTORE_PASSWORD`, `DEV_KEY_ALIAS`, `DEV_KEY_PASSWORD` to each Kotlin app repository ([Release cycle](release-cycle.md#dev-and-prod-side-by-side)). Needed before that app's DEV builds can be signed.
-- **Google Search Console:** the verification file is live; submit `sitemap.xml` ([Landing page](landing-page.md#search-engines)).
+- **`KS_UPDATE_KEY`:** add it to ks-download-manager's `production` environment before its first signed release (ks-forge later).
+- **Windows test:** the owner's real Windows test of Download Manager; Beta until then.
 
 ## Shared changes waiting to be adopted
 
