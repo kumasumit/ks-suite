@@ -36,7 +36,7 @@ spec, plan and acceptance criteria ─▶ OWNER APPROVAL ─▶ dependency check
 - **Never** a production release from unapproved `dev` work, and no automatic production release from an ordinary `dev` commit.
 - **Stale approval:** a new commit or a material change cancels approval: the session stops and asks again. The change is tested again; the retest asked of the owner stays as narrow as the evidence supports.
 - **DEV build report:** one concise report with the final candidate: app and DEV version, commit and pull request, features done, result of each acceptance criterion, tests, bugs fixed, security results, performance against the previous stable build, build links per platform, dependency versions, known limits, remaining manual tests, readiness and a short manual checklist. No CI logs or long histories.
-- **No DEV build, no manual test. No manual test, no approval. No approval, no merge. No merge, no production release.**
+- **No DEV build, no manual test. No manual test, no approval. No approval, no merge. No merge, no production release.** The one exception is a low-risk fix in the [fast lane](#fast-lane-for-low-risk-fixes), which skips the manual test but never the DEV build or the approval.
 
 ### DEV and PROD side by side
 
@@ -79,6 +79,20 @@ Owner's rule (2026-11-29), in force now.
 ### The release pull request
 
 The session keeps one pull request from `dev` to `main`, never a replacement one, up to date with the description, acceptance-criteria tracking, test results, CI and review fixes, docs and DEV artifact links, and leaves it open and unmerged while the owner tests. The owner's approval of that pull request, or explicit approval in the conversation, naming the exact tested commit, is the approval for the platforms it names. A session never merges a release pull request without that approval: it checks that `dev` is still exactly what was approved, then fast-forwards `main` to it (GitHub marks the pull request merged), and tags. `main` still only fast-forwards ([Branches](#branches)). Never use GitHub's Merge button on a release pull request: it adds a merge commit to `main` that `dev` lacks (this delayed JaiPlayer 1.12.1).
+
+### Fast lane for low-risk fixes
+
+Owner's rule (2026-12-04), to speed up rollout: a low-risk fix is released once its automated checks pass, without the owner's manual test; what the owner or users find in the release is collected and fixed in the next build.
+
+- **Qualifies** only when all of these hold:
+  - it is a fix, released as a PATCH, not a feature (a MINOR always takes the full lane);
+  - it changes none of: the updater, install or update code (in the app or ks-utility); stored data, its format or migrations; security, signing, permissions, pairing, encryption or network exposure; the build and release workflows; a platform's first build or a Beta platform's move out of Beta;
+  - every automated test passes, including the app's regression tests;
+  - the DEV build is made for every affected platform and its automated install-and-start checks pass (emulators, the Mac runner, the Windows runner), with DEV and PROD side by side as usual.
+- **What it skips:** the owner's manual test of the DEV candidate. Nothing else: the release pull request, the consolidated report (marked "fast lane", with the reason it qualifies), [draft, verify, publish](#draft-verify-publish) and the owner's approval of the exact commit and platform, given with the `production` environment click on the tag run, all stay.
+- **Who decides:** the owning session proposes the fast lane in the release pull request, saying which conditions hold; the owner's approval accepts it. In doubt, the full lane. The owner can always ask for a manual test.
+- **After the release:** issues the owner or users report are collected in the app's `specs/progress.md` and fixed together in the next build, with a regression test for each. A pushed tag is never moved or deleted, so a bad release is fixed by the next PATCH; that only works while the updater is reliable, which is why updater changes never take the fast lane.
+- **Release-blocking issue:** if a fast-lane release breaks something users depend on, the next PATCH fixes it at once, and the next release of that app takes the full lane.
 
 ### First release of an app on a platform
 

@@ -1,5 +1,6 @@
 # 2026-12-04
 
+* **Update**: [Release cycle](release-cycle.md): fast lane for low-risk fixes: a PATCH fix outside the updater, stored data, security, signing and release workflows is released once automated tests and the DEV build's install-and-start checks pass, without the owner's manual test; the owner still approves; issues found later go into the next build (owner).
 * **Update**: [Progress](progress.md): phase 2 released (ks-utility v0.23.0 and v0.23.1 with the TV loading spinner, JaiPlayer 1.15.0, StreamFlix 1.6.0); lessons on pushing release tags one at a time and one tester per device.
 
 # 2026-12-02
