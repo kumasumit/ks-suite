@@ -1,5 +1,6 @@
 # 2026-12-04
 
+* **Update**: `CLAUDE.md`: every app offers System default, Light and Dark themes through ks-utility (ks-utility's `specs/plan-theme.md`); first JaiPlayer, StreamFlix and Download Manager, then the rest (owner).
 * **Update**: [Working method](working-method.md#architecture-handoffs), `CLAUDE.md`: only owner-approved Claude artifacts, architecture or review images and mockups are saved, in `ks-suite-private` each app's session saving its own in `apps/<repo>/`, with a README (date, approval, decision) and no claude.ai links, never in a public repository (owner).
 * **Update**: [Issues](issues.md): backfilled KS-Suite's ledger with the three process issues recorded since 2026-11-30 (tag-push limit, release-tag ruleset, shared test devices); their times were not recorded, so they show `--:--`.
 * **New**: [Issue tracking and regression tests](issue-tracking.md) and KS-Suite's own [Issues](issues.md) ledger: every repository records its issues in `specs/issues.md` with an ID and timestamp, ties each fixed issue to a test by an `issue:` marker, and ks-suite-check enforces it (owner).
