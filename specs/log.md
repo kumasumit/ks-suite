@@ -1,3 +1,7 @@
+# 2026-12-04
+
+* **Update**: [Progress](progress.md): phase 2 released (ks-utility v0.23.0 and v0.23.1 with the TV loading spinner, JaiPlayer 1.15.0, StreamFlix 1.6.0); lessons on pushing release tags one at a time and one tester per device.
+
 # 2026-12-02
 
 * **Update**: [Working method](working-method.md): build and test in rounds: one build per round, full emulator and Mac tests, all bugs fixed together, real devices only when the emulators are clean (owner).

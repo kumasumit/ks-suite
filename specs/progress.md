@@ -7,7 +7,15 @@ tags: [plan, progress, tracker]
 
 # Progress
 
-Updated 2026-11-30. How it is kept: [Working method](working-method.md).
+Updated 2026-12-04. How it is kept: [Working method](working-method.md).
+
+## Checkpoint, 2026-12-04 morning: phase 2 released
+
+- **Released (owner's approval per app and platform):** ks-utility v0.23.0 (`d4a6b00`) and v0.23.1 (`954810d`, same-day exception, owner: "tag it once it passes on TV and pixel"); [JaiPlayer 1.15.0](https://github.com/kumasumit/ks-jaiplayer/releases/tag/v1.15.0) on all four platforms (`e5da91d`, plain tag); StreamFlix 1.6.0 on Android, Google TV, Mac and Windows (Beta) (`2e0e22c`, platform tags). Both apps on ks-utility v0.23.1 with callers at `@main`.
+- **Black picture after Home on the Lumio TV:** fixed in v0.23.1 by the owner's design: a loading spinner over the player until the first frame is drawn, then gone at once; never shown over a playing picture. The silent-play attempts `cfd285d`/`caf6e84` were reverted. The owner passed both apps on the TV and the Pixel.
+- **Lessons:** push release tags one at a time (GitHub starts no workflow when more than three tags arrive in one push); the "Protect release tags" ruleset blocks deleting them, so JaiPlayer's four `*-v1.15.0` platform tags stay unreleased on `e5da91d`. One device, one tester at a time: sessions and the owner collided on the TV and the Pixel.
+- **Open:** ks-beam's automatic move to v0.23.0 failed (paused app; noted in ks-utility's progress). Hand checks not done this round: Mac by eye, a real phone call and Bluetooth on the Pixel, Windows on real hardware (Beta).
+- **Owner, when testing is over:** remove the DEV apps and test files from the TV and the Pixel (only what sessions added; the list is in the local `phase2-next-build.md`, "Cleanup after release"); put back the Pixel's screen timeout and stay-awake; `sudo pmset -a disablesleep 0` on the Mac.
 
 ## Checkpoint, 2026-11-30 night: phase 1 released
 
