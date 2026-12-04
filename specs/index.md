@@ -11,6 +11,7 @@ okf_version: "0.2"
 * [Architecture, security and storage standards](architecture-standards.md) - How every KS-Suite app is built: minimal, local-first, zero-cost, with security and storage proportionate to its data, classified per app.
 * [Working method](working-method.md) - One development group at a time, one session per repository with handoffs between them, how findings become rules, token-efficient sessions and checkpoints.
 * [Rule architecture](rule-architecture.md) - Where each KS-Suite rule lives: rules code can carry live in ks-utility as code and a conformance check, process rules live only in KS-Suite specs, and each rule has exactly one home.
+* [Issue tracking and regression tests](issue-tracking.md) - Every repository keeps a ledger of its issues in specs/issues.md, each fixed issue is tied by its ID to a regression test, and every DEV and release build runs all of them so no fixed issue comes back unnoticed.
 * [Platform folders](platform-folders.md) - The platform folders every KS-Suite app repository has, which platforms each app targets, and the shared/ folder for code several platforms use.
 
 # Plans
@@ -33,6 +34,7 @@ okf_version: "0.2"
 
 # Reference
 
+* [Issues](issues.md) - KS-Suite's issue ledger: process and suite-wide issues, each with its ID, when it was found, its status and the check or test that keeps it fixed.
 * [Cross-repository relationships](cross-repo.md) - How the KS-Suite apps link to each other through user-started Android intents, and the contract on each edge.
 
 # Apps
