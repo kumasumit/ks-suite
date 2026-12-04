@@ -1,5 +1,6 @@
 # 2026-12-04
 
+* **Update**: `CLAUDE.md`: the theme choice sits in Settings, then Appearance, then Theme in every app; ks-utility gives the logic and labels, each app builds the control (owner).
 * **Update**: [Progress](progress.md): refreshed apps table (Download Manager v0.5.1, JaiPlayer 1.15.0, StreamFlix 1.6.0, ks-utility v0.23.1), active work (ks-utility Rust signed updates and themes; Download Manager next MINOR) and owner steps (`KS_UPDATE_KEY`, Windows test).
 * **Update**: `CLAUDE.md`: every app offers System default, Light and Dark themes through ks-utility (ks-utility's `specs/plan-theme.md`); first JaiPlayer, StreamFlix and Download Manager, then the rest (owner).
 * **Update**: [Working method](working-method.md#architecture-handoffs), `CLAUDE.md`: only owner-approved Claude artifacts, architecture or review images and mockups are saved, in `ks-suite-private` each app's session saving its own in `apps/<repo>/`, with a README (date, approval, decision) and no claude.ai links, never in a public repository (owner).
