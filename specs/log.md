@@ -1,5 +1,6 @@
 # 2026-12-05
 
+* **Update**: [Fast DEV loop](dev-loop.md#test-files-the-aidevtest-folder-owner-2026-12-05): every test file a session adds goes only in an `aiDevTest` folder, on every device and in every app, and is deleted once the tested build is stable in production (owner).
 * **Exception**: [Release cycle](release-cycle.md): ks-utility tags twice on 2026-12-05 (v0.24.0 pushed about 08:30 IST, v0.25.0 later), a one-day exception to "at most once a day" so the theme, KU-036 and the Hindi terms ship with that day's releases of KS JaiPlayer, KS StreamFlix and KS Download Manager (owner, 2026-12-05). The rule is unchanged.
 * **Update**: [Fast DEV loop](dev-loop.md#closing-the-waiting-gaps-owner-2026-12-05): rule 4, the Mac keeps working with the lid closed during a working period (`pmset disablesleep 1`, set by the owner), instead of keep-awake only during rounds (owner).
 * **Update**: [Progress](progress.md): `KS_UPDATE_KEY` is set in the `production` environment of all eight app repositories (owner, 2026-12-05); removed from the owner steps. Only a new Mac app repository needs it set the same way. `ks-suite-private/scripts/make-update-keys.sh` lists every app repo.

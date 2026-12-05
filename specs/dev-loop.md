@@ -87,6 +87,13 @@ Measured on Download Manager 0.6.0 (2026-12-04): 8 h 40 min from the first push 
 
 The approval steps that go with these, one approval sitting and approval windows, are in the [release cycle](release-cycle.md#one-approval-sitting).
 
+## Test files: the aiDevTest folder (owner, 2026-12-05)
+
+Every test file a session adds, whether media, images or documents, goes only in a folder named `aiDevTest`, on every device and in every app. Examples: `~/Downloads/Media/Images/aiDevTest/` on the Mac (the folder production StreamFlix also uses), and `/sdcard/Movies/aiDevTest/` on the Pixel and TV. Nothing a session adds goes loose next to the owner's own files. The owner's files are only read, never changed.
+
+- Each app session lists the `aiDevTest` folders it uses, with device and path, in its `specs/progress.md`.
+- Once the tested build is stable in production, the `aiDevTest` folders are deleted, and only those. That deletion is a written step in each app's release checklist.
+
 ## Never for speed
 
 No weakened or skipped test in CI; no change to signing, verification or production gates; production builds always compile from clean pinned sources; no paid service.
