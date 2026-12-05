@@ -114,6 +114,14 @@ Owner's rule (2026-11-29), for every app with a Windows version; the general rul
 - macOS, Android and Google TV are accepted by the owner's manual test as usual.
 - For Windows, this replaces the requirement of hands-on Windows validation before a production release in the Streamflix architecture review.
 
+### One approval sitting
+
+Owner's rule (2026-12-05). When a ks-utility change was made for one app's feature, the owner approves ks-utility's release pull request and the app's in one sitting, after the one hand test of the app's DEV build. ks-utility is then tagged on the exact `dev` commit the app tested. If ks-utility's `dev` has moved past that commit, the tag still goes on the tested commit. The app's move from that commit to the tag (and its callers back to `@main`) needs only the automated tests and the DEV build's automated checks, not a second hand test, because the code is the same. The approval still names the exact app commit and platforms, and the `production` click on the tag run stays.
+
+### Approval windows
+
+Owner's rule (2026-12-05). The orchestrator gathers everything waiting on the owner (hand tests, release pull requests, `production` clicks, decisions) into one message with direct links, at two fixed times a day: about 09:00 and 20:00, the owner's time, or other times the owner picks. Sessions finish their rounds before a window, so the owner can approve everything in one sitting. An urgent security fix is sent at once.
+
 ### A new ks-utility version
 
 A new ks-utility tag moves each app's pin on `dev` the same day ([Cross-repository relationships](cross-repo.md#moving-to-a-new-ks-utility-tag)), with the compatibility and regression tests, and a DEV build where the app changes. It never starts a production release by itself: that waits for the owner's manual test and approval like any other change. Every release records the exact ks-utility version it was built on (in the release notes). The one exception was the initial rollout of 2026-11-27, when every app released on ks-utility v0.18.4 without a separate approval.

@@ -73,6 +73,20 @@ A step slower than its target is a bug for its owner to fix in normal work: a sl
 | ks-streamflix | DEV build and CI about 13–20 min before the cache changes | try ks-utility's cached workflow; `dev-loop.sh` for the Mac server and the Android apps; CI `concurrency` |
 | Paused apps (Kotlin: Beam, TV Launcher, Vault, Expense Manager; Tauri: Download Manager, Forge) | not measured | take the same steps when next worked on; they get the shared part with the next ks-utility tag |
 
+## Closing the waiting gaps (owner, 2026-12-05)
+
+Measured on Download Manager 0.6.0 (2026-12-04): 8 h 40 min from the first push to a green DEV build, for about 25 minutes of CI. The time went to waiting, not building. These rules close those gaps.
+
+1. **One local check before every push.** Every app has `scripts/prepush.sh`, from a shared template in ks-utility. It runs locally what CI runs for the platforms the round touches: build, tests, lint, language files, and for a Tauri app both extension builds (DEV and PROD). A session pushes only when it passes, and says so in the round's report. CI then confirms on clean machines.
+2. **One push per round, really.** All of a round's commits go in a single `git push`, never several pushes minutes apart. (On 2026-12-04, four pushes within 4 minutes cancelled two CI runs and failed a release.)
+3. **Never wait idle.** Every wait on GitHub is a background watcher with a time limit (`gh run watch <id> --interval 60 --exit-status`, run in the background) that wakes the session. A push or `gh` call that hangs for more than 2 minutes is stopped, checked with `git ls-remote`, and retried once. A session that has been waiting more than 15 minutes for anything tells the orchestrator what it is waiting for.
+4. **The Mac stays awake only while work runs.** A session turns keep-awake on (the desktop app's keep-awake request) for a build or test round and lets it go when the round ends. The Mac's own sleep stays as normal (`pmset disablesleep 0`). A session stopped by sleep is restarted by the orchestrator, which re-checks its last run first.
+5. **CI and the DEV build start together.** A round's push starts CI, and the session starts the DEV build right after it. It doesn't wait for CI. The DEV build reuses the CI test results for the same commit (`ci-tested`) in the Kotlin and the Tauri workflows.
+6. **Tauri builds within 5 minutes.** ks-utility's Tauri workflows get `ci-tested`, Cargo caching (`Swatinem/rust-cache`) and a WiX cache, DEV only, like the Kotlin workflow's shortcuts.
+7. **No CI for docs-only pushes.** CI and the DEV build skip a push that changes only `specs/**`, `**/*.md` or `docs/**` (`paths-ignore`). A release run never skips.
+
+The approval steps that go with these, one approval sitting and approval windows, are in the [release cycle](release-cycle.md#one-approval-sitting).
+
 ## Never for speed
 
 No weakened or skipped test in CI; no change to signing, verification or production gates; production builds always compile from clean pinned sources; no paid service.
@@ -85,3 +99,4 @@ The loop targets, the inner and outer loop rules, the DEV key file in `~/.ks/` f
 
 - 2026-11-29, Claude Opus 5.5 · medium: first draft.
 - 2026-11-29: approved by the owner (recorded by ks-suite).
+- 2026-12-05, Claude Opus 5.5 · medium: "Closing the waiting gaps", approved by the owner ("Yes, all 8").

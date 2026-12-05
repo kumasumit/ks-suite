@@ -1,3 +1,7 @@
+# 2026-12-05
+
+* **Update**: [Fast DEV loop](dev-loop.md#closing-the-waiting-gaps-owner-2026-12-05) and [Release cycle](release-cycle.md#one-approval-sitting): closing the waiting gaps measured on Download Manager 0.6.0 (8 h 40 min for 25 min of CI): a local check before every push, one push per round, no idle waiting, keep-awake only during rounds, CI and DEV build together, Tauri builds within 5 minutes, no CI for docs-only pushes, one approval sitting for ks-utility and the app, and two approval windows a day (owner).
+
 # 2026-12-04
 
 * **Update**: `CLAUDE.md`: the theme choice sits in Settings, then Appearance, then Theme in every app; ks-utility gives the logic and labels, each app builds the control (owner).
