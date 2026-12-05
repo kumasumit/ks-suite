@@ -7,7 +7,20 @@ tags: [plan, progress, tracker]
 
 # Progress
 
-Updated 2026-12-04. How it is kept: [Working method](working-method.md).
+Updated 2026-12-05. How it is kept: [Working method](working-method.md).
+
+## Checkpoint, 2026-12-05 night: theme released; next is one batch and automated device tests
+
+- **Released today (owner's approval):** ks-utility v0.25.0 (`3318c4f`, the first GitHub release; second tag that day, by the owner's one-day exception); KS JaiPlayer 1.16.0 on all four platforms (`d09bde9`, theme, JP-009 plugin names in Hindi); KS StreamFlix 1.7.0 on Android, Google TV, Mac and Windows (Beta) (on v0.24.0); KS Download Manager 0.6.0 (Rust in-place Mac updater and theme) and 0.6.1 (`3c12cd0`, v0.25.0). The 0.6.0 → 0.6.1 in-place update passed on the owner's Mac.
+- **Device tests tonight:** JaiPlayer 1.16.0 passed theme, live follow, persistence and Hindi on the Lumio TV, the Pixel 11 and the Mac. StreamFlix was blocked everywhere by pairing, sign-in or the Nearby-devices prompt. No media on the TV or Pixel, so playback was untested.
+- **Tomorrow's batch (start at 05:00–06:00 when the owner wakes):**
+  1. ks-utility tag, in the 09:00 approval window: KU-037 (remove installed update downloads, Kotlin `fd338d0` and Rust `a3cba0e`) and KU-038 (never install a quarantined app in place, `35bb707`).
+  2. Each app moves to it. JaiPlayer: KU-037 call, `Why.QUARANTINE_REMAINS` text, JP-010 (Pixel landscape clipping), the TV Settings safe area. StreamFlix: KU-037, QUARANTINE_REMAINS, SF-023 (ask for Nearby devices only when discovery starts), SF-024 (DEV test server with a seeded test account, owner's `~/Downloads/Media` as the read-only source). Download Manager: swap DM-007 for ks-utility's Rust clean-up, QuarantineRemains text, plus `141fce6`/`f016742`/`d1248be` already on `dev`.
+  3. One DEV build per app, then automated tests on the Pixel, Mac and Lumio TV of every app, then the owner's approval.
+- **Testing skills (owner approved, not built yet):** `testing-pixel`, `testing-mac`, `testing-lumio-tv`, later `testing-windows`. One set of Agent Skills folders (`SKILL.md` plus scripts) in `ks-suite-private/skills/`, linked into `~/.claude/skills/` and Antigravity's `~/.gemini/config/skills/`, so Claude and Google Antigravity use the same skills. The per-app checklists live in each repo's `specs/device-tests.md`. Build them first thing tomorrow.
+- **Test files:** only in `aiDevTest` folders ([dev-loop](dev-loop.md#test-files-the-aidevtest-folder-owner-2026-12-05)). `~/Downloads/Media/Images/aiDevTest/` holds 12 test images. Delete them once the tested build is stable in production.
+- **Windows:** the Claude desktop app on the owner's Windows 11 Home laptop runs [windows-test-brief.md](../windows-test-brief.md) (local file). Its report is pending.
+- **Devices:** TV at `192.168.1.7:5555` (adb over Wi-Fi). The Pixel 11 is paired by QR with wireless debugging, and its port changes, so find it with `adb mdns services`.
 
 ## Checkpoint, 2026-12-04 morning: phase 2 released
 
