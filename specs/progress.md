@@ -24,6 +24,7 @@ Updated 2026-12-05. How it is kept: [Working method](working-method.md).
   - **Download Manager (Windows):** the download details show the folder as `\\?\C:\Users\…\Downloads` (the extended-path prefix leaks into the interface). A tiny download sat at 0% for about 10 s although the file was complete. The installer started the app after installing; check that's intended.
   - **Windows Beta label:** JaiPlayer and Download Manager have now passed automated tests on a real Windows machine. Dropping their Beta label at the next release is the owner's decision. StreamFlix keeps Beta until its signed-in checks pass.
   - **Note:** because it was installed from the Claude app's shell, Download Manager landed in Claude's virtualised AppData. A normal reinstall puts it in `%LOCALAPPDATA%\KS Download Manager`.
+  - **Fix on the Mac, test on Windows (owner, 2026-12-05 night):** the "Windows Fix" session (Sonnet · medium) fixes JP-012, JP-013, DM-008 and DM-009 on the Mac and makes DEV builds. The orchestrator serves the Windows installers to the laptop over the home network, and the laptop only downloads, installs and tests them, with no developer tools installed. A full build setup on the Windows laptop (JDK, Git, WiX first; Rust, Node and the Build Tools later) is set up only if new Windows issues keep coming.
 - **Devices:** TV at `192.168.1.7:5555` (adb over Wi-Fi). The Pixel 11 is paired by QR with wireless debugging, and its port changes, so find it with `adb mdns services`.
 
 ## Checkpoint, 2026-12-04 morning: phase 2 released
