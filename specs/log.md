@@ -1,5 +1,6 @@
 # 2026-12-05
 
+* **Update**: [Progress](progress.md): `KS_UPDATE_KEY` is set in the `production` environment of all eight app repositories (owner, 2026-12-05); removed from the owner steps. Only a new Mac app repository needs it set the same way. `ks-suite-private/scripts/make-update-keys.sh` lists every app repo.
 * **Update**: [Fast DEV loop](dev-loop.md#closing-the-waiting-gaps-owner-2026-12-05) and [Release cycle](release-cycle.md#one-approval-sitting): closing the waiting gaps measured on Download Manager 0.6.0 (8 h 40 min for 25 min of CI): a local check before every push, one push per round, no idle waiting, keep-awake only during rounds, CI and DEV build together, Tauri builds within 5 minutes, no CI for docs-only pushes, one approval sitting for ks-utility and the app, and two approval windows a day (owner).
 
 # 2026-12-04

@@ -144,7 +144,6 @@ Latest wall-clock time of a DEV build; target 5 minutes with warm caches ([Fast 
 
 ## Owner steps pending
 
-- **`KS_UPDATE_KEY`:** add it to ks-download-manager's `production` environment before its first signed release (ks-forge later).
 - **Windows test:** the owner's real Windows test of Download Manager; Beta until then.
 
 ## Shared changes waiting to be adopted
