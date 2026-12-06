@@ -18,7 +18,7 @@ spec, plan and acceptance criteria ─▶ OWNER APPROVAL ─▶ dependency check
 ─▶ unit, integration and regression tests
 ─▶ security and performance checks ─▶ code review ─▶ release PR and CI ─▶ DEV builds of all affected platforms ─▶ acceptance check
 ─▶ all checks pass? (no: diagnose, fix, retry) ─▶ architecture change detection ─▶ repo docs ─▶ central handoff
-─▶ final DEV candidate ─▶ one consolidated test report ─▶ OWNER MANUAL TEST ─▶ OWNER APPROVAL ─▶ merge and release
+─▶ final DEV candidate ─▶ one consolidated test report ─▶ AUTOMATED DEVICE SUITE ─▶ OWNER APPROVAL ─▶ merge and release
 ─▶ automated PROD verification ─▶ final architecture status update
 ```
 
@@ -30,13 +30,13 @@ spec, plan and acceptance criteria ─▶ OWNER APPROVAL ─▶ dependency check
 - **Baseline.** `main` holds each app's latest production release (it only fast-forwards at a release, [Branches](#branches)), so `dev` always starts from it. A change for one platform starts from that platform's latest production tag; platforms that share code share `dev`. There are no per-platform branches. "Create a DEV branch" means working on the existing `dev`; only `dev` and `main` exist.
 - **Development.** Every feature, improvement and fix is made and committed on `dev`, never on `main`. Nothing untested reaches `main`.
 - **DEV builds** are made by the release workflow on `dev` for every platform a change touches (APK, Google TV APK, DMG, MSI, extension or server, whichever apply); unaffected apps are not rebuilt. They are the DEV variant ([DEV and PROD side by side](#dev-and-prod-side-by-side)), clearly versioned, named with app, platform, version and commit (`ks-beam-dev-1.8.0-dev+3f2a1c9-android.apk`) so every file traces to its exact commit, and published as downloadable workflow artifacts that are never overwritten, never as a GitHub release or prerelease, so the landing page and the apps' updaters never see them. The owner gets the download links of the final DEV candidate.
-- **Testing.** The owner installs the final DEV candidate and tests it by hand. What the owner reports is fixed autonomously on `dev`; the pull request and the candidate are updated, with a note of what changed and the minimum retest.
-- **Approval.** A production release needs, all together: every approved feature done, every reported release-blocking bug fixed, automated tests green, the owner's manual test done, and the owner's **explicit approval of the exact tested commit, for each app and platform**. Approval for one app or platform never covers another.
+- **Testing.** The final DEV candidate passes the [automated device suite](#automated-acceptance-instead-of-the-owners-hand-test) on every device. The owner does no hand test (owner, 2026-12-06). What the suite or the owner finds is fixed autonomously on `dev`, and each fix adds its test to the suite.
+- **Approval.** A production release needs, all together: every approved feature done, every reported release-blocking bug fixed, automated tests and the automated device suite green, and the owner's **explicit approval of the exact tested commit, for each app and platform**. Approval for one app or platform never covers another.
 - **Release.** Only after approval, with no further routine question: check that `dev` is still the approved commit, fast-forward `main` to it (the only meaning of "merge" here), final checks and CI green on `main`, push the platform tag, the release workflow builds, signs, checksums and attests into a [draft, verifies and publishes](#draft-verify-publish), PROD is verified automatically (`SHA256SUMS`, Android signing, the app reports the tag's version with no `-dev`, a plain tag's release is Latest and a platform tag's is not), dependency references and progress docs are updated, `main` is the new baseline, and the owner gets a short release report.
 - **Never** a production release from unapproved `dev` work, and no automatic production release from an ordinary `dev` commit.
 - **Stale approval:** a new commit or a material change cancels approval: the session stops and asks again. The change is tested again; the retest asked of the owner stays as narrow as the evidence supports.
 - **DEV build report:** one concise report with the final candidate: app and DEV version, commit and pull request, features done, result of each acceptance criterion, tests, bugs fixed, security results, performance against the previous stable build, build links per platform, dependency versions, known limits, remaining manual tests, readiness and a short manual checklist. No CI logs or long histories.
-- **No DEV build, no manual test. No manual test, no approval. No approval, no merge. No merge, no production release.** The one exception is a low-risk fix in the [fast lane](#fast-lane-for-low-risk-fixes), which skips the manual test but never the DEV build or the approval.
+- **No DEV build, no device suite. No green device suite, no approval. No approval, no merge. No merge, no production release.** The one exception is a low-risk fix in the [fast lane](#fast-lane-for-low-risk-fixes), which skips the manual test but never the DEV build or the approval.
 
 ### DEV and PROD side by side
 
@@ -148,6 +148,15 @@ Owner's rule (2026-11-29), after JaiPlayer 1.12.0 was published reporting a DEV 
 - **By GitHub (applied 2026-11-27 with the owner's approval):** every app repository has a `production` environment with the owner (`kumasumit`) as required reviewer, deployable only from release tags (`v*`, `android-v*`, `google-tv-v*`, `mac-v*`, `windows-v*`, `chrome-v*`); every app repository, ks-utility and ks-suite have the rulesets "Protect main" (no deletion, no force-push) and "Protect release tags" (no deletion, no moving).
 - **Limit:** the environment pauses a release only where the app's release runs a ks-utility workflow whose publish job declares `environment: production` (`v0.19.0` and later). Otherwise the gate is a process rule: sessions push a production tag only after the owner's explicit approval.
 
+
+## Automated acceptance instead of the owner's hand test
+
+Owner's rule (2026-12-06): "I don't want to do any hand test of the final dev builds… I want all tests to be automated so that you do not wait for hand testing on me."
+- **The device suite** is every automated test an app has on real devices: install over the previous DEV build, start, pairing through the DEV pairing file, the screen crawl in English and Hindi, every input field with every case (blank, invalid, valid, each with Enter and with the button), Check for updates, theme, window sizes and scales, and each ledger issue's regression check. It runs on the Pixel, the Google TV, the Mac and the Windows laptop, as each app's platforms need.
+- **It only grows.** Every issue found, by a session, a device run or the owner, adds its test to the suite in the same commit as the fix ([Issue tracking](issue-tracking.md)), and every later DEV build runs all of them. A check that needs a person today is a defect in the suite: the owning session turns it into automated code (a DEV-only option, a test hook or a script), never into a hand step.
+- **Release gate:** the final candidate's device suite is green on every platform it ships to; the consolidated report lists the results per device instead of a manual checklist. The owner's explicit approval per app and platform, the release pull request and the `production` click all stay.
+- Where this page still says "manual test" or "hand test", read "the automated device suite"; the owner may still try a build when they choose, and what they find is fixed like any other issue.
+
 ## Mac machines at release time (owner, 2026-11-30)
 
 On 2026-11-30 the releases waited over an hour: about 12 macOS jobs queued against about 2 runners, most of them our own duplicate test runs on the tag and `main` pushes. From phase 2:
@@ -187,5 +196,5 @@ Every KS-Suite repository (the apps, `ks-utility` and this workspace repository)
 - Never tag while anything is red (CI on `dev` or `main`, or the rehearsal).
 - A tag whose run fails stays as it is; the fix goes to `dev` and the release gets the **next PATCH** version. The changelog says which tags were never released.
 - **Paid signing never blocks a release.** Apple Developer ID signing and notarisation, Windows Authenticode, and any other certificate that costs money are skipped for now and kept as a to-do in each app's specs. Free signing is always done: the suite's Android keystore and the build-provenance attestation. An unsigned dmg or msi shows a Gatekeeper or SmartScreen warning; each app's release notes or README say how to open it.
-- **Manual testing comes before a release.** The owner tests the DEV build by hand before approving a production release; only an app's first release on a platform skips it ([First release](#first-release-of-an-app-on-a-platform)).
+- **The automated device suite comes before a release.** Every DEV build runs it on every device before the owner approves a production release; no hand test is needed ([Automated acceptance](#automated-acceptance-instead-of-the-owners-hand-test)).
 - Each app records its own decisions and its exact file list in its repository (for example ks-download-manager's [release steps](https://github.com/kumasumit/ks-download-manager/blob/main/docs/release.md)).

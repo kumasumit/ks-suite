@@ -1,5 +1,7 @@
 # 2026-12-06
 
+* **Update**: [Release cycle](release-cycle.md#automated-acceptance-instead-of-the-owners-hand-test) and `CLAUDE.md`: the owner's hand test of DEV builds is replaced by the automated device suite on every device, which grows with every fix; the owner's release approval stays (owner).
+
 * **Added**: [Fast DEV loop](dev-loop.md#safe-file-operations-on-the-owners-machines-2026-12-06): after a session wiped the Mac's /Applications with an unguarded `rm -rf`, scripts never delete in /Applications or system folders, DEV Mac apps install to ~/Applications/aiDevTest/, and every variable `rm -rf` is guarded.
 * **Update**: `CLAUDE.md`: every app offers a visible "Check for updates" action on every platform, in Settings and the desktop app menu (owner).
 * **Update**: [Testing](testing.md#automated-screen-crawl-owner-2026-12-06): device tests are fully automated; DEV builds pair with the seeded test server through a DEV-only pairing file, so nobody types a PIN (owner).
