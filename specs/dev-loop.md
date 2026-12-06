@@ -94,6 +94,16 @@ Every test file a session adds, whether media, images or documents, goes only in
 - Each app session lists the `aiDevTest` folders it uses, with device and path, in its `specs/progress.md`.
 - Once the tested build is stable in production, the `aiDevTest` folders are deleted, and only those. That deletion is a written step in each app's release checklist.
 
+## Safe file operations on the owner's machines (2026-12-06)
+
+On 2026-12-06 at 12:56 IST a session's Mac install loop deleted every removable app in `/Applications` (Claude, Chrome, the KS apps and others). `hdiutil attach -quiet` printed nothing, so the mount path came back empty, and `rm -rf "/Applications/$n"` ran as `rm -rf "/Applications/"`. So from now on:
+
+- **No script deletes or replaces anything in `/Applications`,** `~/Library`, the home folder or any system folder. DEV builds on the Mac install to `~/Applications/aiDevTest/` and run from there.
+- **Every `rm -rf` of a variable path is guarded:** `set -euo pipefail`, `${var:?}`, and a check that the path is non-empty, ends in the expected name (for example `*.app`) and sits under the expected folder. If a check fails, stop.
+- **Parse tool output without quiet flags** that hide it (`hdiutil attach -plist`, not `-quiet`), and check the value before using it.
+- **Delete with the least destructive tool:** move to the Trash, or delete inside the scratchpad only.
+- **A session that deletes something it shouldn't stops at once** and tells the orchestrator and the owner what, when and the exact command. It restores nothing without the owner.
+
 ## Never for speed
 
 No weakened or skipped test in CI; no change to signing, verification or production gates; production builds always compile from clean pinned sources; no paid service.
