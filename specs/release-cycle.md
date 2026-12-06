@@ -102,6 +102,8 @@ The first production release of an app on a platform (a new app, or an existing 
 
 Owner's rule (2026-11-30), widening the Windows rule of 2026-11-29: **a platform build that has not been tested on an actual machine of that platform, by hand or by automated tests running on real hardware, is released as Beta.** Today that means Windows (until the owner's hands-on test), and any future platform in the same position. (Samsung Tizen and LG webOS were withdrawn on 2026-11-30: the suite has no versions for them.) A platform leaves Beta when its real-machine test passes, recorded in the app's `specs/progress.md`; from then on it follows the normal manual test. Beta builds still pass all automated tests and their platform's basic test (Windows: the CI evidence below), are labelled "Beta" in the release notes and on the landing page, and each release still needs the owner's approval of that commit and platform.
 
+**Status (owner, 2026-12-06: "Yes, drop Beta"):** KS JaiPlayer and KS Download Manager leave Windows Beta with their next releases (1.16.1 and 0.6.2): their DEV builds passed automated tests on the owner's real Windows 11 laptop, driven by the Claude desktop app there (`testing-windows` skill). KS StreamFlix stays Beta on Windows until its signed-in checks pass there. Every other app stays Beta on Windows until its own real-machine test.
+
 ### Windows releases as beta
 
 Owner's rule (2026-11-29), for every app with a Windows version; the general rule above applies.

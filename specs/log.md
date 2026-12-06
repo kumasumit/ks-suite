@@ -1,5 +1,6 @@
 # 2026-12-06
 
+* **Update**: [Release cycle](release-cycle.md#beta-for-platforms-not-tested-on-a-real-machine) and `CLAUDE.md`: KS JaiPlayer and KS Download Manager leave Windows Beta with their next releases, after automated tests on the owner's real Windows laptop; StreamFlix stays Beta (owner).
 * **Added**: [Responsive interface on every screen](responsive-ui.md): every screen works at every size, scale and text size its platform allows; width classes, desktop minimum size and window-state restore, size tests (owner).
 * **Added**: [Reusable skills](reusable-skills.md): reusable commands, interface patterns and backend wiring become Agent Skills in `ks-suite-private/skills/`, shared by Claude and Antigravity; generic code still goes to `ks-utility` (owner).
 
