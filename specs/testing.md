@@ -120,6 +120,22 @@ When a session tests on the owner's Android phone over wireless debugging (adb):
 - Test files stay on the Mac, phones and TVs while development of the active apps goes on (owner, 2026-11-29). Each session lists the files it puts on each device (path, device, date) in its repository's `specs/progress.md`. Only after the owner says development is complete for those apps does the session remove the files on its list, and the test apps and builds it installed. Anything that was on a device before is never removed; if unsure, a file stays.
 - Set `ANDROID_SERIAL` to the phone's serial, and only one session uses the phone at a time; the others wait until it says it is done.
 
+## Automated screen crawl (owner, 2026-12-06)
+
+Owner: "Add this all to the list of automated tests that you can run without my any prompt and fix them in the next builds."
+
+Every DEV build of every app, on every device it targets (Pixel portrait and landscape, Google TV, Mac, the Windows laptop), gets a screen crawl that the session runs and reviews itself, without asking the owner:
+
+- **Open every main screen,** take a screenshot and dump its UI tree (`uiautomator dump` on Android and Google TV, accessibility tree on desktop).
+- **Flag automatically:**
+  - visible error text ("Something went wrong", "Can't reach", and the Hindi versions)
+  - text squeezed to under about 3 characters wide, or one letter per line
+  - anything clipped or off-screen ([responsive UI](responsive-ui.md))
+  - English text while the app is set to Hindi
+- **Read the logs:** scan the app's log (logcat on Android) and any server log for exceptions during the crawl.
+- **Each finding** becomes a ledger issue with a regression test ([issue tracking](issue-tracking.md)) and is fixed in the next build. The owner sees only the final DEV build.
+- **How:** the `device-screen-crawl` skill in `ks-suite-private/skills/` ([reusable skills](reusable-skills.md)), first written by the StreamFlix session.
+
 ## What cannot be tested from the Mac
 
 - Windows installers: built and installed only on CI (or in the optional VM).

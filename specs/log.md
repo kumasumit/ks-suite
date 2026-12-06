@@ -1,5 +1,6 @@
 # 2026-12-06
 
+* **Added**: [Testing](testing.md#automated-screen-crawl-owner-2026-12-06): every DEV build gets an automated crawl of every screen on every device; error text, squeezed or clipped text, untranslated text and logged exceptions become ledger issues with regression tests, fixed in the next build, without prompting the owner (owner).
 * **Update**: [Progress](progress.md): KS HomeHub plan approved (rename of KS StreamFlix, Documents library, protected offline downloads), built after StreamFlix 1.8.0; the plan lives in ks-streamflix `specs/plan-homehub.md` (owner).
 * **Added**: [User documentation in English and Hindi](user-docs.md): every app keeps `README.md` and `README.hi.md` on `main` (what it does, install, setup, use, settings, privacy, troubleshooting, uninstall); the active apps add them in the joint release (owner).
 * **Update**: [Release cycle](release-cycle.md#beta-for-platforms-not-tested-on-a-real-machine) and `CLAUDE.md`: KS JaiPlayer and KS Download Manager leave Windows Beta with their next releases, after automated tests on the owner's real Windows laptop; StreamFlix stays Beta (owner).
