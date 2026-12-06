@@ -7,7 +7,17 @@ tags: [plan, progress, tracker]
 
 # Progress
 
-Updated 2026-12-05. How it is kept: [Working method](working-method.md).
+Updated 2026-12-07. How it is kept: [Working method](working-method.md).
+
+## Checkpoint, 2026-12-07 night: JP and DM released; StreamFlix blocked on a Windows uninstall
+
+- **Released and verified (owner's approval):** ks-utility v0.26.0; KS JaiPlayer 1.16.1 (all four platforms, Windows out of Beta; Android signing checked with apksigner); KS Download Manager 0.6.2 (Windows out of Beta). Accepted by the automated device suite on the Pixel, Google TV, Mac and the Windows laptop, with no hand test (owner, 2026-12-06).
+- **KS StreamFlix not released.** v1.8.0 (`4469b3f`) was tagged but never published. Its release run failed Verify Windows with msiexec 1603 (the production server MSI does not uninstall), then twice on a flaky macOS poster test. That test is fixed as SF-060 (`5258925`). v1.8.1 (`5258925`, PR #6, approved by the owner, device suite passed on all four devices) failed Verify Windows with the same 1603 on the production server MSI only, so it is treated as a real production-only fault. The StreamFlix session is diagnosing it on a GitHub Windows runner with MSI logs; its own `specs/progress.md` has the result.
+- **Next:**
+  1. Fix the 1603. If the cause is the verifier's timing, the fix goes to ks-utility's `release-verify` (wait for the process tree to exit, `/l*v`, upload the log), and v1.8.1 is re-run. If it is a real uninstall fault, the app is fixed as v1.8.2 with a new PR and the owner's approval.
+  2. Log SF-061 onwards (laptop findings A to D; the flaky-test rows); make DM-024 deterministic; SF-057; JP-028 state reporting; KU-037 wiring.
+  3. Push the unpushed local commits: KS-Suite specs, ks-suite-private skills, DM `d8f8213`.
+- **Owner:** restart StreamFlix 1.7.0 (production) on the laptop: a test step stopped it by mistake.
 
 ## Checkpoint, 2026-12-05 night: theme released; next is one batch and automated device tests
 

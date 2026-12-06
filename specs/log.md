@@ -1,3 +1,7 @@
+# 2026-12-07
+
+* **Update**: [Progress](progress.md): checkpoint: ks-utility v0.26.0, KS JaiPlayer 1.16.1 and KS Download Manager 0.6.2 released and verified; KS StreamFlix 1.8.0 and 1.8.1 not published (production Windows server MSI fails to uninstall, 1603); next steps.
+
 # 2026-12-06
 
 * **Update**: [Release cycle](release-cycle.md#automated-acceptance-instead-of-the-owners-hand-test) and `CLAUDE.md`: the owner's hand test of DEV builds is replaced by the automated device suite on every device, which grows with every fix; the owner's release approval stays (owner).
