@@ -134,6 +134,7 @@ Every DEV build of every app, on every device it targets (Pixel portrait and lan
   - English text while the app is set to Hindi
 - **Read the logs:** scan the app's log (logcat on Android) and any server log for exceptions during the crawl.
 - **Each finding** becomes a ledger issue with a regression test ([issue tracking](issue-tracking.md)) and is fixed in the next build. The owner sees only the final DEV build.
+- **Fully automated, no typing (owner, 2026-12-06: "I want the testing to be fully automated."):** neither the owner nor Claude types a PIN, password or address during a test. A DEV build pairs with the seeded DEV test server through a DEV-only pairing file or launch argument that PROD builds don't contain, with a test proving PROD ignores it.
 - **How:** the `device-screen-crawl` skill in `ks-suite-private/skills/` ([reusable skills](reusable-skills.md)), first written by the StreamFlix session.
 
 ## What cannot be tested from the Mac
