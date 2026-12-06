@@ -184,3 +184,5 @@ Latest wall-clock time of a DEV build; target 5 minutes with warm caches ([Fast 
 - GitHub protection applied: `production` environment (owner as reviewer, release tags only) on every app; "Protect main" and "Protect release tags" rulesets on every app, ks-utility and ks-suite.
 - Rules written: [Release cycle](release-cycle.md), [Architecture standards](architecture-standards.md), [Working method](working-method.md), [Rule architecture](rule-architecture.md).
 - Landing page readable by search engines; all repositories under `kumasumit`, with descriptions and topics.
+
+- **Batch, then test (owner, 2026-12-06):** no more feature-by-feature builds. Each active app collects all open fixes and features into one batch, one DEV build, then the full automated matrix (every device, both StreamFlix servers, crawl, input cases, PIN tests as code, auto-pair). The owner tests everything together next week; the joint release follows that. HomeHub (1.9.0) stays in planning.
