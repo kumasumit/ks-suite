@@ -29,6 +29,7 @@ okf_version: "0.2"
 * [Testing on every platform](testing.md) - How each KS-Suite app is built, run and tested on each platform it targets from the owner's Apple-silicon Mac, with emulators for Android and Google TV, CI for Windows, and Chrome for the extension.
 * [Responsive interface on every screen](responsive-ui.md) - Every screen of every KS-Suite app lays out correctly at any window or screen size, scale and text size its platform allows, with nothing cut off.
 * [Reusable skills](reusable-skills.md) - Anything a session builds or runs that another KS-Suite app can reuse is kept as an Agent Skill shared by Claude and Google Antigravity, so the same loop is not repeated in every app.
+* [User documentation in English and Hindi](user-docs.md) - Every KS-Suite app keeps a user guide in English and Hindi on its main branch, saying what the app does, how to install and set it up on each platform, and how to use it.
 
 # Specifications
 
