@@ -1,3 +1,8 @@
+# 2026-12-06
+
+* **Added**: [Responsive interface on every screen](responsive-ui.md): every screen works at every size, scale and text size its platform allows; width classes, desktop minimum size and window-state restore, size tests (owner).
+* **Added**: [Reusable skills](reusable-skills.md): reusable commands, interface patterns and backend wiring become Agent Skills in `ks-suite-private/skills/`, shared by Claude and Antigravity; generic code still goes to `ks-utility` (owner).
+
 # 2026-12-05
 
 * **Update**: [Fast DEV loop](dev-loop.md#test-files-the-aidevtest-folder-owner-2026-12-05): every test file a session adds goes only in an `aiDevTest` folder, on every device and in every app, and is deleted once the tested build is stable in production (owner).
