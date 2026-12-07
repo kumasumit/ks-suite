@@ -12,6 +12,8 @@ Updated 2026-12-07. How it is kept: [Working method](working-method.md).
 ## Checkpoint, 2026-12-07: all four released
 
 - **KS StreamFlix 1.8.2 released and verified** (`0e10681`, PR #7, owner's approval and production click): SF-061 fixed the server MSI's firewall delete actions (sequenced before InstallInitialize, error 2762, so no 1.8.x server MSI could be uninstalled); CI now installs and uninstalls both the production and DEV server MSIs. SHA256SUMS match, both APKs signed with the suite key, built on ks-utility v0.26.0, Windows Beta. v1.8.0 and v1.8.1 were tagged but never published. A CI flake (`PinEntryTest.anAddressSentTwiceInARowConnectsOnce`, macOS) is to be logged and fixed.
+- **For StreamFlix, next round (found on the laptop, 2026-12-07):** the server MSI's firewall Add actions run on every upgrade while the Del actions are skipped (`NOT UPGRADINGPRODUCTCODE`), so firewall rules pile up across upgrades (12 DEV rules were left); check the production 1.8.2 MSI and fix it with a ledger row and test. DEV server MSIs before SF-061 cannot be uninstalled normally (the laptop's was removed with a dummy `UPGRADINGPRODUCTCODE`).
+- **Production apps installed (owner, 2026-12-07):** Pixel, Google TV and Mac have JaiPlayer 1.16.1 and StreamFlix 1.8.2 (Mac also Download Manager 0.6.2 and StreamFlix Server); every DEV app removed. The Windows laptop has JaiPlayer, StreamFlix and StreamFlix Server; Download Manager is the owner's step (Claude's packaged app virtualizes per-user NSIS installs, so per-user installs from the laptop's Claude must be confirmed in Windows Settings).
 
 ## Checkpoint, 2026-12-07 night: JP and DM released; StreamFlix blocked on a Windows uninstall
 
