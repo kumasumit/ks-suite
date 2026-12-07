@@ -9,6 +9,10 @@ tags: [plan, progress, tracker]
 
 Updated 2026-12-07. How it is kept: [Working method](working-method.md).
 
+## Checkpoint, 2026-12-07: all four released
+
+- **KS StreamFlix 1.8.2 released and verified** (`0e10681`, PR #7, owner's approval and production click): SF-061 fixed the server MSI's firewall delete actions (sequenced before InstallInitialize, error 2762, so no 1.8.x server MSI could be uninstalled); CI now installs and uninstalls both the production and DEV server MSIs. SHA256SUMS match, both APKs signed with the suite key, built on ks-utility v0.26.0, Windows Beta. v1.8.0 and v1.8.1 were tagged but never published. A CI flake (`PinEntryTest.anAddressSentTwiceInARowConnectsOnce`, macOS) is to be logged and fixed.
+
 ## Checkpoint, 2026-12-07 night: JP and DM released; StreamFlix blocked on a Windows uninstall
 
 - **Released and verified (owner's approval):** ks-utility v0.26.0; KS JaiPlayer 1.16.1 (all four platforms, Windows out of Beta; Android signing checked with apksigner); KS Download Manager 0.6.2 (Windows out of Beta). Accepted by the automated device suite on the Pixel, Google TV, Mac and the Windows laptop, with no hand test (owner, 2026-12-06).
