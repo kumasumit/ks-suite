@@ -9,21 +9,24 @@ tags: [plan, progress, tracker]
 
 Updated 2026-12-07. How it is kept: [Working method](working-method.md).
 
-## Checkpoint, 2026-12-07: all four released
+## Checkpoint, 2026-12-07: joint release done; next session starts here
 
-- **KS StreamFlix 1.8.2 released and verified** (`0e10681`, PR #7, owner's approval and production click): SF-061 fixed the server MSI's firewall delete actions (sequenced before InstallInitialize, error 2762, so no 1.8.x server MSI could be uninstalled); CI now installs and uninstalls both the production and DEV server MSIs. SHA256SUMS match, both APKs signed with the suite key, built on ks-utility v0.26.0, Windows Beta. v1.8.0 and v1.8.1 were tagged but never published. A CI flake (`PinEntryTest.anAddressSentTwiceInARowConnectsOnce`, macOS) is to be logged and fixed.
-- **For StreamFlix, next round (found on the laptop, 2026-12-07):** the server MSI's firewall Add actions run on every upgrade while the Del actions are skipped (`NOT UPGRADINGPRODUCTCODE`), so firewall rules pile up across upgrades (12 DEV rules were left); check the production 1.8.2 MSI and fix it with a ledger row and test. DEV server MSIs before SF-061 cannot be uninstalled normally (the laptop's was removed with a dummy `UPGRADINGPRODUCTCODE`).
-- **Production apps installed (owner, 2026-12-07):** Pixel, Google TV and Mac have JaiPlayer 1.16.1 and StreamFlix 1.8.2 (Mac also Download Manager 0.6.2 and StreamFlix Server); every DEV app removed. The Windows laptop has JaiPlayer, StreamFlix and StreamFlix Server; Download Manager is the owner's step (Claude's packaged app virtualizes per-user NSIS installs, so per-user installs from the laptop's Claude must be confirmed in Windows Settings).
+**Released and verified (owner's approval and production click each):** ks-utility v0.26.0; KS JaiPlayer 1.16.1 (all platforms, Windows out of Beta); KS Download Manager 0.6.2 (Windows out of Beta); KS StreamFlix 1.8.2 (`0e10681`, Windows Beta; v1.8.0 and v1.8.1 were tagged but never published: SF-060 flaky poster test, then SF-061, the server MSI could not be uninstalled because its firewall Del actions ran before InstallInitialize). All accepted by the automated device suite (Pixel, Google TV, Mac, Windows laptop), no hand test.
 
-## Checkpoint, 2026-12-07 night: JP and DM released; StreamFlix blocked on a Windows uninstall
+**Devices now (owner, 2026-12-07):** only production apps, no DEV apps anywhere. Mac `/Applications`: JaiPlayer 1.16.1, Download Manager 0.6.2, StreamFlix 1.8.2 and StreamFlix Server 1.8.2. Pixel 11 and Lumio Google TV: JaiPlayer 1.16.1, StreamFlix 1.8.2. Windows laptop: all four production apps. Left on purpose: DEV data folders (Mac `~/Library`, laptop), `C:\ks-windows-test`, `aiDevTest` test files on every device, an empty `C:\Program Files\KS StreamFlix` (from 1.7.0).
 
-- **Released and verified (owner's approval):** ks-utility v0.26.0; KS JaiPlayer 1.16.1 (all four platforms, Windows out of Beta; Android signing checked with apksigner); KS Download Manager 0.6.2 (Windows out of Beta). Accepted by the automated device suite on the Pixel, Google TV, Mac and the Windows laptop, with no hand test (owner, 2026-12-06).
-- **KS StreamFlix not released.** v1.8.0 (`4469b3f`) was tagged but never published. Its release run failed Verify Windows with msiexec 1603 (the production server MSI does not uninstall), then twice on a flaky macOS poster test. That test is fixed as SF-060 (`5258925`). v1.8.1 (`5258925`, PR #6, approved by the owner, device suite passed on all four devices) failed Verify Windows with the same 1603 on the production server MSI only, so it is treated as a real production-only fault. The StreamFlix session is diagnosing it on a GitHub Windows runner with MSI logs; its own `specs/progress.md` has the result.
-- **Next:**
-  1. Fix the 1603. If the cause is the verifier's timing, the fix goes to ks-utility's `release-verify` (wait for the process tree to exit, `/l*v`, upload the log), and v1.8.1 is re-run. If it is a real uninstall fault, the app is fixed as v1.8.2 with a new PR and the owner's approval.
-  2. Log SF-061 onwards (laptop findings A to D; the flaky-test rows); make DM-024 deterministic; SF-057; JP-028 state reporting; KU-037 wiring.
-  3. Push the unpushed local commits: KS-Suite specs, ks-suite-private skills, DM `d8f8213`.
-- **Owner:** restart StreamFlix 1.7.0 (production) on the laptop: a test step stopped it by mistake.
+**Pending, in order:**
+1. **StreamFlix next round** (each a ledger row with a regression test):
+   - Firewall rules pile up: the server MSI's Add actions run on every upgrade while Del is skipped (`NOT UPGRADINGPRODUCTCODE`); 12 DEV rules were left on the laptop, and 4 old "KS StreamFlix, a home media server" rules from 1.7.0 remain. Check the production MSI.
+   - Start at login is Off on the laptop after the 1.7.0 to 1.8.2 upgrade and a restart (production should default to on): find out whether the upgrade or the tests turned it off.
+   - SF-068 flaky `PinEntryTest.anAddressSentTwiceInARowConnectsOnce` (macOS CI); SF-057 Help > Check for updates does not run the check; laptop findings A to D (`--dev-pair` applied to any server, Change server then Back, stale saved address, Connect button needs a scroll at 125/150 %); the Mac server's `dev-test-server.json` still lists 192.168.1.3.
+   - Then the KS HomeHub plan (rename, Documents library, protected offline downloads; ks-streamflix `specs/plan-homehub.md`).
+2. **ks-utility:** `release-verify` waits for the process tree to exit after `taskkill`, runs `msiexec /x` with `/l*v` and uploads the log on failure; KU-037 wiring in the apps (JP-017, DM-007 patches held).
+3. **JaiPlayer:** JP-028 state reporting checked by `scripts/mac-checks.sh`. **Download Manager:** make DM-024 (`progress_reports_every_connection`) deterministic.
+4. **Laptop scripts:** re-run the fixed `jp-checks.ps1` and `dm-checks.ps1`; StreamFlix `scripts/windows` one-command checks.
+5. **Clean-up, owner to confirm:** the `aiDevTest` test files on every device (both apps are now stable in production), the DEV data folders, the untracked drafts in the KS-Suite root, and `windows-dev-builds/` (holds a DEV seed file with test PINs, mode 600; never commit).
+
+**Lessons from today** (also in ks-suite-private `skills/testing-windows`): the laptop's Claude runs inside a packaged app, so per-user installers it starts (NSIS) are virtualized: the owner runs them, and installs are confirmed in Windows Settings. The Mac's address can change (DHCP); `serve.sh` binds at start, so restart it. In PowerShell write `"${var}:"`, never `"$var:"`, and end CI scripts with `exit 0`. A release PR is closed as merged when `main` is fast-forwarded, so a new head needs a new PR. A failing release run deletes its draft, so a fix needs a new tag (a pushed tag is never moved).
 
 ## Checkpoint, 2026-12-05 night: theme released; next is one batch and automated device tests
 

@@ -1,5 +1,6 @@
 # 2026-12-07
 
+* **Update**: [Progress](progress.md): one checkpoint for the joint release, device state and the pending list for the next session.
 * **Update**: [Progress](progress.md): KS StreamFlix 1.8.2 released and verified (SF-061 server MSI uninstall fix); all four of the joint release are out.
 * **Update**: [Progress](progress.md): checkpoint: ks-utility v0.26.0, KS JaiPlayer 1.16.1 and KS Download Manager 0.6.2 released and verified; KS StreamFlix 1.8.0 and 1.8.1 not published (production Windows server MSI fails to uninstall, 1603); next steps.
 
