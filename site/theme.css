@@ -1,6 +1,10 @@
 /* KS-Suite theme: every colour, font, size, space and motion value of the page.
    Restyle the page here; style.css uses these variables only.
 
+   Direction (unslop pass, 2026-12-08): homely, exact, unfussy. A family's living-room
+   shelf: warm paper neutrals, one deep teal accent used only where it means something
+   (the download for this computer, links, focus). Each app keeps its own icon colour.
+
    Colours are written once as light-dark(LIGHT, DARK). The page follows the system
    (color-scheme: light dark); the theme switch sets data-theme="light" or "dark" on
    <html>, which forces one side. Colour pairs are checked for WCAG AA
@@ -14,16 +18,17 @@
   --font-size-small: 0.875rem;
   --font-size-body: 1rem;
   --font-size-large: 1.25rem;
-  --font-size-hero: clamp(1.75rem, 2.5vw + 1rem, 2.4rem);
+  --font-size-lead: 1.125rem;
+  --font-size-hero: clamp(2.25rem, 3vw + 1.25rem, 3.5rem);
   --font-size-xs: 0.75rem;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-weight-strong: 650;
-  --font-weight-hero: 600;
-  --letter-spacing-hero: -0.025em;
+  --font-weight-strong: 500;
+  --font-weight-hero: 500;
+  --letter-spacing-hero: -0.02em;
   --line-height: 1.55;
-  --line-height-tight: 1.15;
+  --line-height-tight: 1.1;
 
-  /* Spacing */
+  /* Spacing: a 4 px grid */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -36,58 +41,42 @@
   --card-min: 22rem;
   --touch: 2.75rem; /* 44 px minimum tap target */
 
-  /* Shape */
+  /* Shape: controls 8, small buttons 6, cards 12 */
   --radius-small: 0.375rem;
   --radius: 0.5rem;
   --radius-large: 0.75rem;
   --radius-pill: 999px;
   --border-width: 1px;
-  --focus-width: 3px;
+  --focus-width: 2px;
   --icon-app: 2.5rem;
-  --toggle-width: 2.75rem;
+  --avatar-size: 4rem;
+  --toggle-width: 2.5rem;
   --toggle-height: 1.5rem;
-  --toggle-gap: 3px;
-  --avatar-size: 4.5rem;
-  --avatar-ring: 1px;
+  --toggle-gap: 0.25rem;
 
   /* Motion (turned off under prefers-reduced-motion in style.css) */
-  --motion: 180ms ease-out;
+  --motion: 160ms cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Colours: light-dark(light, dark). Bright violet and pink, with a colour per app. */
-  --color-bg: light-dark(#f6f5ff, #0e0b24);
-  --color-surface: light-dark(#ffffff, #191536);
-  --color-surface-2: light-dark(#efedff, #221d47);
-  --color-header: light-dark(rgb(246 245 255 / 0.85), rgb(14 11 36 / 0.8));
-  --color-border: light-dark(#e0dcfa, #2f2960);
-  --color-border-strong: light-dark(#a99cf0, #5b4fa8);
-  --color-text: light-dark(#16133a, #f5f3ff);
-  --color-heading: light-dark(#16133a, #ffffff);
-  --color-muted: light-dark(#4c4870, #bdb8e3);
-  --color-subtle: light-dark(#2f2a5c, #ddd6fe);
-  --color-link: light-dark(#5b2ee6, #c4b5fd);
-  --color-focus: light-dark(#db2777, #f9a8d4);
-  --color-icon-box: light-dark(#f3f1ff, #120f2c);
-  --color-group: light-dark(#6d28d9, #c4b5fd);
-  --color-eyebrow-bg: light-dark(#ede9fe, #2e1f66);
-  --color-eyebrow-text: light-dark(#5b21b6, #ddd6fe);
+  /* Colours: one warm neutral ramp, three text roles, one teal accent */
+  --color-bg: light-dark(#f7f4ee, #161513);
+  --color-surface: light-dark(#fdfbf7, #1c1a18);
+  --color-surface-2: light-dark(#efe9df, #262421);
+  --color-header: light-dark(rgb(247 244 238 / 0.9), rgb(22 21 19 / 0.9));
+  --color-border: light-dark(rgb(31 27 22 / 0.1), rgb(239 233 222 / 0.1));
+  --color-border-strong: light-dark(rgb(31 27 22 / 0.22), rgb(239 233 222 / 0.22));
+  --color-text: light-dark(#1f1b16, #efe9de);
+  --color-heading: var(--color-text);
+  --color-subtle: light-dark(#5e554a, #aaa398); /* secondary text */
+  --color-muted: light-dark(#6e655a, #8f897f);  /* meta and captions, 4.5:1 on the page */
+  --color-link: light-dark(#0f6b63, #5fd4c4);
+  --color-focus: light-dark(#0f6b63, #5fd4c4);
+  --color-icon-box: light-dark(#efe9df, #262421);
 
-  /* Primary buttons and the title: a violet-to-pink gradient (white text passes AA on both ends) */
-  --gradient-start: light-dark(#6d28d9, #7c3aed);
-  --gradient-end: light-dark(#be185d, #db2777);
-  --gradient-start-hover: light-dark(#5b21b6, #6d28d9);
-  --gradient-end-hover: light-dark(#9d174d, #be185d);
-  --title-start: light-dark(#6d28d9, #a78bfa);
-  --title-end: light-dark(#db2777, #f472b6);
-  --color-on-accent: #ffffff;
-  --toggle-off: light-dark(#4c4870, #bdb8e3);   /* switch track when off */
-  --toggle-knob: light-dark(#ffffff, #191536);  /* knob when off */
-  --color-accent: var(--gradient-start);
-  --color-accent-hover: var(--gradient-start-hover);
-
-  /* Soft colour glows behind the intro (decoration only) */
-  --glow-1: light-dark(rgb(124 58 237 / 0.16), rgb(124 58 237 / 0.28));
-  --glow-2: light-dark(rgb(219 39 119 / 0.12), rgb(219 39 119 / 0.22));
-  --glow-3: light-dark(rgb(14 165 233 / 0.12), rgb(14 165 233 / 0.18));
+  --color-accent: light-dark(#0f6b63, #5fd4c4);
+  --color-accent-hover: light-dark(#0b554f, #7fe0d3);
+  --color-on-accent: light-dark(#ffffff, #0d201e);
+  --toggle-off: light-dark(#8a8073, #5e5850);   /* switch track when off, 3:1 on the surface */
+  --toggle-knob: light-dark(#fdfbf7, #efe9de);
 
   /* One colour per app, given in apps.json order: icon colour and icon backdrop */
   --hue-0-fg: light-dark(#2563eb, #60a5fa); --hue-0-bg: light-dark(#dbeafe, #14234d);
@@ -97,19 +86,14 @@
   --hue-4-fg: light-dark(#be185d, #f472b6); --hue-4-bg: light-dark(#fce7f3, #4a0f2e);
   --hue-5-fg: light-dark(#0e7490, #22d3ee); --hue-5-bg: light-dark(#cffafe, #08333f);
 
-  --shadow-card: 0 1px 2px light-dark(rgb(22 19 58 / 0.05), rgb(0 0 0 / 0.3));
-  --shadow-hover: 0 8px 24px light-dark(rgb(109 40 217 / 0.12), rgb(0 0 0 / 0.45));
-  --shadow-icon: none;
-  --avatar-ring-color: light-dark(#ffffff, #191536);
-  --avatar-glow: 0 0 0 3px light-dark(#c4b5fd, #7c3aed);
+  --shadow-card: light-dark(0 1px 2px rgb(0 0 0 / 0.05), none);
+  --shadow-hover: light-dark(0 8px 24px rgb(0 0 0 / 0.06), none);
 
-  --badge-released-bg: light-dark(#dcfce7, #0f2e22);
-  --badge-released-text: light-dark(#166534, #86efac);
-  --badge-beta-bg: light-dark(#fef3c7, #33270a);
-  --badge-beta-text: light-dark(#92400e, #fcd34d);
-  --badge-soon-bg: light-dark(#e0e7ff, #26245c);
-  --badge-soon-text: light-dark(#4338ca, #c7d2fe);
-  --badge-border: transparent;
+  /* Status: a small dot before quiet text */
+  --status-released: light-dark(#16a34a, #4cc38a);
+  --status-beta: light-dark(#b45309, #e0a33a);
+  --status-soon: light-dark(#6e655a, #8f897f);
+  --color-warning-text: light-dark(#92400e, #e0a33a);
 }
 
 :root[data-theme="light"] { color-scheme: light; }

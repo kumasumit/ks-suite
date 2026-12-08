@@ -6,6 +6,6 @@ try {
   if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
 } catch { /* storage blocked: follow the system */ }
 
-// The apps (and install notes) show only when the address ends in #apps.
-// Without JavaScript this never runs, so everything stays visible.
+// The apps (and install notes) show only when the "See the apps" switch is on, which
+// adds #apps to the address. Without JavaScript this never runs, so everything stays visible.
 document.documentElement.dataset.view = location.hash === "#apps" ? "apps" : "home";

@@ -24,6 +24,7 @@
     plug: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
     layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
     arrowUpRight: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+    arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
     lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     playCircle: '<circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>',
     clapperboard: '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
@@ -143,7 +144,7 @@
 
   function icon(name) {
     const span = document.createElement("span");
-    span.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${LUCIDE[name]}</svg>`;
+    span.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${LUCIDE[name]}</svg>`;
     return span.firstChild;
   }
 
@@ -312,6 +313,18 @@
     return app.platforms.filter((p) => (p !== "android" || kinds.has("android")) && (p !== "google-tv" || kinds.has("googleTv")));
   }
 
+  // The download for the computer or phone this page is open on gets the accent; the rest
+  // stay plain, so each card has at most one coloured button. A Mac is taken as Apple
+  // silicon (browsers do not say which chip); anything unknown gets no accent.
+  function ownKinds() {
+    const ua = navigator.userAgent || "";
+    if (/Android/i.test(ua)) return /\b(TV|AFT|BRAVIA|GoogleTV)\b/i.test(ua) ? ["googleTv", "android"] : ["android"];
+    if (/iPhone|iPad|iPod/i.test(ua)) return [];
+    if (/Macintosh|Mac OS X/i.test(ua)) return ["macArm", "mac"];
+    if (/Windows/i.test(ua)) return ["windows"];
+    return [];
+  }
+
   // The right side of the card's footer: download buttons, or a link when there are none.
   function actions(app) {
     const box = el("div", { class: "actions", "aria-live": "polite" });
@@ -327,11 +340,13 @@
       box.append(el("a", { class: "btn btn-outline btn-small", href: releasesUrl(app) }, el("span", null, t("release.fallback")), icon("arrowUpRight")));
       return box;
     }
-    for (const d of downloadsFor(app, release)) {
+    const list = downloadsFor(app, release);
+    const own = ownKinds().map((k) => list.find((d) => d.kind === k)).find(Boolean);
+    for (const d of list) {
       const kind = KINDS.find((k) => k.id === d.kind);
       const platform = withPlatformStatus(app, kind.platform, t(kind.key));
       const size = formatSize(d.size);
-      box.append(el("a", { class: "btn btn-small", href: d.url, "aria-label": t("download.button", { platform, size }) },
+      box.append(el("a", { class: d === own ? "btn btn-small" : "btn btn-outline btn-small", href: d.url, "aria-label": t("download.button", { platform, size }) },
         icon("download"), el("span", null, platform), el("span", { class: "size" }, size)));
     }
     // Platform releases are not marked latest, so the link opens the full list.
@@ -416,12 +431,11 @@
     drawApps();
   }
 
-  // ---------- View: the apps show only at #apps ----------
+  // ---------- View: the apps show only while "See the apps" is on (#apps) ----------
 
   function applyView(moveFocus) {
     const showApps = location.hash === "#apps";
     document.documentElement.dataset.view = showApps ? "apps" : "home";
-    // "Show apps" is an on/off switch: on while the apps are showing.
     document.getElementById("see-apps")?.setAttribute("aria-checked", String(showApps));
     if (showApps && moveFocus) {
       const section = document.getElementById("apps");
