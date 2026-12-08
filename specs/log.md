@@ -1,3 +1,8 @@
+# 2026-12-08
+
+* **Update**: [Release cycle](release-cycle.md): KS StreamFlix leaves Windows Beta with its next release (owner).
+* **Update**: [Progress](progress.md): StreamFlix's next release drops `windows: beta` from its card; the landing page restyled with the unslop skill (warm neutrals, one teal accent, no gradients) and its app-list collector fixed (a field an app's card drops no longer lingers, which kept JaiPlayer and Download Manager on Windows Beta).
+
 # 2026-12-07
 
 * **Update**: [Progress](progress.md): one checkpoint for the joint release, device state and the pending list for the next session.
