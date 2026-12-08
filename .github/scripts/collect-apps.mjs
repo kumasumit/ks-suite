@@ -5,8 +5,8 @@
 //
 // 1. Every public, non-fork, non-archived repository of OWNER that has a ks-suite.json card
 //    on its default branch is an app. The card is an apps.json entry without "repo".
-// 2. The apps already in the file stay, in their order, as the fallback; a card replaces the
-//    fields it gives. Apps found only through a card are added after them.
+// 2. The apps already in the file stay, in their order, as the fallback; a card that can be read
+//    replaces its app's whole entry. Apps found only through a card are added after them.
 // 3. Each app's status comes from its releases: a published release gives "released", only
 //    pre-releases give "beta", none gives "coming-soon". A card or entry saying "beta" stays beta.
 // A failed GitHub call never empties the page: what cannot be read keeps its fallback.
@@ -78,7 +78,9 @@ for (const repo of repos) {
   if (!groups.has(card.group)) warn(`${repo.full_name}/${CARD}: group "${card.group}" is not in ${FILE}; the page will leave it out.`);
   const i = apps.findIndex((a) => a.id === card.id || a.repo === card.repo);
   if (i >= 0) {
-    apps[i] = { ...apps[i], ...card };
+    // The card is the whole entry: a field the card drops (say "platformStatus": {"windows": "beta"}
+    // once Windows leaves Beta) must disappear from the page too, not live on from the fallback.
+    apps[i] = card;
     console.log(`card   ${card.repo}`);
   } else {
     apps.push(card);

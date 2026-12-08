@@ -39,118 +39,150 @@
       "id": "ks-tv-launcher",
       "name": "KS TV Launcher",
       "group": "media",
-      "repo": "kumasumit/ks-tv-launcher",
       "icon": "tv",
-      "status": "released",
-      "platforms": ["google-tv"],
+      "platforms": [
+        "google-tv"
+      ],
       "stack": "Kotlin · Compose for TV",
       "tagline": {
         "en": "Ad-free TV launcher with a glass look, live weather, and a tracker for your streaming subscriptions with renewal reminders.",
         "hi": "बिना विज्ञापन वाला TV लॉन्चर: ग्लास जैसा लुक, लाइव मौसम और रिन्यूअल रिमाइंडर के साथ स्ट्रीमिंग सब्सक्रिप्शन ट्रैकर।"
-      }
+      },
+      "repo": "kumasumit/ks-tv-launcher",
+      "status": "released"
     },
     {
       "id": "ks-download-manager",
       "name": "KS Download Manager",
       "group": "desktop",
-      "repo": "kumasumit/ks-download-manager",
       "icon": "hardDriveDownload",
-      "status": "released",
-      "platforms": ["macos", "windows", "chrome"],
-      "platformStatus": { "macos": "released", "windows": "beta", "chrome": "released" },
+      "platforms": [
+        "macos",
+        "windows",
+        "chrome"
+      ],
       "stack": "Rust · Tauri",
       "tagline": {
         "en": "Free download manager for images, audio and video, with up to 20× faster downloads.",
         "hi": "इमेज, ऑडियो और वीडियो के लिए मुफ़्त डाउनलोड मैनेजर, 20 गुना तक तेज़ डाउनलोड के साथ।"
-      }
+      },
+      "repo": "kumasumit/ks-download-manager",
+      "status": "released"
     },
     {
       "id": "ks-forge",
       "name": "KS Forge",
       "group": "desktop",
-      "repo": "kumasumit/ks-forge",
       "icon": "terminal",
-      "status": "released",
-      "platforms": ["macos", "windows"],
-      "platformStatus": { "windows": "beta" },
+      "platforms": [
+        "macos",
+        "windows"
+      ],
+      "platformStatus": {
+        "windows": "beta"
+      },
       "stack": "Rust · Tauri · TypeScript",
       "tagline": {
         "en": "Fast, private terminal for macOS and Windows, with tabs, split panes, themes and profiles.",
-        "hi": "macOS और Windows के लिए तेज़ और प्राइवेट टर्मिनल, टैब, स्प्लिट पैनल, थीम और प्रोफ़ाइल के साथ।"
-      }
+        "hi": "macOS और Windows के लिए तेज़ और प्राइवेट टर्मिनल, टैब, बंटी हुई स्क्रीन, थीम और प्रोफ़ाइल के साथ।"
+      },
+      "repo": "kumasumit/ks-forge",
+      "status": "released"
     },
     {
       "id": "ks-jaiplayer",
       "name": "KS JaiPlayer",
       "group": "media",
-      "repo": "kumasumit/ks-jaiplayer",
       "icon": "playCircle",
-      "status": "released",
-      "platforms": ["android", "google-tv", "windows", "macos"],
-      "platformStatus": { "android": "released", "google-tv": "released", "windows": "beta", "macos": "released" },
+      "platforms": [
+        "android",
+        "google-tv",
+        "windows",
+        "macos"
+      ],
       "stack": "Kotlin Multiplatform",
       "tagline": {
         "en": "Media player for phone, TV and desktop, with a native playback engine on each.",
         "hi": "फ़ोन, TV और डेस्कटॉप के लिए मीडिया प्लेयर, हर प्लेटफ़ॉर्म पर नेटिव प्लेबैक इंजन के साथ।"
-      }
+      },
+      "repo": "kumasumit/ks-jaiplayer",
+      "status": "released"
     },
     {
       "id": "ks-streamflix",
       "name": "KS StreamFlix",
       "group": "media",
-      "repo": "kumasumit/ks-streamflix",
       "icon": "clapperboard",
-      "status": "released",
-      "platforms": ["macos", "windows", "android", "google-tv"],
-      "platformStatus": { "macos": "released", "windows": "beta", "android": "released", "google-tv": "released" },
+      "platforms": [
+        "macos",
+        "windows",
+        "android",
+        "google-tv"
+      ],
+      "platformStatus": {
+        "windows": "beta"
+      },
       "stack": "Kotlin Multiplatform",
       "tagline": {
         "en": "Free, open-source home media server: run it on your Mac or Windows PC, then browse and stream your library on phone and TV.",
         "hi": "मुफ़्त, ओपन-सोर्स होम मीडिया सर्वर: इसे अपने Mac या Windows PC पर चलाएं, फिर फ़ोन और TV पर अपनी लाइब्रेरी देखें और स्ट्रीम करें।"
-      }
+      },
+      "repo": "kumasumit/ks-streamflix",
+      "status": "released"
     },
     {
       "id": "ks-beam",
       "name": "KS Beam",
       "group": "media",
-      "repo": "kumasumit/ks-beam",
       "icon": "cast",
-      "status": "released",
-      "platforms": ["android", "windows", "macos", "google-tv"],
-      "platformStatus": { "android": "released", "windows": "beta", "macos": "released", "google-tv": "released" },
+      "platforms": [
+        "android",
+        "windows",
+        "macos",
+        "google-tv"
+      ],
+      "platformStatus": {
+        "windows": "beta"
+      },
       "stack": "Kotlin Multiplatform",
       "tagline": {
         "en": "Cast videos, music and photos from your phone or computer to a TV or projector.",
         "hi": "फ़ोन या कंप्यूटर से वीडियो, संगीत और फ़ोटो TV या प्रोजेक्टर पर कास्ट करें।"
-      }
+      },
+      "repo": "kumasumit/ks-beam",
+      "status": "released"
     },
     {
       "id": "ks-vault",
       "name": "KS Vault",
       "group": "personal",
-      "repo": "kumasumit/ks-vault",
       "icon": "shieldCheck",
-      "status": "released",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "stack": "Kotlin · Compose",
       "tagline": {
         "en": "Fully offline vault for notes, IDs and tickets, behind a pattern or password.",
         "hi": "नोट्स, ID और टिकट के लिए पूरी तरह ऑफ़लाइन वॉल्ट, पैटर्न या पासवर्ड से सुरक्षित।"
-      }
+      },
+      "repo": "kumasumit/ks-vault",
+      "status": "released"
     },
     {
       "id": "ks-expense-manager",
       "name": "KS Expense Manager",
       "group": "personal",
-      "repo": "kumasumit/ks-expense-manager",
       "icon": "wallet",
-      "status": "released",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "stack": "Kotlin · Compose",
       "tagline": {
         "en": "Minimal, private tracker for your personal expenses.",
         "hi": "निजी खर्चों का आसान और प्राइवेट ट्रैकर।"
-      }
+      },
+      "repo": "kumasumit/ks-expense-manager",
+      "status": "released"
     }
   ]
 }
