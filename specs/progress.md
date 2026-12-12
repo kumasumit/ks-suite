@@ -7,9 +7,19 @@ tags: [plan, progress, tracker]
 
 # Progress
 
-Updated 2026-12-07. How it is kept: [Working method](working-method.md).
+Updated 2026-12-12. How it is kept: [Working method](working-method.md).
 
-## Checkpoint, 2026-12-07: joint release done; next session starts here
+## Checkpoint, 2026-12-12: KS Download Manager 0.6.3 (DM-025) released on macOS and Windows
+
+**Released and verified (owner's approval and production click each):** KS Download Manager macOS 0.6.3 (`mac-v0.6.3`, [PR #8](https://github.com/kumasumit/ks-download-manager/pull/8), 2026-12-11) and Windows 0.6.3 (`windows-v0.6.3`, [PR #9](https://github.com/kumasumit/ks-download-manager/pull/9), 2026-12-12 06:03 IST), the app's first platform tags. DM-025: a long file name without spaces made the Delete dialog overflow its box; alert and other dialogs now get a shrinkable grid column and `overflow-wrap:anywhere`. Fast lane (PATCH, no updater, data, security or signing change). Tested on the Mac DEV build (default, smallest and full-screen windows) and on the owner's real Windows laptop (default, smallest window, 150 % scale; checks a–g, d with Windows dark only). No Chrome release: the extension is unchanged since v0.6.2. Built on ks-utility v0.26.0.
+
+**Devices now:** Download Manager is production 0.6.3 only on the Mac and the Windows laptop; DEV apps, 0.6.2, DEV data folders (`com.ks.downloadmanager.dev`), DM test files in `~/aiDevTest` and old DM installers on both are deleted (owner, 2026-12-12). The laptop's `C:\ks-windows-test\dev\` is gone (it also held an old JaiPlayer DEV 1.16.1 MSI); `C:\ks-windows-test\prod\` keeps the 0.6.3 installer. The uninstaller left 0.6.2's `%LOCALAPPDATA%\KS Download Manager` folder (files the app adds itself: `yt-dlp`, `deno`, its settings file); 0.6.3 installed over it.
+
+**Lessons:** GitHub's macOS arm64 runners were short of capacity twice ("not acquired by Runner"): re-run only the failed jobs; a run that never got a runner is not a failing test. The release workflow's input check needs a platform changelog heading (`## [macOS 0.6.3]`, `## [Windows 0.6.3]`) for a platform tag. A background `gh run watch` in a child session missed its wake-up once; the orchestrator watches release runs too. Approvals relayed between sessions are not acted on: each session asks the owner itself.
+
+**Pending from this round:** none for Download Manager. The 2026-12-07 list below still applies (DM-024 flaky test included).
+
+## Checkpoint, 2026-12-07: joint release done
 
 **Released and verified (owner's approval and production click each):** ks-utility v0.26.0; KS JaiPlayer 1.16.1 (all platforms, Windows out of Beta); KS Download Manager 0.6.2 (Windows out of Beta); KS StreamFlix 1.8.2 (`0e10681`, Windows Beta; v1.8.0 and v1.8.1 were tagged but never published: SF-060 flaky poster test, then SF-061, the server MSI could not be uninstalled because its firewall Del actions ran before InstallInitialize). All accepted by the automated device suite (Pixel, Google TV, Mac, Windows laptop), no hand test.
 
@@ -189,7 +199,7 @@ Latest wall-clock time of a DEV build; target 5 minutes with warm caches ([Fast 
 
 ## Owner steps pending
 
-- **Windows test:** the owner's real Windows test of Download Manager; Beta until then.
+- None for Download Manager: it passed automated tests on the owner's real Windows laptop (2026-12-06 and 2026-12-12).
 
 ## Shared changes waiting to be adopted
 

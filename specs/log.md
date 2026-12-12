@@ -1,3 +1,7 @@
+# 2026-12-12
+
+* **Update**: [Progress](progress.md): checkpoint: KS Download Manager 0.6.3 (DM-025, Delete dialog overflow) released on macOS and Windows after Mac and real-laptop tests; DEV builds, 0.6.2 and test files removed from both machines; lessons on runner capacity, platform changelog headings and relayed approvals.
+
 # 2026-12-08
 
 * **Update**: [Release cycle](release-cycle.md): KS StreamFlix leaves Windows Beta with its next release (owner).
