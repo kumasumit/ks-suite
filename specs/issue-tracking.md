@@ -42,6 +42,7 @@ Every repository (each app, ks-utility and KS-Suite) has **`specs/issues.md`**, 
 | ks-expense-manager | `EM` |
 | ks-tv-launcher | `TL` |
 | ks-vault | `VT` |
+| ks-zipextractor | `ZE` |
 
 A new repository adds its prefix here when it is created.
 

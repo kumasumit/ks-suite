@@ -9,6 +9,22 @@ tags: [plan, progress, tracker]
 
 Updated 2026-12-13. How it is kept: [Working method](working-method.md).
 
+## Checkpoint, 2026-12-13 (20:15 IST): Parallel sprint complete — `ks-utility` 0.28.0 prep, `ks-zipextractor` scaffolded, `ks-forge` 0.4.0 `dev` ready
+
+- **`ks-utility` (`dev` `02f29df`, untagged, local):**
+  - Added 4 archive-domain Hindi glossary terms (`Archive` → `आर्काइव`, `Extract` → `एक्सट्रैक्ट करें`, `Compress` → `कम्प्रेस करें`, `Overwrite` → `ओवरराइट करें`) marked for owner review; wired `ARCHIVE_APPS = ["ks-zipextractor"]` and `archive-engine` routing in `typescript/tools/affected-apps.mjs` + tests; hardened `typescript/tools/release-verify.mjs` Windows uninstall (`stopProcessTree` wait + `msiexec /x /l*v` log capture); added `CHANGELOG.md` `0.28.0 (Unreleased)`.
+  - Verified: `156/156` TS tests, `check:lang` OK, `ks-suite-check: OK`, and `(cd kotlin/archive-engine && ./gradlew apiCheck test)` `BUILD SUCCESSFUL`.
+- **`ks-zipextractor` (`dev` `19b60f4`, local new repo, `ZE` prefix registered):**
+  - Scaffolded full Kotlin/Compose Multiplatform Desktop app (5 platform folders, Gradle `9.9.1`, JDK 17, `ks-utility` submodule pinned at `933577e` with `includeBuild("ks-utility/kotlin")` + `includeBuild("ks-utility/kotlin/archive-engine")`, custom PROD/DEV `.icns`/`.ico`/PNG icons, Class C `java.util.prefs`, Dropzone + multi-tab Archive Browser + Progress/Password/Conflict/Bomb/Create sheets, live `utility-theme` DWM + `utility-lang` EN/HI + custom Windows `AppMenuBar`, `utility-app-update`, macOS `document-types.plist` `LSHandlerRank = Alternate` + `setOpenFileHandler`, Windows DEV/PROD `upgradeUuid` + `msi-dev-upgrade.ps1` + `SingleInstance`, CI/release workflows, `README.md` + `README.hi.md`).
+  - Verified: `./scripts/prepush.sh --all` OK (`ks-suite-check: OK`, `Language files: OK`), `36/36` desktop unit & Compose responsive tests PASS (`libks_unrar.dylib` built), and `:desktop:mac:createReleaseDistributable` built ProGuard `KS ZipExtractor.app` cleanly.
+- **`ks-forge` (`dev` `5ffec6d`, ahead of `v0.3.0`):**
+  - Completed remaining `v0.4.0` Phase 2–5 items: `BlockBar` Copy Command + Block Fold/Collapse (`commandBlockFoldThreshold`) + error-anchor `prevError`/`nextError` jump + same-file `FilePreview` jump; `#[cfg(windows)]` `WM_NCHITTEST` Windows 11 Snap Layouts in `desktop/windows/src/platform.rs`; WSL/UNC (`\\wsl.localhost\...`) hardening in `fs_tree.rs` / `fs_search.rs` / `git_status.rs` / `text.ts`; `session.json` `v2` monitor-clamped window bounds & sidebar state restore; WebGL pooling visibility gating; `CHANGELOG.md` `0.4.0 (Unreleased)`.
+  - Verified: `38/38` Rust tests + `cargo clippy -- -D warnings` (0 warnings), `48/48` TS tests + `vite build`, `npm run test:lang` OK, `8/8` script tests, `ks-suite-check: OK`, and macOS release `selftest.mjs` PASS (`startup-to-prompt=465ms`, `million-lines=2904ms`, `10+ tab WebGL pooling ok`).
+- **Pending on owner:**
+  1. Create GitHub repository `kumasumit/ks-zipextractor` (`dev` + `main`), add `production` environment (owner reviewer) + `KS_UPDATE_KEY` (and confirm whether Android keystore secrets are deferred).
+  2. Review the 4 new archive Hindi terms in `ks-utility/lang/hindi-terms.json`.
+  3. Approve pushing `dev` across `ks-utility` (`02f29df`), `ks-forge` (`5ffec6d`), and `ks-zipextractor` (`19b60f4`) to trigger CI / DEV builds and Windows verification (`Sumit-PC`).
+
 ## Checkpoint, 2026-12-13 (19:40 IST): `KS Forge v0.3.0` released and installed on Mac & Windows (`Sumit-PC`)
 
 - **`KS Forge v0.3.0` (`d1c842d`, pinned to `ks-utility v0.27.0`) published & installed on both desktop machines:**
@@ -195,7 +211,8 @@ Fields: [Handoffs](working-method.md#handoffs).
 | `ks-vault` | `android-v1.4.6` | v0.18.4 | paused |
 | `ks-expense-manager` | `android-v0.5.4` | v0.18.4 | paused |
 | `ks-download-manager` | v0.6.3 (2026-12-12, macOS & Windows out of Beta; Chrome v0.6.2) | v0.26.0 | **active** |
-| `ks-forge` | v0.2.3 | v0.18.4 | paused |
+| `ks-forge` | v0.3.0 (2026-12-13; macOS & Windows) | v0.27.0 | **active** |
+| `ks-zipextractor` | unreleased (local `dev` `19b60f4`) | `dev` `933577e` | **active** |
 | `ks-streamflix` | v1.10.0 (2026-12-13; Android, Google TV, Mac, Windows) | v0.26.0 | **active group** |
 
 The initial rollout on ks-utility v0.18.4 (no approval needed) finished for seven apps; paused apps stay on their pins until next worked on (ks-beam's automatic move to v0.23.0 failed).
