@@ -9,6 +9,23 @@ tags: [plan, progress, tracker]
 
 Updated 2026-12-13. How it is kept: [Working method](working-method.md).
 
+## Checkpoint, 2026-12-13 (afternoon): Release & CI speedups built on `dev`; private timestamped registry added
+
+**Implemented on `dev` (awaiting push, `@dev` rehearsal, and next `ks-utility` tag):**
+- **`ks-utility` (`f895c58`, 154/154 tests + `check:lang` + `suite-check` pass):**
+  - Merged Windows verification into the single Kotlin `windows` job (mirroring `mac`; removes `verify-windows` runner cold start).
+  - Packaged `ks-tools` (`typescript/` + `lang/`) once in `version` (Kotlin) / `draft` (Tauri) and reused it across downstream jobs instead of repeated `git clone`s.
+  - Added read-only PROD Maven/Gradle dependency cache (`~/.gradle/wrapper` + `~/.gradle/caches/modules-2`, written by `dev`) paired with `--no-build-cache` on all 4 PROD Gradle build commands so PROD compiles clean without re-downloading Maven Central.
+  - Cached the Android API 34 emulator system image in `verify-release`.
+  - Split tiny `release-meta` artifact and folded `verify baseline` into `publish` (removing the separate `baseline` job and avoiding 200+ MB installer downloads in `publish`), plus `compression-level: 0` on Tauri `release-files`.
+  - Replaced blind 8-app `notify-apps.yml` dispatch with path-aware `typescript/tools/affected-apps.mjs` (`docs` → none, `playback-*` → JaiPlayer & StreamFlix, Kotlin-only → Kotlin apps, Rust/TS/Tauri → Tauri apps, shared → all).
+- **Connected active apps (clean repos only; paused dirty repos inherit shared workflow gains automatically via `@main`):**
+  - `ks-streamflix` (`d92ec6c`): `paths-ignore` + `compression-level: 0` in `ci.yml`; `production-commit`, `ci-workflow: ci.yml`, `ci-tested: android windows`, and `STREAMFLIX_FFMPEG_CACHE` (`gradle/bundled-ffmpeg.gradle.kts`) in `release.yml`.
+  - `ks-download-manager` (`b498160`): scoped `ci.yml` `push` to `branches: [dev]` (stops duplicate macOS/Windows CI on tags & `main`), `ci-workflow: ci.yml`, and `compression-level: 0` on all pre-compressed uploads.
+  - `ks-jaiplayer` (`ccff4bd`): declared `production-commit` input in `release.yml`.
+- **Private architecture record (`ks-suite-private`, `ab315f4`):** recorded `D34`–`D39` with IST timestamps, created central timestamped `registry.md` indexing finalized architecture decisions, approved UI mockups, and verified screenshots, refreshed `architecture.md` and `apps/ks-utility/README.md`, pushed to private remote and verified git-bundle snapshot.
+- **In planning:** `KS ZipExtractor` (`ks-zipextractor` + `ks-utility:archive-engine`, awaiting owner approval); separate **KS Forge** Warp-inspired terminal `/plan` session started.
+
 ## Checkpoint, 2026-12-13: KS StreamFlix 1.9.0 and 1.10.0 released; Windows SSH harness active; all 4 devices clean on production
 
 **Released and verified (owner's approval and production click each):**

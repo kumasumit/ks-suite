@@ -1,5 +1,6 @@
 # 2026-12-13
 
+* **Update**: [Progress](progress.md): checkpoint: suite-wide release & CI speed optimizations committed on `dev` in `ks-utility` (`f895c58`, 154/154 tests pass), `ks-streamflix` (`d92ec6c`), `ks-download-manager` (`b498160`), and `ks-jaiplayer` (`ccff4bd`); private architecture decisions (`D34`–`D39`) and timestamped registry (`registry.md`) recorded and synced in `ks-suite-private` (`ab315f4`); planned `ks-zipextractor` + `ks-utility:archive-engine` awaiting approval; separate `KS Forge` planning session opened.
 * **Update**: [Progress](progress.md): checkpoint: KS StreamFlix 1.9.0 (`f212615`) and 1.10.0 (`3992694`) released on all four platforms and installed cleanly across Windows Server, Mac Server, Lumio TV and Google Pixel (zero DEV builds, desktop servers only on Windows & Mac); refreshed Apps table; recorded `ssh win-test` Windows SSH testing harness and battery-mode scheduled task lesson.
 
 # 2026-12-12
