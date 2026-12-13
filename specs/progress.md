@@ -7,7 +7,28 @@ tags: [plan, progress, tracker]
 
 # Progress
 
-Updated 2026-12-12. How it is kept: [Working method](working-method.md).
+Updated 2026-12-13. How it is kept: [Working method](working-method.md).
+
+## Checkpoint, 2026-12-13: KS StreamFlix 1.9.0 and 1.10.0 released; Windows SSH harness active; all 4 devices clean on production
+
+**Released and verified (owner's approval and production click each):**
+- **KS StreamFlix `v1.9.0`** (`f212615`, run [49000576715](https://github.com/kumasumit/ks-streamflix/actions/runs/49000576715), ks-utility v0.26.0): SF-069 (`NameParser` series grouping for spaced/dashed `EP`/`Finale` and flat multi-season folders), SF-070 (TMDB host `api.tmdb.org` with fallback for ISP resets + non-404 errors not cached + episode `<stem>-thumb` kept as `BACKDROP`), SF-071 (2:3 posters, 16:9 episode stills, 1:1 squares), **My Media** Home row, expanded library kinds (`Movies`, `Series`, `Photos`, `Songs`, `Music Videos`, `Documents & Files`), **Grid | List** layout mode, and per-season tabs (`Season 1 (5)`, `Season 2 (5)`, `Season 3 (5)`) on `SeriesScreen`.
+- **KS StreamFlix `v1.10.0`** (`3992694`, run [49060421829](https://github.com/kumasumit/ks-streamflix/actions/runs/49060421829), ks-utility v0.26.0, published 2026-12-13 04:12 UTC): profile pictures/avatars (JPEG/PNG/WebP up to 5 MB, EXIF-oriented, 256×256 metadata-free JPEG + 8 color presets + backup/restore + `createdAt`-bound isolation + `DEVICE_AUTH`/`openToRemote` with `ETag`/`304`), optimized `/plugins/users` dashboard (compact collapsible `<details>` profile & device cards, status pills, delete confirmation, `"All libraries"` checkbox sync JS, `?saved=...` banners, `localStorage.theme` sync, hardened CSP, English & Hindi), upgraded client profile picker with circular avatar cards & active profile avatars on Home/PIN/Settings, and **Photo timeline** dashboard link gated on having a Photos library (`c68c0cc`).
+
+**Devices now (2026-12-13, verified clean — production only, zero DEV builds):**
+- **Owner device role decision (StreamFlix, 2026-12-13):** desktop servers only on Windows & Mac (desktop clients uninstalled); clients on Lumio TV & Google Pixel.
+- **Windows laptop (`Sumit-PC`, `ssh win-test` → `kumar@192.168.1.11`):** `KS StreamFlix Server 1.10.0` (running on `192.168.1.11:8742`, verified real TMDB posters), `KS Download Manager 0.6.3`, `KS JaiPlayer 1.16.1`. StreamFlix desktop client removed.
+- **Mac (`Kumars-Air`):** `/Applications/KS StreamFlix Server.app` `1.10.0` (StreamFlix desktop client removed), `KS Download Manager 0.6.3`, `KS JaiPlayer 1.16.1`.
+- **Lumio Google TV (`192.168.1.7:5555`):** `com.ks.streamflix` `1.10.0` (`versionCode=1000011000`, `com.ks.streamflix.dev` removed), `KS JaiPlayer 1.16.1`.
+- **Google Pixel (`192.168.1.5`, Wireless Debugging paired with this Mac via `adb mdns services`):** `com.ks.streamflix` `1.10.0` (`versionCode=11000`), `KS JaiPlayer 1.16.1`.
+
+**Tooling & lessons added (2026-12-13):**
+- **Passwordless SSH to Windows (`ssh win-test`):** configured `~/.ssh/config` (`kumar@192.168.1.11`) and updated skill `testing-windows/SKILL.md` to push/verify MSIs over `scp`/`ssh`, run non-interactive `msiexec /qn`, and launch GUI apps / capture DPI-aware Session 1 screenshots via temporary interactive Scheduled Tasks.
+- **Battery gotcha on Windows Task Scheduler:** always pass `New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries` or interactive scheduled tasks silently skip when the laptop is unplugged.
+
+**Pending next:**
+1. **KS StreamFlix:** drop `windows: beta` from `ks-suite.json` and release notes (owner decision 2026-12-08); SF-057, SF-062 to SF-066, SF-068; Windows MSI firewall rule deduplication on upgrade & Start-at-login default check; remaining KS HomeHub scope (protected offline downloads, rename — `ks-streamflix/specs/plan-homehub.md`).
+2. **ks-utility / JaiPlayer / Download Manager:** carried over from 2026-12-07 below (`release-verify` MSI log, KU-037 wiring, JP-028, DM-024 flaky test, untracked root drafts cleanup).
 
 ## Checkpoint, 2026-12-12: KS Download Manager 0.6.3 (DM-025) released on macOS and Windows
 
@@ -136,14 +157,14 @@ Fields: [Handoffs](working-method.md#handoffs).
 
 | App | Latest production | ks-utility | State |
 |---|---|---|---|
-| `ks-jaiplayer` | v1.15.0 (2026-12-04) | v0.23.1 | **active group** |
+| `ks-jaiplayer` | v1.16.1 (2026-12-07; all platforms, Windows out of Beta) | v0.26.0 | **active group** |
 | `ks-beam` | v1.7.2 | v0.18.4 | paused |
 | `ks-tv-launcher` | `google-tv-v0.12.4` | v0.18.4 | paused |
 | `ks-vault` | `android-v1.4.6` | v0.18.4 | paused |
 | `ks-expense-manager` | `android-v0.5.4` | v0.18.4 | paused |
-| `ks-download-manager` | v0.5.1 (2026-12-04, fast lane, PR #4; Windows Beta) | v0.23.1 | **active** (next MINOR) |
+| `ks-download-manager` | v0.6.3 (2026-12-12, macOS & Windows out of Beta; Chrome v0.6.2) | v0.26.0 | **active** |
 | `ks-forge` | v0.2.3 | v0.18.4 | paused |
-| `ks-streamflix` | v1.6.0 (2026-12-04; Android, Google TV, Mac, Windows Beta) | v0.23.1 | **active group** |
+| `ks-streamflix` | v1.10.0 (2026-12-13; Android, Google TV, Mac, Windows) | v0.26.0 | **active group** |
 
 The initial rollout on ks-utility v0.18.4 (no approval needed) finished for seven apps; paused apps stay on their pins until next worked on (ks-beam's automatic move to v0.23.0 failed).
 

@@ -1,3 +1,7 @@
+# 2026-12-13
+
+* **Update**: [Progress](progress.md): checkpoint: KS StreamFlix 1.9.0 (`f212615`) and 1.10.0 (`3992694`) released on all four platforms and installed cleanly across Windows Server, Mac Server, Lumio TV and Google Pixel (zero DEV builds, desktop servers only on Windows & Mac); refreshed Apps table; recorded `ssh win-test` Windows SSH testing harness and battery-mode scheduled task lesson.
+
 # 2026-12-12
 
 * **Update**: [Progress](progress.md): checkpoint: KS Download Manager 0.6.3 (DM-025, Delete dialog overflow) released on macOS and Windows after Mac and real-laptop tests; DEV builds, 0.6.2 and test files removed from both machines; lessons on runner capacity, platform changelog headings and relayed approvals.
