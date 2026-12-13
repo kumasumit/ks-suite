@@ -9,6 +9,13 @@ tags: [plan, progress, tracker]
 
 Updated 2026-12-13. How it is kept: [Working method](working-method.md).
 
+## Checkpoint, 2026-12-13 (15:25 IST): `ks-utility v0.27.0` live; `archive-engine` Phase 1 & `ks-forge` Phase 0–1 built and verified on `dev`
+
+- **`ks-utility v0.27.0` (`f895c58`) released & live on `@main`:** GitHub release published with `SHA256SUMS`; live `@dev` rehearsal on `ks-jaiplayer` (`49088102950`, 9m 31s) and path-aware `notify-apps.yml` (`49089383448`) passed.
+- **`ks-utility:archive-engine` Phase 1 (`dev` `6fcc506`, untagged):** standalone Kotlin/JVM module (`com.ks:archive-engine`, `com.ks.utility.archive`, Gradle 9.9.1, JDK 17, `apiCheck`, `commons-compress:1.28.0`, `tukaani:xz:1.12`): `ArchiveEngine`, `ArchiveDetector`, `SecurityGuards`, `SmartExtractPlanner`, clean-room ZIP/ZIP64 + ZipCrypto decrypt + WinZip AES-128/192/256, and `.7z`/`.tar*`/`.gz`/`.bz2`/`.xz` backends. Verified: `19/19` JVM tests + `apiCheck` + `assemble` PASS, `154/154` TS tests PASS, `check:lang` OK, `ks-suite-check` OK. Next: Phase 2 (UnRAR JNI + `archive-engine.yml`) via repo-scoped `ks-utility` subagent.
+- **`ks-forge` Phase 0 + Phase 1 (`dev` `57b509f`, pinned to `ks-utility v0.27.0`):** reconciled pre-existing DEV-variant + Phase 2–4 foundations onto `origin/dev`, added suite files (`specs/issues.md` prefix `FG`, `specs/budgets.json`, `specs/progress.md`, `README.md` + `README.hi.md`), LRU WebGL Context Pooling + PTY micro-batching + `React.lazy`, and Phase 1 Project Folder Tree View & Quick Preview (`notify 8.2.2`, `ignore 0.4.35`, `fs_watch.rs`, `fs_search.rs`, `fs_tree.rs`, `git_status.rs`, `virtualTree.ts`, `syntaxTint.ts`, `FileSidebar`/`FileTree`/`FilePreview`, EN+HI strings). Verified: `npm run build` (149 ms), `42/42` TS tests, `7/7` script tests, `33/33` Rust tests, `0` clippy warnings, `test:lang` OK, `ks-suite-check` OK. Next: push `dev`, review 9 new Hindi terms for `ks-utility`, run `v0.3.0` DEV build + Mac/Windows (`Sumit-PC`) checks.
+- **Orchestrator policy locked in (D40):** pinned `KS Suite Orchestrator Session` + repo-scoped subagents (`ks-utility`, one per app), terminated after checkpointing; finished standalone sidebar threads deleted cleanly.
+
 ## Checkpoint, 2026-12-13 (afternoon): Release & CI speedups built on `dev`; private timestamped registry added
 
 **Implemented on `dev` (awaiting push, `@dev` rehearsal, and next `ks-utility` tag):**
