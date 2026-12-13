@@ -9,6 +9,14 @@ tags: [plan, progress, tracker]
 
 Updated 2026-12-13. How it is kept: [Working method](working-method.md).
 
+## Checkpoint, 2026-12-13 (19:40 IST): `KS Forge v0.3.0` released and installed on Mac & Windows (`Sumit-PC`)
+
+- **`KS Forge v0.3.0` (`d1c842d`, pinned to `ks-utility v0.27.0`) published & installed on both desktop machines:**
+  - Fixed Windows/Desktop issues `FG-001` (NSIS DEV Explorer context menu), `FG-002` (PowerShell 5.1 `Get-PSReadLineKeyHandler` startup error), and `FG-003` (docked folder sidebar at 601–840 px DPI-scaled widths) in `f250f23` / `aca21ce`; verified DEV run `49117059435` on macOS (`selftest` PASS, `renderer=webgl`, `startup-to-prompt=452ms`, `million-lines=2851ms`) and Windows 11 (`Sumit-PC`, interactive Session 1 screenshots `win-dark-en.png` + `win-light-hi.png` archived in `ks-suite-private` `d923a3b`).
+  - Release workflow [49118096516](https://github.com/kumasumit/ks-forge/actions/runs/49118096516) passed all build/verify jobs, received owner `production` approval, and published [`v0.3.0`](https://github.com/kumasumit/ks-forge/releases/tag/v0.3.0) (`ks-forge-v0.3.0-macos-arm64.dmg`, `ks-forge-v0.3.0-windows-x64-setup.exe`, signed `SHA256SUMS`).
+  - Downloaded & SHA-256 verified both PROD installers and installed `KS Forge v0.3.0` cleanly on macOS (`/Applications/KS Forge.app`, `CFBundleShortVersionString = 0.3.0`) and Windows 11 (`Sumit-PC`, `%LOCALAPPDATA%\KS Forge\ks-forge.exe`, Explorer `KSForge\command`, Uninstall `KS Forge (0.3.0)`, `KS StreamFlix Server` untouched). Removed temporary DEV/PROD installer bundles on Mac and `Sumit-PC`.
+- **Next queued:** `ks-utility:archive-engine` Phase 3 (`ks-zipextractor`) and `KS Forge` Phase 2–4 (`v0.4.0` Command Blocks + Error Jump, etc.).
+
 ## Checkpoint, 2026-12-13 (15:25 IST): `ks-utility v0.27.0` live; `archive-engine` Phase 1 & `ks-forge` Phase 0–1 built and verified on `dev`
 
 - **`ks-utility v0.27.0` (`f895c58`) released & live on `@main`:** GitHub release published with `SHA256SUMS`; live `@dev` rehearsal on `ks-jaiplayer` (`49088102950`, 9m 31s) and path-aware `notify-apps.yml` (`49089383448`) passed.
