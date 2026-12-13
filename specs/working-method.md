@@ -24,6 +24,16 @@ Owner's rules (2026-11-27, group and sessions 2026-11-28), for every Claude sess
 - Reading another repository is allowed only when needed, targeted and read-only; prefer its specs and contracts.
 - **Models (owner, 2026-11-29):** Sonnet Medium for repository sessions; Opus Medium for the orchestrator's specs and architecture, and for security and hard investigations. The owner selects model and effort; a session may recommend escalation, never switch.
 
+### Antigravity orchestrator & repo-scoped subagents (owner, 2026-12-13)
+
+- **Pinned main orchestrator (`KS Suite Orchestrator Session`):** serves as the single permanent hub for coordinating all active and future work across the suite, relaying cross-repository changes, driving real-device verification (Mac, Pixel, Lumio Google TV, and Windows `Sumit-PC` via `ssh win-test` / Session 1 screenshots / Remote Desktop), and writing suite checkpoints.
+- **Repo-scoped subagents (default for implementation & relay):** the orchestrator spawns dedicated repo-scoped subagents — one for `ks-utility` and one per active app — so they report back automatically and receive direct relay messages without cluttering the sidebar. Strict **one-writer-per-repo** lock: never run two writers against the same repository simultaneously.
+- **Standalone sidebar sessions (rare):** used only when the owner explicitly wants to chat directly inside a feature's planning thread.
+- **Session cleanup & checkpoint rule:**
+  - **Orchestrator subagents:** terminated once their work is complete, reported back, and checkpointed (logs remain preserved automatically).
+  - **Standalone sidebar sessions:** archived (hidden from sidebar, transcript preserved) once their work is finished and checkpointed; permanently deleted only if aborted/throwaway or after the release is stable in production.
+  - **Main `KS Suite Orchestrator Session`:** never deleted; before compacting (`/compact`), every completed change, decision, and screenshot checkpoint must be recorded in `KS-Suite` (`specs/progress.md`, `specs/log.md`) and `ks-suite-private` (`decisions.md`, `registry.md`, `architecture.md` via `architecture.mjs save`).
+
 ## Autonomous execution
 
 Owner's standard (2026-11-29). Approve once, implement everything approved, test and fix automatically, deliver one complete DEV candidate, accept it by hand, release by approved automation ([Release cycle](release-cycle.md#dev-test-approval-production)).
