@@ -86,6 +86,7 @@ When a new app repository is created, its signing secrets are set and checked **
    ```
 3. Check: `gh secret list -R kumasumit/<repo>` lists all four. Once the repository has its release workflow, a rehearsal (manual run) must pass the **Decode and check keystore** step and verify the APK's signing certificate before the first tag.
 4. Never change a secret while a release or rehearsal run is in progress: each job reads the secrets when it starts.
+5. **The ks-utility dispatch token covers the new repository** (AST-018, 2026-12-14): `KS_APPS_DISPATCH_TOKEN` in ks-utility must be able to write to it, or ks-utility's tag notice gets a 403 for the new app and its pin does not move the same day (this happened to ks-zipextractor for v0.29.0). The token's repository access is "All repositories" since 2026-12-14, so nothing is needed while it stays so; if the owner ever narrows it, add the new repository first. Check: the next ks-utility tag's notification run (Actions, ks-utility) has a green job for the new repository, and the new app has its own `ks-utility-bump.yml` ([Cross-repository relationships](cross-repo.md#moving-to-a-new-ks-utility-tag)).
 
 ## Mac in-app updates (owner, 2026-11-30; built in phase 2)
 
