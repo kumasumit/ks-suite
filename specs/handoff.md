@@ -35,7 +35,7 @@ A device used by a test round has one holder at a time. A session takes a device
 
 | Device | Holder: provider and session | Since (IST) | Until (IST) | Left on it |
 |---|---|---|---|---|
-| Windows laptop | claude: StreamFlix 1.11.0 subagent (sf-checks.ps1 on `cfecc47` MSIs, run-ui-task `highest`) | 2026-12-15 00:35 | 02:00 | KS JaiPlayer DEV 1.16.3-dev+e9a2084; test files in `C:\ks-windows-test\dev`, `\jp`, `\sf-1110`; PROD apps and `KS StreamFlix Server 1.10.0` untouched |
+| Windows laptop | free; offered to the ks-utility playback subagent until 03:30 (Windows device gate) | 2026-12-15 00:42 | n/a | KS JaiPlayer DEV 1.16.3-dev+e9a2084; test files in `C:\ks-windows-test\dev`, `\jp`, `\sf-1110`; PROD apps and `KS StreamFlix Server 1.10.0` untouched |
 | Google TV | claude: StreamFlix 1.11.0 subagent (`DEVICES=tv NO_PIXEL=1` round on the `271aaa8` DEV build) | 2026-12-14 23:02 | 06:45 | StreamFlix DEV and test clips in `aiDevTest` |
 | Pixel | claude: ks-utility playback subagent (sample-host DEV/test packages only, no lock PIN; AST-042/047 device gate) | 2026-12-15 00:32 | 03:30 | StreamFlix PROD; KS JaiPlayer DEV 1.16.3-dev+e9a2084 |
 | Mac | shared; no exclusive holder. DEV apps install only to `~/Applications/aiDevTest` | n/a | n/a | `~/Applications/aiDevTest/KS ZipExtractor DEV.app` (`1.1.0-dev+dd8da36`) + `~/aiDevTest/zipextractor-v11` |
