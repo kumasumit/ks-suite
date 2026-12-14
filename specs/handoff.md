@@ -17,17 +17,17 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 
 | Repository | Writer: provider and session | Since (IST) | Base / head SHA | Checkpoint |
 |---|---|---|---|---|
-| `ks-suite` (root) | claude: root implementer, REV-20261214-01 items 1 to 10 (detached worktree). The orchestrator reads the root and writes only this file | 2026-12-14 19:52 | `205a49d` / `fa82f9e` | `specs/log.md`, `git log origin/dev` |
-| `ks-suite-private` | claude: orchestrator, single writer of the private repository (owner, 2026-12-14 19:51). The reviewer writes only `astra-architect-review.md` | 2026-12-14 19:51 | unknown / `3fd2600` | the review record's last entry |
-| `ks-utility` | claude: subagent, encrypted offline downloads core (the 14:45 batch below) | 2026-12-14 about 14:45 | unknown / `10d040c` | `progress.md`, ks-utility `specs/` |
-| `ks-streamflix` | claude: subagents of the 14:45 batch below (DEV 1.11.0 device checks, PDF viewer and pin, Documents search, library rename), each on its own files | 2026-12-14 about 14:45 | unknown / `e3bd9c2` | `progress.md`, "Running now" below |
-| `ks-zipextractor` | claude: ZipExtractor 1.1.0 session | unknown | unknown / `2d8e078` | its repository's `specs/progress.md` |
-| `ks-jaiplayer` | none: the AST-008 status-producer update was pushed 2026-12-14 19:54 and its writer stopped | 2026-12-14 19:54 | unknown / `74e28ac` | the commit |
-| `ks-download-manager` | none: the AST-008 status-producer update was pushed 2026-12-14 19:54 and its writer stopped | 2026-12-14 19:54 | unknown / `6671de6` | the commit |
-| `ks-forge` | none | unknown | unknown / `249f67f` | `progress.md` |
+| `ks-suite` (root) | none: neon-session released lock after tasks #1/#2 (`3729db2` + handoff update) | 2026-12-14 22:18 | `3729db2` / `3729db2` | `specs/log.md`, `git log origin/dev` |
+| `ks-suite-private` | none: neon-session closed AST-008/009 skills + recorded REV-01/Phase 3-7 reviews and KU-046 CI DMG pass (`9c54c8e`) | 2026-12-14 22:18 | `60ab9c7` / `9c54c8e` | `astra-architect-review.md` |
+| `ks-utility` | claude: awaiting owner / 23:01 resume (in-flight worktrees `ku-wf`, `ku-pb`, `ku-p3-inv`, `ku-fe`, `ku-media1` untouched by neon) | awaiting owner (quota stop ~21:17) | `13bb257` / `13bb257` | `progress.md`, `astra-architect-review.md` |
+| `ks-streamflix` | none: neon-session integrated `SF-096` (`c7fd0c0`), `platformStatus: {}` (`30da762`), passed `Sumit-PC` Windows checks (`5c6c275`); `49331981401` `macOS arm64` queued, TV round pending | 2026-12-14 22:18 | `142b9e9` / `5c6c275` | `specs/progress.md` |
+| `ks-zipextractor` | none: neon-session added `platformStatus: {}` (`dd8da36`), passed CI DMG `49330823681` 38/38 on Mac (`cb527de`), opened PR #2; ready for owner `production` click | 2026-12-14 22:18 | `811e363` / `cb527de` | `specs/progress.md`, PR #2 |
+| `ks-jaiplayer` | claude: awaiting owner / 23:01 resume (Phase 4 AST-032..037, `jp-p4` untouched by neon) | awaiting owner (quota stop ~21:17) | `51c4081` / `51c4081` | `specs/progress.md`, `astra-architect-review.md` |
+| `ks-download-manager` | none: DM-029 + v0.30.0 pushed (`6e0bce7`); `dm-checks.ps1` laptop run pending | 2026-12-14 21:36 | `6e0bce7` / `6e0bce7` | `specs/progress.md` |
+| `ks-forge` | none: v0.30.0 pushed (`4443ca0`); untouched by neon | 2026-12-14 21:36 | `4443ca0` / `4443ca0` | `progress.md` |
 | `ks-beam`, `ks-tv-launcher`, `ks-vault`, `ks-expense-manager` | none: paused, frozen until the owner activates them | n/a | n/a | n/a |
 
-neon (Antigravity) holds nothing: its Gemini weekly limit is used up until about 2026-12-19 (owner, 2026-12-14). It takes a repository only by an explicit transfer.
+neon (Antigravity) completed tasks #1 and #2 and released all locks cleanly before Claude's 23:01 IST resume. Task #3 repos (`ks-utility`, `ks-jaiplayer`) and Claude's scratchpad worktrees stay untouched.
 
 ## Devices (exclusive use)
 
@@ -35,10 +35,10 @@ A device used by a test round has one holder at a time. A session takes a device
 
 | Device | Holder: provider and session | Since (IST) | Until (IST) | Left on it |
 |---|---|---|---|---|
-| Windows laptop | claude: ZipExtractor 1.1.0 session (the AST-T-001 tester used it 19:40 to 19:50 and gave it back) | 2026-12-14 19:50 | about 21:15 | its DEV app and `aiDevTest` files; no scheduled tasks |
-| Google TV | claude: StreamFlix TV round | unknown | 20:45 at the latest | StreamFlix DEV and test clips in `aiDevTest` |
-| Pixel | unknown: confirm with the StreamFlix device-check session | unknown | unknown | StreamFlix DEV |
-| Mac | shared; no exclusive holder. DEV apps install only to `~/Applications/aiDevTest` | n/a | n/a | n/a |
+| Windows laptop | free (neon finished StreamFlix `sf-checks.ps1` `VERDICT=PASS` at 22:08 IST) | 2026-12-14 22:08 | n/a | `C:\ks-windows-test\sf-1110\` logs/MSIs; DEV apps uninstalled; production `KS StreamFlix Server 1.10.0` untouched; no scheduled tasks |
+| Google TV | free (overnight `DEVICES=tv NO_PIXEL=1` round pending for StreamFlix `49331981401`) | 2026-12-14 22:18 | n/a | StreamFlix DEV and test clips in `aiDevTest` |
+| Pixel | free (untouched per D43) | n/a | n/a | StreamFlix PROD |
+| Mac | shared; no exclusive holder. DEV apps install only to `~/Applications/aiDevTest` | n/a | n/a | `~/Applications/aiDevTest/KS ZipExtractor DEV.app` (`1.1.0-dev+dd8da36`) + `~/aiDevTest/zipextractor-v11` |
 
 ## Transfer of the writer role (owner, 2026-12-14)
 
