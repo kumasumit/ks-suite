@@ -33,6 +33,8 @@ Owner's rules (2026-11-27, group and sessions 2026-11-28), for every Claude sess
   - **Orchestrator subagents:** terminated once their work is complete, reported back, and checkpointed (logs remain preserved automatically).
   - **Standalone sidebar sessions:** archived (hidden from sidebar, transcript preserved) once their work is finished and checkpointed; permanently deleted only if aborted/throwaway or after the release is stable in production.
   - **Main `KS Suite Orchestrator Session`:** never deleted; before compacting (`/compact`), every completed change, decision, and screenshot checkpoint must be recorded in `KS-Suite` (`specs/progress.md`, `specs/log.md`) and `ks-suite-private` (`decisions.md`, `registry.md`, `architecture.md` via `architecture.mjs save`).
+- **"neon" (owner, 2026-12-14):** "neon" is the owner's name for this orchestration session (`KS Suite Orchestrator Session` in Antigravity). Other sessions take their instructions from it and read the latest commits before working.
+- **Claude as fallback (owner, 2026-12-14):** when Antigravity has reached its limit or its tokens are used up, the owner starts Claude to finish the tasks neon assigned. Claude first reads the latest commits (`KS-Suite`, `ks-utility`, the app's repository, `ks-suite-private`) and the progress checkpoints, confirms that neon and its subagents are no longer writing to the repository (one writer per repository), and records a checkpoint so neon can resume from it. The [release cycle](release-cycle.md) and its approvals are unchanged.
 
 ## Autonomous execution
 

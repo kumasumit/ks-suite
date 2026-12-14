@@ -1,3 +1,7 @@
+# 2026-12-14
+
+* **Update**: [Working method](working-method.md#antigravity-orchestrator--repo-scoped-subagents-owner-2026-12-13): "neon" is the Antigravity orchestration session; Claude finishes neon's assigned tasks when Antigravity is out of quota (owner).
+
 # 2026-12-13
 
 * **Update**: [Progress](progress.md) and [Issue tracking](issue-tracking.md): registered `ZE` issue prefix for `ks-zipextractor`; recorded 3-repo parallel sprint checkpoint (`ks-utility` `02f29df` `v0.28.0` prep, `ks-zipextractor` `19b60f4` local Compose Desktop scaffold + 36/36 tests + macOS app distributable, `ks-forge` `5ffec6d` `v0.4.0` dev ready + 38 Rust / 48 TS / macOS selftest pass) and terminated all three repo-scoped subagents cleanly per `D40`.
