@@ -9,7 +9,7 @@ tags: [handoff, relay, opus, neon, state]
 
 > Overwrite this file on every sprint boundary, subagent launch/completion, `/compact`, or quota handoff. Always run `node scripts/suite-status.mjs --devices` first to verify ground truth in <2 s.
 
-- **Active Orchestrator / Writer Lock:** `none` (handed back by claude at 2026-12-14 13:50 IST). neon: set it to `neon` with the time when you start.
+- **Active Orchestrator / Writer Lock:** `neon` since 2026-12-14 14:35 IST (the owner gave control back to neon after its /compact; claude handed back at 13:50). Claude: do not write to any repo until this reads `none`.
 - **Last Verified Checkpoint:** `2026-12-14 13:50 IST`: KS JaiPlayer 1.16.2 released (Android, Google TV, macOS, Windows) and KS Download Manager 0.6.5 released (macOS, Windows; the 0.6.4 platform tags stopped at the changelog check, never published). Every device has only production builds of both, except StreamFlix DEV still on the Pixel. All repos clean and pushed.
 
 ## Switching between neon and Claude (owner, 2026-12-14)
