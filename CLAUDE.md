@@ -49,7 +49,7 @@ Nine independent apps, each its own git repo, plus `ks-utility`, a repo of gener
   node scripts/suite-status.mjs --devices
   ```
   and read `specs/handoff.md` + top of `specs/progress.md` before modifying any repository.
-- **Live relay contract:** Overwrite `specs/handoff.md` whenever subagents start/stop, before pushing/building, before `/compact`, or on quota handoff (never leave dirty/unpushed state undocumented). Respect the active writer lock in `specs/handoff.md` (one writer per repo).
+- **Live relay contract:** Overwrite `specs/handoff.md` whenever subagents start/stop, before pushing/building, before `/compact`, or on quota handoff (never leave dirty/unpushed state undocumented). Respect the writer table in `specs/handoff.md`: one writer per repository, named by provider and session; a role moves only by an explicit transfer (the writer sets its row to `none` with a checkpoint, or the owner names the new writer); a session that runs out of quota stops, checkpoints and notifies, and nobody takes over automatically (owner, 2026-12-14).
 - **Standardized scripts (never improvise shell one-liners):**
   - `scripts/gh-ks.sh <repo> <gh args...>` — auto-selects `kumasumit` vs `kumarsumit17` (`ks-tv-launcher`) without changing global `gh auth`.
   - `node scripts/win-test.mjs <doctor|push|install-msi|uninstall-msi|run-ui-task> ...` — Windows 11 (`Sumit-PC`) wrapper avoiding `cmd.exe` 8191-char & battery scheduled-task traps and preserving `KS StreamFlix Server`. `run-ui-task` passes `-RunId` and `-StatusFile` to the script and exits 0 only when the status file's last line is `{"runId":"<id>","result":"PASS"}` for this run; read its exit code and `VERDICT=`, never a bare `STATUS=` (`specs/testing.md`, "Windows UI tasks").

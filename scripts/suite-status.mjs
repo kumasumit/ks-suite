@@ -4,11 +4,16 @@
  * Used by both Antigravity (Neon) and Claude Code (Opus) at session resume.
  *
  * Usage:
- *   node scripts/suite-status.mjs [--json] [--devices] [--skip-check]
+ *   node scripts/suite-status.mjs [--json] [--devices] [--skip-check] [--fetch]
+ *
+ * Ahead/behind counts are only as fresh as the last `git fetch`. They are `null` when there is nothing to
+ * compare with (no upstream, detached HEAD, failed comparison), and the "Remote" column says "verified" only
+ * when this run fetched successfully (`--fetch`, opt-in: it needs the network); otherwise "unverified" with
+ * the age of the last fetch. A zero is never shown as confirmed equality without a fetch (AST-011).
  */
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -79,7 +84,60 @@ function detectWorkflowRef(repoPath) {
   return 'other';
 }
 
-function inspectRepo(repo, newestTag, { skipCheck = false } = {}) {
+/** Seconds since the last fetch that updated this repository's remote refs, or null when unknown. */
+function fetchAgeSec(repoPath, upstream) {
+  const candidates = [];
+  const fh = run('git', ['rev-parse', '--git-path', 'FETCH_HEAD'], repoPath).stdout;
+  if (fh) candidates.push(resolve(repoPath, fh));
+  if (upstream) {
+    const ref = run('git', ['rev-parse', '--git-path', `refs/remotes/${upstream}`], repoPath).stdout;
+    if (ref) candidates.push(resolve(repoPath, ref));
+  }
+  const times = candidates.filter((f) => existsSync(f)).map((f) => statSync(f).mtimeMs);
+  return times.length ? Math.max(0, Math.round((Date.now() - Math.max(...times)) / 1000)) : null;
+}
+
+const ageText = (sec) => (sec === null ? 'fetch time unknown' : sec < 90 ? `fetched ${sec}s ago` : sec < 5400 ? `fetched ${Math.round(sec / 60)}m ago` : sec < 172800 ? `fetched ${Math.round(sec / 3600)}h ago` : `fetched ${Math.round(sec / 86400)}d ago`);
+
+/**
+ * How a checkout stands against its upstream.
+ *   compare: 'verified'    this run fetched successfully; counts are current
+ *            'unverified'  counts come from the local remote-tracking ref, as old as the last fetch
+ *            'unknown'     nothing to compare with: ahead and behind are null
+ *            'fetch-failed' --fetch was asked for and failed: counts, if any, are stale
+ */
+export function remoteStatus(repoPath, { fetch = false } = {}) {
+  const branch = run('git', ['rev-parse', '--abbrev-ref', 'HEAD'], repoPath).stdout;
+  const out = { upstream: null, ahead: null, behind: null, compare: 'unknown', note: 'no upstream', fetchedAgeSec: null };
+  if (!branch || branch === 'HEAD') return { ...out, note: 'detached HEAD' };
+  const up = run('git', ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'], repoPath);
+  if (!up.ok || !up.stdout) return out;
+  out.upstream = up.stdout;
+  let fetched = false;
+  if (fetch) {
+    const remoteName = up.stdout.split('/')[0];
+    fetched = run('git', ['fetch', '--quiet', remoteName], repoPath, 30000).ok;
+  }
+  out.fetchedAgeSec = fetched ? 0 : fetchAgeSec(repoPath, up.stdout);
+  const ab = run('git', ['rev-list', '--left-right', '--count', '@{u}...HEAD'], repoPath);
+  if (!ab.ok || !ab.stdout) return { ...out, compare: 'unknown', note: 'comparison failed' };
+  const [behind, ahead] = ab.stdout.split(/\s+/).map(Number);
+  out.ahead = ahead;
+  out.behind = behind;
+  if (fetched) return { ...out, compare: 'verified', note: 'verified' };
+  if (fetch) return { ...out, compare: 'fetch-failed', note: `fetch failed, stale (${ageText(out.fetchedAgeSec)})` };
+  return { ...out, compare: 'unverified', note: `unverified (${ageText(out.fetchedAgeSec)})` };
+}
+
+/** The Remote column: counts only with their freshness; never a bare 0/0. */
+export function remoteCell(r) {
+  const note = r.remoteNote ?? r.note, compare = r.remote ?? r.compare;
+  if (r.ahead === null || r.behind === null) return `unknown (${note})`;
+  const counts = `+${r.ahead}/-${r.behind}`;
+  return compare === 'verified' ? `verified ${counts}` : `${counts} ${note}`;
+}
+
+function inspectRepo(repo, newestTag, { skipCheck = false, fetch = false } = {}) {
   if (!existsSync(join(repo.path, '.git'))) {
     return { name: repo.name, kind: repo.kind, state: repo.state, present: false };
   }
@@ -94,14 +152,7 @@ function inspectRepo(repo, newestTag, { skipCheck = false } = {}) {
     if (l.startsWith('??')) untracked++;
     else if (l.trim()) modified++;
   }
-  let ahead = 0;
-  let behind = 0;
-  const ab = run('git', ['rev-list', '--left-right', '--count', '@{u}...HEAD'], repo.path);
-  if (ab.ok && ab.stdout) {
-    const [b, a] = ab.stdout.split(/\s+/).map(Number);
-    behind = b || 0;
-    ahead = a || 0;
-  }
+  const remote = remoteStatus(repo.path, { fetch });
 
   const utilPin = detectUtilityPin(repo);
   const workflowRef = detectWorkflowRef(repo.path);
@@ -126,8 +177,12 @@ function inspectRepo(repo, newestTag, { skipCheck = false } = {}) {
     branch,
     head: headLine,
     headSha: headSha.slice(0, 7),
-    ahead,
-    behind,
+    upstream: remote.upstream,
+    ahead: remote.ahead,
+    behind: remote.behind,
+    remote: remote.compare,
+    remoteNote: remote.note,
+    fetchedAgeSec: remote.fetchedAgeSec,
     modified,
     untracked,
     utilityPin: utilPin.pin,
@@ -158,8 +213,9 @@ export function main(argv) {
   const asJson = args.has('--json');
   const checkDevices = args.has('--devices');
   const skipCheck = args.has('--skip-check');
+  const fetch = args.has('--fetch');
   const utilTag = newestUtilityTag();
-  const repos = REPOS.map((r) => inspectRepo(r, utilTag, { skipCheck }));
+  const repos = REPOS.map((r) => inspectRepo(r, utilTag, { skipCheck, fetch }));
   const rootDevBuilds = existsSync(join(ROOT, 'windows-dev-builds'))
     ? readdirSync(join(ROOT, 'windows-dev-builds'))
     : [];
@@ -182,19 +238,19 @@ export function main(argv) {
       console.log(`adb devices: ${report.devices.adb.length ? report.devices.adb.join(' ; ') : 'none'}`);
     }
     console.log('');
-    console.log('Repo                   State   Branch  A/B   Dirty/Untr  Pin         WF     suite-check');
-    console.log('---------------------  ------  ------  ----  ----------  ----------  -----  -----------');
+    console.log('Repo                   State   Branch  Remote vs upstream                         Dirty/Untr  Pin         WF     suite-check');
+    console.log('---------------------  ------  ------  -----------------------------------------  ----------  ----------  -----  -----------');
     for (const r of repos) {
       if (!r.present) {
         console.log(`${r.name.padEnd(21)}  ${r.state.padEnd(6)}  (missing)`);
         continue;
       }
-      const ab = `+${r.ahead}/-${r.behind}`.padEnd(5);
+      const ab = remoteCell(r).padEnd(41);
       const du = `${r.modified}/${r.untracked}`.padEnd(10);
       const pin = (r.utilityPin || '-').padEnd(10);
       const wf = (r.workflowRef || '-').padEnd(5);
       console.log(
-        `${r.name.padEnd(21)}  ${r.state.padEnd(6)}  ${r.branch.slice(0, 6).padEnd(6)}  ${ab} ${du}  ${pin}  ${wf}  ${r.suiteCheck}`,
+        `${r.name.padEnd(21)}  ${r.state.padEnd(6)}  ${r.branch.slice(0, 6).padEnd(6)}  ${ab}  ${du}  ${pin}  ${wf}  ${r.suiteCheck}`,
       );
     }
     if (rootDevBuilds.length) {
