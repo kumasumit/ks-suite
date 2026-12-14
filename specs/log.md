@@ -1,5 +1,5 @@
 # 2026-12-14
-
+- [Fast DEV loop](dev-loop.md#safe-file-operations-on-the-owners-machines-2026-12-06): `scripts/install-dev-mac.sh` stages and verifies the new DEV app inside `~/Applications/aiDevTest`, keeps the old one until the new one is in place (restored on failure), resolves the destination with `pwd -P`, and refuses symlinks and a running app; tested in CI on macOS (AST-009; the owner rated it P2).
 - conventions: every setting with a choice of values on every Settings page is a drop-down; actions stay buttons (owner).
 - [Working method](working-method.md#architecture-handoffs): `architecture.mjs save "<msg>" [-- <paths>]` commits only the paths it is given (default `architecture.md`, `architecture.png`), refuses foreign staged changes, fast-forwards first, and pushes only origin/main plus this run's one commit; `downloads.mjs --snapshot` saves `-- downloads/` (AST-010).
 - [Testing](testing.md#windows-ui-tasks-the-status-contract-ast-008-2026-12-14): `win-test.mjs run-ui-task` binds the status to a run ID (`-RunId`, `-StatusFile`), waits for the task to end, requires `LastTaskResult` 0 and exits 0 only for the current run's PASS; exit codes 2 to 7 for the other outcomes (AST-008).

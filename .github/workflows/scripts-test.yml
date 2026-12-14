@@ -71,16 +71,13 @@ jobs:
     needs: test
     if: needs.test.outputs.mac == 'true'
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Node version
         run: node --version
+      # Mounts real disk images made from synthetic app bundles, with a temporary HOME; touches nothing else.
       - name: Run the macOS installer tests
-        run: |
-          shopt -s nullglob
-          files=(scripts/install-dev-mac*.test.mjs)
-          if [ ${#files[@]} -eq 0 ]; then echo "No macOS installer test yet."; exit 0; fi
-          node --test "${files[@]}"
+        run: node --test --test-timeout=300000 scripts/install-dev-mac.test.mjs

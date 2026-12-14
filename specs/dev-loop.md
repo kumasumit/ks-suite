@@ -100,6 +100,7 @@ On 2026-12-06 at 12:56 IST a session's Mac install loop deleted every removable 
 
 - **No script deletes or replaces anything in `/Applications`,** `~/Library`, the home folder or any system folder. DEV builds on the Mac install to `~/Applications/aiDevTest/` and run from there.
 - **Every `rm -rf` of a variable path is guarded:** `set -euo pipefail`, `${var:?}`, and a check that the path is non-empty, ends in the expected name (for example `*.app`) and sits under the expected folder. If a check fails, stop.
+- **An install replaces an app only after the new copy is verified** (`scripts/install-dev-mac.sh`, AST-009): staged and checked inside the destination folder (same volume), the old app moved aside, not deleted, until the new one is in place and put back on failure; the destination is resolved with `pwd -P` and must be exactly `~/Applications/aiDevTest`, a symlinked folder or app and a running app are refused. A removed or restored app is never left half-copied.
 - **Parse tool output without quiet flags** that hide it (`hdiutil attach -plist`, not `-quiet`), and check the value before using it.
 - **Delete with the least destructive tool:** move to the Trash, or delete inside the scratchpad only.
 - **A session that deletes something it shouldn't stops at once** and tells the orchestrator and the owner what, when and the exact command. It restores nothing without the owner.
