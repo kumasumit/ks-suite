@@ -1,0 +1,86 @@
+name: Scripts test
+
+# Regression tests for the root repository's helper scripts (scripts/*.test.mjs): the Windows wrapper's
+# status contract, the architecture save, suite-status, the downloads report and the macOS DEV installer.
+# They use temporary folders, temporary git repositories and PATH shims only: no device, no credentials,
+# no network, no publication. Docs-only pushes do not start it.
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/scripts-test.yml"
+  pull_request:
+    paths:
+      - "scripts/**"
+      - ".github/workflows/scripts-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scripts-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      mac: ${{ steps.mac.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # The scripts use import.meta.dirname (Node 20.11) and node:zlib crc32 (Node 20.15). The runner's own
+      # Node is used, as in pages.yml; the version is printed, and the job stops if it is too old.
+      - name: Node version
+        run: |
+          node --version
+          node -e 'const [a,b]=process.versions.node.split(".").map(Number); if (a<20||(a===20&&b<15)) { console.error("Node 20.15 or newer is needed"); process.exit(1); }'
+      - name: Run all script tests
+        run: node --test scripts/*.test.mjs
+      # The macOS job runs only when the installer, its test or this workflow changed (or on a manual run).
+      - id: mac
+        name: Did the macOS installer change?
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          run=false
+          case "$EVENT" in
+            push) base="$BEFORE" ;;
+            pull_request) base="$BASE_SHA" ;;
+            *) run=true ;;
+          esac
+          if [ "$run" = false ]; then
+            if [ -z "${base:-}" ] || [ "${base//0/}" = "" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+              run=true
+            elif git diff --name-only "$base" "$HEAD_SHA" | grep -Eq '^(scripts/install-dev-mac|\.github/workflows/scripts-test\.yml)'; then
+              run=true
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "macOS installer job: $run"
+
+  test-macos:
+    needs: test
+    if: needs.test.outputs.mac == 'true'
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Node version
+        run: node --version
+      - name: Run the macOS installer tests
+        run: |
+          shopt -s nullglob
+          files=(scripts/install-dev-mac*.test.mjs)
+          if [ ${#files[@]} -eq 0 ]; then echo "No macOS installer test yet."; exit 0; fi
+          node --test "${files[@]}"

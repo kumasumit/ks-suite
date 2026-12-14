@@ -35,7 +35,7 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -314,9 +314,14 @@ function restore() {
   console.log(`Restored to ${target}. Check it, then move it to ${DIR} yourself.`);
 }
 
-const cmd = process.argv[2];
-try {
-  const fn = { render, check, drift, save, snapshot, restore }[cmd];
-  if (!fn) { console.error("Usage: architecture.mjs render|check|drift|save|snapshot|restore"); process.exit(64); }
-  fn();
-} catch (e) { console.error(e.message); process.exit(1); }
+export { blocks, recorded, isoWeek, stamp, stamped, sha, bySemver, save, snapshot, restore, check, render, drift };
+
+// Runs only as a command, never when a test imports this file.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const cmd = process.argv[2];
+  try {
+    const fn = { render, check, drift, save, snapshot, restore }[cmd];
+    if (!fn) { console.error("Usage: architecture.mjs render|check|drift|save|snapshot|restore"); process.exit(64); }
+    fn();
+  } catch (e) { console.error(e.message); process.exit(1); }
+}

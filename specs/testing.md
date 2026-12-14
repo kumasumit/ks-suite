@@ -94,6 +94,10 @@ An Apple-silicon Mac cannot build Windows installers (Compose's `jpackage` and T
 - **Release rehearsals** (`workflow_dispatch` on `release.yml`) build the real release files without publishing ([Release cycle](release-cycle.md)).
 - **Hands-on testing (optional):** a Windows 11 ARM virtual machine on the Mac, in UTM (free) or Parallels Desktop, with a Windows 11 licence the owner provides. Windows 11 ARM runs the x64 installers through its built-in x64 emulation, so the CI artifacts install as they are. Download the artifact with `gh run download <run-id> -n <artifact> -R kumasumit/<repo>` and copy it into the VM. The installers are unsigned test builds, so SmartScreen warns before they run. This is closer to a real PC than CI but is still not an x64 machine; the hand check on a real Windows PC after a release stays.
 
+## Root scripts (AST-014)
+
+The helper scripts in `scripts/` have regression tests next to them (`scripts/*.test.mjs`, `node --test scripts/*.test.mjs`, Node 20.15 or newer, no dependencies). Each script runs its command line only when started directly, so a test can import it. They use temporary folders, temporary git repositories and `PATH` shims, never a device, a credential or the network. The workflow `.github/workflows/scripts-test.yml` runs all of them on `ubuntu-24.04` for every push or pull request that touches `scripts/**`, plus a `macos-15` job for the installer (`install-dev-mac*.test.mjs`) that runs only when the installer, its test or the workflow changed. A fix to any of these scripts ships its regression test in the same commit.
+
 ## Chrome extension
 
 Only `ks-download-manager` has one (`extension/`, Manifest V3).

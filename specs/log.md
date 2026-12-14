@@ -1,4 +1,5 @@
 # 2026-12-14
+- [Testing](testing.md#root-scripts-ast-014): the root scripts (`win-test`, `architecture`, `suite-status`) run their command only when started directly, and `.github/workflows/scripts-test.yml` runs `scripts/*.test.mjs` on every push that touches `scripts/**` (REV-20261214-01, AST-014; owner approved items 1-6, 19:51 IST).
 - [Cross-repository relationships](cross-repo.md): `KS_APPS_DISPATCH_TOKEN` now covers all repositories (owner, 2026-12-14; AST-018).
 - `CLAUDE.md`, [Cross-repository relationships](cross-repo.md), [Playback library plan](plan-playback-library.md): the once-a-day ks-utility tag limit is removed (owner, 2026-12-14); tag when needed, with the owner's approval, avoiding a running app release.
 - `README.md`, `site/apps.json`: KS ZipExtractor listed (missed at its 1.0.0 release). `CLAUDE.md`, [Landing page](landing-page.md): rule that a new app is listed in the README, the landing page and ks-suite-private the day its first release ships; `AGENTS.md` points every agent to `CLAUDE.md`.

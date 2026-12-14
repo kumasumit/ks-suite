@@ -8,15 +8,12 @@
  */
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const args = new Set(process.argv.slice(2));
-const AS_JSON = args.has('--json');
-const CHECK_DEVICES = args.has('--devices');
-const SKIP_CHECK = args.has('--skip-check');
-
-const ROOT = resolve(import.meta.dirname, '..');
+// KS_SUITE_ROOT points the scan at another workspace root (used by the tests).
+const ROOT = resolve(process.env.KS_SUITE_ROOT || resolve(import.meta.dirname, '..'));
 const WORK_PARENT = resolve(ROOT, '..');
 const PRIVATE_DIR = join(WORK_PARENT, 'ks-suite-private');
 const UTIL_DIR = join(ROOT, 'ks-utility');
@@ -82,7 +79,7 @@ function detectWorkflowRef(repoPath) {
   return 'other';
 }
 
-function inspectRepo(repo, newestTag) {
+function inspectRepo(repo, newestTag, { skipCheck = false } = {}) {
   if (!existsSync(join(repo.path, '.git'))) {
     return { name: repo.name, kind: repo.kind, state: repo.state, present: false };
   }
@@ -110,7 +107,7 @@ function inspectRepo(repo, newestTag) {
   const workflowRef = detectWorkflowRef(repo.path);
 
   let suiteCheck = 'n/a';
-  if (!SKIP_CHECK && (repo.kind === 'kotlin' || repo.kind === 'tauri' || repo.kind === 'utility')) {
+  if (!skipCheck && (repo.kind === 'kotlin' || repo.kind === 'tauri' || repo.kind === 'utility')) {
     const tool = join(UTIL_DIR, 'typescript/tools/suite-check.mjs');
     const scArgs = [tool, '.'];
     if (newestTag?.tag && repo.kind !== 'utility') {
@@ -156,46 +153,57 @@ function scanDevices() {
   };
 }
 
-const utilTag = newestUtilityTag();
-const repos = REPOS.map((r) => inspectRepo(r, utilTag));
-const rootDevBuilds = existsSync(join(ROOT, 'windows-dev-builds'))
-  ? readdirSync(join(ROOT, 'windows-dev-builds'))
-  : [];
+export function main(argv) {
+  const args = new Set(argv);
+  const asJson = args.has('--json');
+  const checkDevices = args.has('--devices');
+  const skipCheck = args.has('--skip-check');
+  const utilTag = newestUtilityTag();
+  const repos = REPOS.map((r) => inspectRepo(r, utilTag, { skipCheck }));
+  const rootDevBuilds = existsSync(join(ROOT, 'windows-dev-builds'))
+    ? readdirSync(join(ROOT, 'windows-dev-builds'))
+    : [];
 
-const report = {
-  timestampIst: new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Kolkata' }) + ' IST',
-  newestUtilityTag: utilTag?.tag || null,
-  ghActiveUser: CHECK_DEVICES ? activeGhUser() : undefined,
-  devices: CHECK_DEVICES ? scanDevices() : undefined,
-  windowsDevBuildsCount: rootDevBuilds.length,
-  repos,
-};
+  const report = {
+    timestampIst: new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Kolkata' }) + ' IST',
+    newestUtilityTag: utilTag?.tag || null,
+    ghActiveUser: checkDevices ? activeGhUser() : undefined,
+    devices: checkDevices ? scanDevices() : undefined,
+    windowsDevBuildsCount: rootDevBuilds.length,
+    repos,
+  };
 
-if (AS_JSON) {
-  console.log(JSON.stringify(report, null, 2));
-} else {
-  console.log(`KS-Suite Status @ ${report.timestampIst} | ks-utility newest tag: ${report.newestUtilityTag || 'none'}`);
-  if (CHECK_DEVICES) {
-    console.log(`gh active user: ${report.ghActiveUser} | win-test: ${report.devices.winTest}`);
-    console.log(`adb devices: ${report.devices.adb.length ? report.devices.adb.join(' ; ') : 'none'}`);
-  }
-  console.log('');
-  console.log('Repo                   State   Branch  A/B   Dirty/Untr  Pin         WF     suite-check');
-  console.log('---------------------  ------  ------  ----  ----------  ----------  -----  -----------');
-  for (const r of repos) {
-    if (!r.present) {
-      console.log(`${r.name.padEnd(21)}  ${r.state.padEnd(6)}  (missing)`);
-      continue;
+  if (asJson) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log(`KS-Suite Status @ ${report.timestampIst} | ks-utility newest tag: ${report.newestUtilityTag || 'none'}`);
+    if (checkDevices) {
+      console.log(`gh active user: ${report.ghActiveUser} | win-test: ${report.devices.winTest}`);
+      console.log(`adb devices: ${report.devices.adb.length ? report.devices.adb.join(' ; ') : 'none'}`);
     }
-    const ab = `+${r.ahead}/-${r.behind}`.padEnd(5);
-    const du = `${r.modified}/${r.untracked}`.padEnd(10);
-    const pin = (r.utilityPin || '-').padEnd(10);
-    const wf = (r.workflowRef || '-').padEnd(5);
-    console.log(
-      `${r.name.padEnd(21)}  ${r.state.padEnd(6)}  ${r.branch.slice(0, 6).padEnd(6)}  ${ab} ${du}  ${pin}  ${wf}  ${r.suiteCheck}`,
-    );
-  }
-  if (rootDevBuilds.length) {
-    console.log(`\nKS-Suite/windows-dev-builds/ entries (${rootDevBuilds.length}): ${rootDevBuilds.slice(0, 8).join(', ')}${rootDevBuilds.length > 8 ? ' ...' : ''}`);
+    console.log('');
+    console.log('Repo                   State   Branch  A/B   Dirty/Untr  Pin         WF     suite-check');
+    console.log('---------------------  ------  ------  ----  ----------  ----------  -----  -----------');
+    for (const r of repos) {
+      if (!r.present) {
+        console.log(`${r.name.padEnd(21)}  ${r.state.padEnd(6)}  (missing)`);
+        continue;
+      }
+      const ab = `+${r.ahead}/-${r.behind}`.padEnd(5);
+      const du = `${r.modified}/${r.untracked}`.padEnd(10);
+      const pin = (r.utilityPin || '-').padEnd(10);
+      const wf = (r.workflowRef || '-').padEnd(5);
+      console.log(
+        `${r.name.padEnd(21)}  ${r.state.padEnd(6)}  ${r.branch.slice(0, 6).padEnd(6)}  ${ab} ${du}  ${pin}  ${wf}  ${r.suiteCheck}`,
+      );
+    }
+    if (rootDevBuilds.length) {
+      console.log(`\nKS-Suite/windows-dev-builds/ entries (${rootDevBuilds.length}): ${rootDevBuilds.slice(0, 8).join(', ')}${rootDevBuilds.length > 8 ? ' ...' : ''}`);
+    }
   }
 }
+
+export { inspectRepo, detectUtilityPin, detectWorkflowRef, newestUtilityTag, REPOS, ROOT };
+
+// Runs only as a command, never when a test imports this file.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
