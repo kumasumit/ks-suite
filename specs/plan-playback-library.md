@@ -102,7 +102,7 @@ Granted by the owner for `kotlin/playback-engine` only ("Yes, move it now", 2026
 
 ## Versioning
 
-- ks-utility's rules, unchanged: at most one tag a day (an urgent security fix excepted), never moved, changes collected on `dev`, apps moved by the existing [bump](cross-repo.md#moving-to-a-new-ks-utility-tag).
+- ks-utility's rules, unchanged: tags never moved, changes collected on `dev`, apps moved by the existing [bump](cross-repo.md#moving-to-a-new-ks-utility-tag).
 - **DEV first:** an app tries a playback change by pinning a ks-utility `dev` commit in a DEV build ([how](cross-repo.md#trying-ks-utility-changes-in-a-dev-build)).
 - **Once an app uses the engine, a ks-utility release in which `playback-engine` changed needs the Pixel and TV checks (HDR, Dolby) before the owner approves it.** Emulators can't show either. This includes the first release Streamflix uses: the checks belong to its playback test ([switch order](#switch-order), step 2).
 
@@ -158,7 +158,7 @@ The code move and fixes in ks-utility started on 2026-11-29. Streamflix switches
 | Heavy Android and native build parts slow or break other apps | D2, proven before the first release; path-filtered CI |
 | Phase 1's release now waits for a ks-utility release with the engine | Playback tested once, on the engine |
 | Until JaiPlayer switches, fixes don't reach its released app | ks-utility releases are not held back (D6) |
-| A playback change makes a ks-utility tag that moves every app, and waits for device checks with other ks-utility changes | One tag a day; a failing playback check holds only changes not yet released, so keep unready playback work off `dev` |
+| A playback change makes a ks-utility tag that moves every app, and waits for device checks with other ks-utility changes | A tag when needed; a failing playback check holds only changes not yet released, so keep unready playback work off `dev` |
 | A change for one app breaks the other | Contract versioning, API checks in CI, a sample host, tests in both apps |
 | The engine grows app logic | The scope table is the limit; one-app needs stay in that app |
 

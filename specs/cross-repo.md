@@ -74,7 +74,7 @@ A change that spans repositories goes as coordinated, separate release pull requ
 
 Owner's rule (2026-11-27, replacing "before each release"): when ks-utility pushes a `vX.Y.Z` tag, every app moves to it the same day.
 
-- **ks-utility tags at most once a day** (owner's decision, 2026-11-27): it collects its changes on `dev` and releases them together, an urgent security fix excepted. `ks-suite-check` stays strict (the pin must be the newest tag), and an app release takes about 1.5 hours, so tags in quick succession would stop every app's release in progress.
+- **ks-utility tags when needed** (owner, 2026-12-14; the once-a-day limit of 2026-11-27 is removed). Each tag needs the owner's approval. `ks-suite-check` stays strict (the pin must be the newest tag), and an app release takes about 1.5 hours, so a tag during a running app release restarts it: avoid that, and collect related changes into one tag where it costs no waiting.
 
 - **What moves:** the Kotlin apps' `ks-utility/` submodule; the Tauri apps' git tag in `package.json` and `src-tauri/Cargo.toml` and their lock files.
 - **Shared workflows are called at `@main`** (owner's decision, 2026-11-27): every `uses: kumasumit/ks-utility/.github/workflows/…` in an app says `@main`. ks-utility's `main` only fast-forwards at a release, so `@main` is always the newest ks-utility release; there are no workflow refs to move and no token that can change workflow files. `ks-suite-check` requires `@main` (ks-utility v0.18.0 and later); a rehearsal may call `@dev`, so a shared-workflow change can be tried from one app before ks-utility tags it.
