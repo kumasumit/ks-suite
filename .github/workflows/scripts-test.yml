@@ -42,6 +42,9 @@ jobs:
         run: |
           node --version
           node -e 'const [a,b]=process.versions.node.split(".").map(Number); if (a<20||(a===20&&b<15)) { console.error("Node 20.15 or newer is needed"); process.exit(1); }'
+      # The runner image ships PowerShell 7 (pwsh); the parse tests run here and fail the job if it is missing.
+      - name: PowerShell 7 is present
+        run: pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'
       - name: Run all script tests
         run: node --test scripts/*.test.mjs
       # The macOS job runs only when the installer, its test or this workflow changed (or on a manual run).
@@ -83,3 +86,17 @@ jobs:
       # Mounts real disk images made from synthetic app bundles, with a temporary HOME; touches nothing else.
       - name: Run the macOS installer tests
         run: node --test --test-timeout=300000 scripts/install-dev-mac.test.mjs
+
+  # Windows PowerShell 5.1 is what the owner's laptop runs: the scripts the wrapper generates must parse there too
+  # (the scheduled task and the interactive session cannot be started on a hosted runner, so nothing is run).
+  test-windows-parse:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Node version
+        run: node --version
+      - name: Parse the generated scripts with Windows PowerShell 5.1
+        run: node scripts/ps-parse.mjs --require --shell powershell.exe
