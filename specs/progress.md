@@ -85,13 +85,10 @@ Updated 2026-12-14. How it is kept: [Working method](working-method.md).
 
 **Devices now (2026-12-13, verified clean — production only, zero DEV builds):**
 - **Owner device role decision (StreamFlix, 2026-12-13):** desktop servers only on Windows & Mac (desktop clients uninstalled); clients on Lumio TV & Google Pixel.
-- **Windows laptop (`Sumit-PC`, `ssh win-test` → `kumar@192.168.1.11`):** `KS StreamFlix Server 1.10.0` (running on `192.168.1.11:8742`, verified real TMDB posters), `KS Download Manager 0.6.3`, `KS JaiPlayer 1.16.1`. StreamFlix desktop client removed.
-- **Mac (`Kumars-Air`):** `/Applications/KS StreamFlix Server.app` `1.10.0` (StreamFlix desktop client removed), `KS Download Manager 0.6.3`, `KS JaiPlayer 1.16.1`.
-- **Lumio Google TV (`192.168.1.7:5555`):** `com.ks.streamflix` `1.10.0` (`versionCode=1000011000`, `com.ks.streamflix.dev` removed), `KS JaiPlayer 1.16.1`.
-- **Google Pixel (`192.168.1.5`, Wireless Debugging paired with this Mac via `adb mdns services`):** `com.ks.streamflix` `1.10.0` (`versionCode=11000`), `KS JaiPlayer 1.16.1`.
+- **Device details** (addresses, host names, installed versions as of 2026-12-13): `ks-suite-private/devices.md` (private).
 
 **Tooling & lessons added (2026-12-13):**
-- **Passwordless SSH to Windows (`ssh win-test`):** configured `~/.ssh/config` (`kumar@192.168.1.11`) and updated skill `testing-windows/SKILL.md` to push/verify MSIs over `scp`/`ssh`, run non-interactive `msiexec /qn`, and launch GUI apps / capture DPI-aware Session 1 screenshots via temporary interactive Scheduled Tasks.
+- **Passwordless SSH to Windows (`ssh win-test`):** configured `~/.ssh/config` (the host entry is in `ks-suite-private/devices.md`) and updated skill `testing-windows/SKILL.md` to push/verify MSIs over `scp`/`ssh`, run non-interactive `msiexec /qn`, and launch GUI apps / capture DPI-aware Session 1 screenshots via temporary interactive Scheduled Tasks.
 - **Battery gotcha on Windows Task Scheduler:** always pass `New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries` or interactive scheduled tasks silently skip when the laptop is unplugged.
 
 **Pending next:**
@@ -151,7 +148,7 @@ Updated 2026-12-14. How it is kept: [Working method](working-method.md).
   - **KS HomeHub (owner approved 2026-12-06):** after 1.8.0, StreamFlix becomes KS HomeHub (display name only) in 1.9.0 behind flag H, with a Documents library (PDF, TXT, MD, CSV, XLSX, DOCX; old DOC/XLS download-only) and encrypted offline downloads, at most 5 per category on the phone, Mac and Windows (not TV), re-checked with the server every 30 days. Encrypted playback and file helpers go to ks-utility first. Plan: ks-streamflix `specs/plan-homehub.md`.
   - **JaiPlayer and Download Manager: passed on every device (2026-12-06):** final DEV builds JaiPlayer `efab8e3` and DM `53b18ef` (ks-utility `ed7c2cd` pinned) pass on the Mac, Pixel, TV and Windows, including KU-039's compact player controls. User guides in English and Hindi are on `dev` (Hindi not yet read by a native speaker). They wait for StreamFlix's 8-combination matrix, then the one ks-utility tag and the joint release.
   - **Windows rounds so far:** round 2 found JP-014 at 125% and DM-009 intermittent; round 3 found JP-016 (a crash leaving full screen) and the minimum size in px; DM-009's cause was a 7.5 s connect timeout per address on GitHub's download host (fixed in `7358437`). Round 4 is on the laptop.
-- **Devices:** TV at `192.168.1.7:5555` (adb over Wi-Fi). The Pixel 11 is paired by QR with wireless debugging, and its port changes, so find it with `adb mdns services`.
+- **Devices:** The TV is reached over adb on Wi-Fi (address in `ks-suite-private/devices.md`). The Pixel 11 is paired by QR with wireless debugging, and its port changes, so find it with `adb mdns services`.
 
 ## Checkpoint, 2026-12-04 morning: phase 2 released
 

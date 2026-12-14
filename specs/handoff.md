@@ -31,7 +31,7 @@ neon (Antigravity) holds nothing: its Gemini weekly limit is used up until about
 
 ## Devices (exclusive use)
 
-A device used by a test round has one holder at a time. A session takes a device only when its row says `free` or the holder hands it over, and records what it leaves on it (its `aiDevTest` files, installed DEV apps) when it gives it back. Details of each device live in the section below until they move to the private repository.
+A device used by a test round has one holder at a time. A session takes a device only when its row says `free` or the holder hands it over, and records what it leaves on it (its `aiDevTest` files, installed DEV apps) when it gives it back. Addresses, host names and installed versions are private: `ks-suite-private/devices.md`.
 
 | Device | Holder: provider and session | Since (IST) | Until (IST) | Left on it |
 |---|---|---|---|---|
@@ -71,8 +71,5 @@ The writer table is the only signal. A role moves **only by an explicit transfer
 - Private registry/diagrams commit+backup: `node scripts/architecture.mjs save "<msg>" [-- <paths>]` (run from `KS-Suite/`; commits only the paths named, default `architecture.md` and `architecture.png`; `specs/working-method.md`, "Saving to the private repository")
 
 ## Devices & Pending Owner Gates
-- **Lumio TV** `192.168.1.7:5555`: production only (JaiPlayer 1.16.2, StreamFlix 1.10.0); test clips in `/sdcard/aiDevTest`.
-- **Pixel 11** (Android 17, wireless debugging via `scripts/adb-devices.sh`): JaiPlayer 1.16.2, StreamFlix 1.10.0 and StreamFlix DEV.
-- **Mac:** JaiPlayer 1.16.2 and Download Manager 0.6.5 in `/Applications`; StreamFlix DEV and Server DEV in `~/Applications/aiDevTest`; old versions in the Trash.
-- **Sumit-PC:** JaiPlayer 1.16.2, Download Manager 0.6.5, StreamFlix Server 1.10.0, Forge 0.4.1, ZipExtractor 1.0.0; no DEV apps; no scheduled tasks. Per-machine MSIs on the desktop need `node scripts/win-test.mjs run-ui-task <ps1> <status> <sec> highest`.
+- Device details (addresses, host names, what is installed where): `ks-suite-private/devices.md` (private). Who holds a device now: the Devices table above.
 - **Owner gates pending:** none. Next: approval of StreamFlix and ks-utility releases after their DEV checks.
