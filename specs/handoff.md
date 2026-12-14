@@ -37,7 +37,7 @@ A device used by a test round has one holder at a time. A session takes a device
 |---|---|---|---|---|
 | Windows laptop | free (StreamFlix 1.11.0 sf-checks.ps1 PASS on `271aaa8` DEV MSIs; next: playback device gates when assigned) | 2026-12-15 00:01 | n/a | KS JaiPlayer DEV 1.16.3-dev+e9a2084; test files in `C:\ks-windows-test\dev`, `\jp`, `\sf-1110`; PROD apps and `KS StreamFlix Server 1.10.0` untouched |
 | Google TV | claude: StreamFlix 1.11.0 subagent (`DEVICES=tv NO_PIXEL=1` round on the `271aaa8` DEV build) | 2026-12-14 23:02 | 06:45 | StreamFlix DEV and test clips in `aiDevTest` |
-| Pixel | claude: JaiPlayer Phase 4 subagent (DEV `com.ks.jaiplayer.dev` only, no lock PIN) | 2026-12-15 00:00 | 01:00 | StreamFlix PROD |
+| Pixel | free (JaiPlayer Phase 4 checks done 00:03) | 2026-12-15 00:15 | n/a | StreamFlix PROD; KS JaiPlayer DEV `com.ks.jaiplayer.dev` 1.16.3-dev+e9a2084 (media permissions granted, language back to system); no aiDevTest files |
 | Mac | shared; no exclusive holder. DEV apps install only to `~/Applications/aiDevTest` | n/a | n/a | `~/Applications/aiDevTest/KS ZipExtractor DEV.app` (`1.1.0-dev+dd8da36`) + `~/aiDevTest/zipextractor-v11` |
 
 ## Transfer of the writer role (owner, 2026-12-14)
