@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Kotlin](https://img.shields.io/badge/Kotlin-Android%20%26%20TV%20apps-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/) [![Rust](https://img.shields.io/badge/Rust%20%2B%20Tauri-desktop-DEA584?logo=rust&logoColor=white)](https://www.rust-lang.org/) ![No tracking](https://img.shields.io/badge/Ads%20%26%20tracking-none-success)
 
-**KS-Suite** is a collection of free, open-source, privacy-first apps for Android, Google TV, macOS, and Windows. Get an ad-free TV launcher, media player, home media server, casting tools, offline vault, expense tracker, download manager, and terminal—with no ads and no tracking.
+**KS-Suite** is a collection of free, open-source, privacy-first apps for Android, Google TV, macOS, and Windows. Get an ad-free TV launcher, media player, home media server, casting tools, offline vault, expense tracker, download manager, archive extractor, and terminal—with no ads and no tracking.
 
 > **[Browse and download all KS-Suite apps](https://kumasumit.github.io/ks-suite/)** — latest releases, in English and Hindi.
 
@@ -13,6 +13,7 @@
 | **KS TV Launcher** (`ks-tv-launcher`) | Ad-free Google TV launcher with a glass-style interface, live weather, and streaming subscription renewal reminders. | Google TV | [Repository](https://github.com/kumasumit/ks-tv-launcher) · [Releases](https://github.com/kumasumit/ks-tv-launcher/releases) |
 | **KS Download Manager** (`ks-download-manager`) | Free desktop download manager for images, audio, and video, with downloads advertised as up to 20× faster. | macOS · Windows · Chrome | [Repository](https://github.com/kumasumit/ks-download-manager) · [Releases](https://github.com/kumasumit/ks-download-manager/releases) |
 | **KS Forge** (`ks-forge`) | Fast, private terminal for macOS and Windows with tabs, split panes, themes, and profiles. | macOS · Windows | [Repository](https://github.com/kumasumit/ks-forge) · [Releases](https://github.com/kumasumit/ks-forge/releases) |
+| **KS ZipExtractor** (`ks-zipextractor`) | Free, offline archive tool to open, test, extract, and create ZIP, RAR, 7z, and TAR archives, with protection against unsafe paths and zip bombs. | macOS · Windows (Beta) | [Repository](https://github.com/kumasumit/ks-zipextractor) · [Releases](https://github.com/kumasumit/ks-zipextractor/releases) |
 | **KS JaiPlayer** (`ks-jaiplayer`) | Cross-platform media player for Android phones, Google TV, Windows, and macOS, with a native playback engine on each platform. | Android · Google TV · Windows · macOS | [Repository](https://github.com/kumasumit/ks-jaiplayer) · [Releases](https://github.com/kumasumit/ks-jaiplayer/releases) |
 | **KS StreamFlix** (`ks-streamflix`) | Free, open-source home media server for macOS and Windows; browse and stream your library on Android and Google TV. | macOS · Windows · Android · Google TV | [Repository](https://github.com/kumasumit/ks-streamflix) · [Releases](https://github.com/kumasumit/ks-streamflix/releases) |
 | **KS Beam** (`ks-beam`) | Cast videos, music, and photos from Android, Windows, or macOS to a TV or projector. | Android · Windows · macOS · Google TV | [Repository](https://github.com/kumasumit/ks-beam) · [Releases](https://github.com/kumasumit/ks-beam/releases) |

@@ -1,4 +1,5 @@
 # 2026-12-14
+- `README.md`, `site/apps.json`: KS ZipExtractor listed (missed at its 1.0.0 release). `CLAUDE.md`, [Landing page](landing-page.md): rule that a new app is listed in the README, the landing page and ks-suite-private the day its first release ships; `AGENTS.md` points every agent to `CLAUDE.md`.
 - `handoff.md`: claude handed back to neon at 13:50 IST (writer lock `none`), with the queue and device state.
 - `handoff.md`: rules for switching between neon and Claude (writer lock, hand-back at 13:50, Claude watches from 14:00); `scripts/win-test.mjs run-ui-task` takes `highest` for per-machine MSIs.
 
