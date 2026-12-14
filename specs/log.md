@@ -1,5 +1,6 @@
 # 2026-12-14
 
+* **Update**: [Progress](progress.md): checkpoint: released and installed `ks-utility v0.28.0` (`19f6de1`), `KS Forge v0.4.1` (`880ac14`, run `49206936870`), and `KS ZipExtractor v1.0.0` (`c28c86b`, run `49206723004`, Windows out of Beta) on Mac (`/Applications/`) and Windows 11 (`Sumit-PC`); archived verified DEV screenshots and deferred Tier 1 Linux plan in `ks-suite-private`; cleaned all temporary installers (`KS StreamFlix Server` untouched).
 * **Update**: [Working method](working-method.md#antigravity-orchestrator--repo-scoped-subagents-owner-2026-12-13): "neon" is the Antigravity orchestration session; Claude finishes neon's assigned tasks when Antigravity is out of quota (owner).
 
 # 2026-12-13

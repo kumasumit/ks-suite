@@ -7,7 +7,20 @@ tags: [plan, progress, tracker]
 
 # Progress
 
-Updated 2026-12-13. How it is kept: [Working method](working-method.md).
+Updated 2026-12-14. How it is kept: [Working method](working-method.md).
+
+## Checkpoint, 2026-12-14 (09:27 IST): `ks-utility v0.28.0`, `KS Forge v0.4.1`, and `KS ZipExtractor v1.0.0` released & installed on Mac + Windows (`Sumit-PC`)
+
+- **`ks-utility v0.28.0` (`19f6de1`) released & live:**
+  - Published [Release v0.28.0](https://github.com/kumasumit/ks-utility/releases/tag/v0.28.0) containing `kotlin/archive-engine` Phase 1+2 (clean-room ZIP/ZIP64/ZipCrypto/WinZip-AES, `.7z`/`.tar*`/`.gz`/`.bz2`/`.xz`, official RARLAB UnRAR `7.3.2` JNI with `UCM_PROCESSDATA` callback streaming), 8 Forge Hindi glossary terms + 4 owner-approved archive Hindi terms (`आर्काइव`, `एक्सट्रैक्ट करें`, `कम्प्रेस करें`, `ओवरराइट करें`), `affected-apps.mjs` `ks-zipextractor` routing, and `release-verify.mjs` Windows process-tree wait + `msiexec /x /l*v` log capture.
+- **`KS ZipExtractor v1.0.0` (`c28c86b`, pinned to `ks-utility v0.28.0`, `@main`) released & installed on Mac + Windows:**
+  - Created [`kumasumit/ks-zipextractor`](https://github.com/kumasumit/ks-zipextractor) with `dev` + `main` (`Protect main` + `Protect release tags`), `production` environment (`KS_UPDATE_KEY` set), verified DEV build (`49203345972`) on macOS + Windows 11 (`Sumit-PC`: silent MSI install, same-version DEV MSI upgrade, Home Dark EN / Browser Dark EN / Browser Light HI screenshots archived in `ks-suite-private` `fd68c16`, clean MSI uninstall), dropped Windows Beta (`Windows hands-on pass: 2026-12-14`), and published signed [`v1.0.0`](https://github.com/kumasumit/ks-zipextractor/releases/tag/v1.0.0) (run [49206723004](https://github.com/kumasumit/ks-zipextractor/actions/runs/49206723004), `SHA256SUMS.sig` attached).
+  - Installed PROD cleanly (SHA-256 verified) on macOS (`/Applications/KS ZipExtractor.app`, `1.0.0`) and `Sumit-PC` (`C:\Program Files\KS ZipExtractor\KS ZipExtractor.exe`, Uninstall `KS ZipExtractor (1.0.0)`).
+- **`KS Forge v0.4.1` (`880ac14`, pinned to `ks-utility v0.28.0`) released & installed on Mac + Windows:**
+  - Verified DEV build (`49203250486`) on macOS (`selftest`: `startup-to-prompt=659ms`, `million-lines=2920ms`) and `Sumit-PC` (Dark EN + Light HI screenshots archived in `ks-suite-private` `fd68c16`); bumped `ks-utility` pin to `v0.28.0` after `v0.4.0` checked against newly published `v0.28.0`, passed all checks, and published signed [`v0.4.1`](https://github.com/kumasumit/ks-forge/releases/tag/v0.4.1) (run [49206936870](https://github.com/kumasumit/ks-forge/actions/runs/49206936870)).
+  - Installed PROD cleanly (SHA-256 verified) on macOS (`/Applications/KS Forge.app`, `0.4.1`) and `Sumit-PC` (`%LOCALAPPDATA%\KS Forge\ks-forge.exe`, Explorer `KSForge\command`, Uninstall `KS Forge (0.4.1)`). `KS StreamFlix Server` untouched (`Running`); all temporary DEV/PROD installers cleaned on both machines.
+- **On hold for future Claude Opus execution:** Tier 1 Linux Desktop & Server rollout plan (`KS StreamFlix Server` headless `.deb`/systemd, `KS Forge`, `KS ZipExtractor` tested via `ubuntu-24.04` + `xvfb-run`).
+- **Next queued focus:** `KS Utility` / suite speed & load-time optimizations + `KS JaiPlayer` (`JP-028`, startup/playback speed & stability) + `KS StreamFlix` (HomeHub, Windows MSI firewall deduplication + start-at-login default, `SF-057`/`SF-068`, drop `windows: beta`).
 
 ## Checkpoint, 2026-12-13 (20:15 IST): Parallel sprint complete — `ks-utility` 0.28.0 prep, `ks-zipextractor` scaffolded, `ks-forge` 0.4.0 `dev` ready
 
@@ -211,8 +224,8 @@ Fields: [Handoffs](working-method.md#handoffs).
 | `ks-vault` | `android-v1.4.6` | v0.18.4 | paused |
 | `ks-expense-manager` | `android-v0.5.4` | v0.18.4 | paused |
 | `ks-download-manager` | v0.6.3 (2026-12-12, macOS & Windows out of Beta; Chrome v0.6.2) | v0.26.0 | **active** |
-| `ks-forge` | v0.3.0 (2026-12-13; macOS & Windows) | v0.27.0 | **active** |
-| `ks-zipextractor` | unreleased (local `dev` `19b60f4`) | `dev` `933577e` | **active** |
+| `ks-forge` | v0.4.1 (2026-12-14; macOS & Windows) | v0.28.0 | **active** |
+| `ks-zipextractor` | v1.0.0 (2026-12-14; macOS & Windows out of Beta) | v0.28.0 | **active** |
 | `ks-streamflix` | v1.10.0 (2026-12-13; Android, Google TV, Mac, Windows) | v0.26.0 | **active group** |
 
 The initial rollout on ks-utility v0.18.4 (no approval needed) finished for seven apps; paused apps stay on their pins until next worked on (ks-beam's automatic move to v0.23.0 failed).
