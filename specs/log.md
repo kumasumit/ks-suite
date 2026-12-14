@@ -1,4 +1,5 @@
 # 2026-12-14
+- `handoff.md`: claude handed back to neon at 13:50 IST (writer lock `none`), with the queue and device state.
 - `handoff.md`: rules for switching between neon and Claude (writer lock, hand-back at 13:50, Claude watches from 14:00); `scripts/win-test.mjs run-ui-task` takes `highest` for per-machine MSIs.
 
 * **Added**: [Live Handoff State](handoff.md) and standardized suite scripts (`scripts/suite-status.mjs`, `scripts/gh-ks.sh`, `scripts/win-test.mjs`, `scripts/adb-devices.sh`, `scripts/install-dev-mac.sh`), plus updated `CLAUDE.md` and `.gitignore` (`/ks-zipextractor/`, `/windows-dev-builds/`) for seamless Neon ↔ Claude Opus handoffs and safe multi-device verification.
