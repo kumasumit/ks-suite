@@ -110,12 +110,12 @@ Each app repository describes its own card in `ks-suite.json` at the repository 
   "tagline": { "en": "…", "hi": "…" }
 }
 ```
-The `site/apps.json` entries stay as the fallback: a card replaces the fields it gives, and an app without a card keeps its entry.
+The `site/apps.json` entries stay as the fallback: a card replaces the fields it gives, and an app without a card keeps its entry. One field is the exception (AST-006, 2026-12-14): `platformStatus`, a platform's own Beta label, stays as the fallback entry has it when the card does not mention it at all, so a card that forgot the field cannot silently drop a Beta label (KS ZipExtractor's Windows build showed no Beta for a day). **To end a platform's Beta the card says so:** `"platformStatus": {}` or `{ "windows": "released" }`. The static list for search engines shows the same per-platform label ("Windows (Beta)").
 
 ## Collecting the apps
 `.github/scripts/collect-apps.mjs` (Node, no packages) rebuilds `site/apps.json` inside the Pages run, never committed:
 1. Lists the public repositories of `kumasumit` (no forks, nothing archived) and reads each one's `ks-suite.json` from its default branch. A repository without the file is not an app.
-2. Keeps the entries already in `site/apps.json` in their order and merges each card into its entry (matched by `id` or `repo`); apps found only through a card come after them.
+2. Keeps the entries already in `site/apps.json` in their order and merges each card into its entry (matched by `id` or `repo`; a card's `platformStatus` wins when it has one, otherwise the entry's stays); apps found only through a card come after them.
 3. Sets each app's `status` from its releases: a published release gives `released`, only pre-releases give `beta`, none gives `coming-soon`. An entry or card that says `beta` stays `beta`.
 A GitHub call that fails leaves that part as it was (a warning in the run), so the page never loses its apps. The run uses the workflow's `GITHUB_TOKEN`, so the API rate limit is not a concern.
 

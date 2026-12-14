@@ -9,10 +9,12 @@ on:
     branches: [dev, main]
     paths:
       - "scripts/**"
+      - ".github/scripts/**"
       - ".github/workflows/scripts-test.yml"
   pull_request:
     paths:
       - "scripts/**"
+      - ".github/scripts/**"
       - ".github/workflows/scripts-test.yml"
   workflow_dispatch:
 
