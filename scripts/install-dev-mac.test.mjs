@@ -115,6 +115,21 @@ test("if the old copy cannot be restored the staging folder is kept with it", op
 });
 
 // issue: AST-009
+test("an interruption after the old copy was moved aside keeps the staging folder with it", opts, () => {
+  const t = setup();
+  try {
+    assert.equal(t.run(makeDmg(t.dir, [dev("v1")])).status, 0);
+    // the old copy moves aside for real; then the script is terminated (as by a signal) before the new one is moved in
+    t.shim("mv", 'for a; do last="$a"; done\ncase "$last" in */previous.app) /bin/mv "$@"; kill -TERM $PPID; sleep 5; exit 1 ;; *) exec /bin/mv "$@" ;; esac');
+    const res = t.run(makeDmg(t.dir, [dev("v2")]));
+    assert.notEqual(res.status, 0);
+    const [kept] = t.stagesLeft();
+    assert.ok(kept, "the stage must survive an interruption");
+    assert.equal(readFileSync(join(t.dest, kept, "previous.app", "Contents", "marker.txt"), "utf8"), "v1");
+  } finally { t.cleanup(); }
+});
+
+// issue: AST-009
 test("a wrong bundle ID, a PROD-style name, two apps or no executable are refused and the old app stays", opts, () => {
   const t = setup();
   try {

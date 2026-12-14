@@ -73,21 +73,25 @@ xattr -dr com.apple.quarantine "$stage/$name" 2>/dev/null || true
 exe="$(plist_get "$stage/$name" CFBundleExecutable)"
 [[ -n "$exe" && -x "$stage/$name/Contents/MacOS/$exe" ]] || { echo "staged copy failed verification: no executable" >&2; exit 1; }
 
-# Swap: keep the old copy beside the new one until the new one is in place.
+# Swap: keep the old copy beside the new one until the new one is in place. From the first move until the swap is
+# known to be complete, the stage is kept on any exit (a signal or an error in between must not delete previous.app).
+keep_stage=1
 if [[ -e "$target" ]]; then
-  mv -- "$target" "$stage/previous.app" || { echo "could not move the installed copy aside; nothing changed" >&2; exit 1; }
+  mv -- "$target" "$stage/previous.app" || { keep_stage=0; echo "could not move the installed copy aside; nothing changed" >&2; exit 1; }
 fi
 if ! mv -- "$stage/$name" "$target"; then
   if [[ -e "$stage/previous.app" ]]; then
     if mv -- "$stage/previous.app" "$target"; then
+      keep_stage=0
       echo "install failed; previous copy restored" >&2
     else
-      keep_stage=1
-      echo "install failed and the previous copy could not be restored" >&2
+      echo "install failed and the previous copy could not be restored; it is kept in $stage/previous.app" >&2
     fi
   else
+    keep_stage=0
     echo "install failed" >&2
   fi
   exit 1
 fi
+keep_stage=0
 echo "installed: $target ($bundle_id)"
