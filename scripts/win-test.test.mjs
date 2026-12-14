@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { EXIT, UsageError, assertWinPath, buildRunnerScript, evaluateStatus, finalVerdict, main, parseRunnerOutput } from "./win-test.mjs";
+import { EXIT, UsageError, assertStatusPath, assertWinPath, buildRunnerScript, evaluateStatus, finalVerdict, main, parseRunnerOutput, scriptArgs } from "./win-test.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./win-test.mjs", import.meta.url));
 const ID = "b4240b41-3ec2-40ad-a6b2-b767932f37ce";
@@ -117,6 +117,8 @@ test("the runner passes -RunId and -StatusFile, stops a timed-out task before re
   const ps = buildRunnerScript({ runId: ID, taskName: "KS-Session1-1", remoteScriptWin: "C:\\T\\ks-ui-1.ps1", statusWinPath: "C:\\w\\status.txt", timeoutSec: 30 });
   assert.match(ps, new RegExp(`-File "C:\\\\T\\\\ks-ui-1\\.ps1" -RunId ${ID} -StatusFile "C:\\\\w\\\\status\\.txt"`));
   assert.ok(ps.indexOf("Stop-ScheduledTask") < ps.indexOf("Unregister-ScheduledTask"));
+  assert.match(ps, /finally \{[^]*if \(\$state -ne 'DONE'\) \{ Stop-ScheduledTask[^]*Unregister-ScheduledTask/); // stopped in finally unless it ended normally
+  assert.match(ps, /-NoProfile -NonInteractive -ExecutionPolicy Bypass/); // a missing mandatory parameter fails at once
   assert.match(ps, /LastTaskResult/);
   assert.match(ps, /AddSeconds\(30\)/);
   assert.doesNotMatch(ps, /RunLevel Highest/);
@@ -156,7 +158,7 @@ const fs = require("fs"), path = require("path");
 const dir = process.env.KSWT_SHIM_DIR;
 const args = process.argv.slice(2);
 fs.appendFileSync(path.join(dir, "scp.log"), JSON.stringify(args) + "\\n");
-if (process.env.KSWT_SCP_FAIL) process.exit(1);
+if (process.env.KSWT_SCP_FAIL) process.exit(Number(process.env.KSWT_SCP_FAIL) || 1);
 fs.mkdirSync(path.join(dir, "scp"), { recursive: true });
 fs.copyFileSync(args[0], path.join(dir, "scp", args[1].split("/").pop()));
 `;
@@ -219,7 +221,8 @@ test("wrapper prints the raw status between ID-bound markers and passes -RunId a
     const res = sb.wrapper(done(0, "step ok\r\n{\"runId\":\"{ID}\",\"result\":\"PASS\"}\r\n"));
     assert.equal(res.status, 0, res.stdout + res.stderr);
     const id = /^RUN_ID=([0-9a-f-]{36})$/m.exec(res.stdout)[1];
-    assert.match(res.stdout, new RegExp(`KSWT_BEGIN:${id}\\nstep ok\\r?\\n\\{"runId":"${id}","result":"PASS"\\}\\nKSWT_END:${id}`));
+    assert.match(res.stdout, new RegExp(`KSWT_BEGIN:${id}\\nRAW: step ok\\nRAW: \\{"runId":"${id}","result":"PASS"\\}\\nKSWT_END:${id}`));
+    assert.doesNotMatch(res.stdout, /^\{/m); // raw lines never start a line of their own: callers use the exit code
     const copies = readdirSync(join(sb.dir, "scp"));
     const runner = copies.map((f) => readFileSync(join(sb.dir, "scp", f), "utf8")).find((t) => t.includes("KSWT_STATE"));
     assert.ok(runner.includes(`-RunId ${id} -StatusFile "C:\\aiDevTest\\status.txt"`), runner);
@@ -258,5 +261,51 @@ test("a failing scp stops the run with a nonzero exit", () => {
     const res = sb.wrapper(done(0, "{\"runId\":\"{ID}\",\"result\":\"PASS\"}"), undefined, { KSWT_SCP_FAIL: "1" });
     assert.equal(res.status, 1);
     assert.doesNotMatch(res.stdout, /VERDICT=PASS/);
+  } finally { sb.cleanup(); }
+});
+
+// issue: AST-008
+test("extra script arguments are passed after -RunId and -StatusFile, and refused when they could break out", () => {
+  assert.equal(scriptArgs(["-Msi", "C:\\ks-windows-test\\dev\\ks jp.msi", "-Media", "C:\\m.mp4"]), ' -Msi "C:\\ks-windows-test\\dev\\ks jp.msi" -Media C:\\m.mp4');
+  assert.equal(scriptArgs([]), "");
+  for (const bad of ["a'b", 'a"b', "a\nb", "a\rb", "a\0b", "", "-RunId", "-statusfile", "-RUNID"]) assert.throws(() => scriptArgs([bad]), UsageError, JSON.stringify(bad));
+  const ps = buildRunnerScript({ runId: ID, taskName: "t", remoteScriptWin: "C:\\T\\a.ps1", statusWinPath: "C:\\w\\s.txt", timeoutSec: 5, extraArgs: ["-Setup", "C:\\x\\dm-setup.exe"] });
+  assert.ok(ps.includes(`-RunId ${ID} -StatusFile "C:\\w\\s.txt" -Setup C:\\x\\dm-setup.exe'`), ps);
+});
+
+// issue: AST-008
+test("the status path must be absolute with a drive letter", () => {
+  for (const ok of ["C:\\a\\s.txt", "d:/a/s.txt"]) assert.equal(assertStatusPath(ok), ok);
+  for (const bad of ["s.txt", "a\\s.txt", "\\\\server\\share\\s.txt", "\\s.txt", "C:s.txt", ""]) assert.throws(() => assertStatusPath(bad), UsageError, JSON.stringify(bad));
+});
+
+// issue: AST-008
+test("evaluateStatus: UTF-16 text is UNVERIFIED, never a pass", () => {
+  const utf16 = (text) => Buffer.from(`\uFEFF${text}`, "utf16le").toString("utf8"); // what the wrapper sees after decoding the bytes as UTF-8
+  const r = evaluateStatus(utf16(`${j(ID, "PASS")}\r\n`), ID);
+  assert.deepEqual([r.ok, r.verdict, r.code], [false, "UNVERIFIED", EXIT.UNVERIFIED]);
+  assert.equal(evaluateStatus(utf16(j(ID, "FAIL")), ID).code, EXIT.UNVERIFIED);
+  assert.equal(evaluateStatus(`log \uFFFD from a legacy code page\n${j(ID, "PASS")}`, ID).ok, true); // damage above the last line does not matter
+});
+
+// issue: AST-008
+test("scp and ssh failures always exit 1, whatever code they return; extra arguments reach the task", () => {
+  const sb = sandbox();
+  try {
+    const scenario = done(0, "{\"runId\":\"{ID}\",\"result\":\"PASS\"}");
+    for (const code of ["2", "3", "4", "5", "6", "7"]) {
+      const res = sb.wrapper(scenario, undefined, { KSWT_SCP_FAIL: code });
+      assert.equal(res.status, 1, `scp exit ${code}: ${res.stdout}${res.stderr}`);
+    }
+    assert.equal(sb.wrapper({ sshExit: 6 }).status, 1);
+    const ok = sb.wrapper(scenario, [sb.fixture, "C:\\aiDevTest\\status.txt", "5", "--", "-Msi", "C:\\x\\a.msi"]);
+    assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+    const runner = readdirSync(join(sb.dir, "scp")).sort().map((f) => readFileSync(join(sb.dir, "scp", f), "utf8")).filter((t) => t.includes("KSWT_STATE")).at(-1); // the newest run
+    assert.match(runner, /-StatusFile "C:\\aiDevTest\\status.txt" -Msi C:\\x\\a\.msi'/);
+    // extras are checked before anything is sent
+    const bad = sb.wrapper(scenario, [sb.fixture, "C:\\aiDevTest\\s2.txt", "5", "--", "-Msi", "a'b"]);
+    assert.equal(bad.status, 1);
+    assert.match(bad.stderr, /script argument/);
+    assert.equal(sb.wrapper(scenario, [sb.fixture, "relative.txt", "5"]).status, 1);
   } finally { sb.cleanup(); }
 });

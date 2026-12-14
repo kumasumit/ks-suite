@@ -9,19 +9,21 @@
  *   node scripts/win-test.mjs push <local-file> [remote-dir=C:/ks-windows-test/dev]
  *   node scripts/win-test.mjs install-msi <remote-msi-winpath>
  *   node scripts/win-test.mjs uninstall-msi <remote-msi-winpath>
- *   node scripts/win-test.mjs run-ui-task <local-ps1> <status-winpath> [timeout-sec=120] [highest]  (highest: with admin rights, for per-machine MSIs)
+ *   node scripts/win-test.mjs run-ui-task <local-ps1> <status-winpath> [timeout-sec=120] [highest] [-- <script args>...]
+ *       (highest: with admin rights, for per-machine MSIs; <script args> are passed on to the script after -RunId and -StatusFile)
  *
  * run-ui-task status contract (AST-008, specs/testing.md "Windows UI tasks"):
  *   The wrapper makes a run ID (crypto.randomUUID) and starts the script in the interactive session as
  *     powershell -File <script> -RunId <id> -StatusFile "<status-winpath>"
  *   The script writes the status file (temp file, then rename). Its LAST non-empty line is the JSON
  *     {"runId":"<id>","result":"PASS"}   or   {"runId":"<id>","result":"FAIL"}
- *   (log lines above it are allowed, a BOM is tolerated). The wrapper waits until the task is no longer
+ *   (log lines above it are allowed; the file must be UTF-8, a BOM is tolerated, UTF-16 is UNVERIFIED). The wrapper waits until the task is no longer
  *   running (or the timeout, then stops it), requires LastTaskResult 0, prints the raw status between
- *   KSWT_BEGIN:<id> and KSWT_END:<id>, then `VERDICT=<name>` and exits:
+ *   KSWT_BEGIN:<id> and KSWT_END:<id> (each line prefixed `RAW: `: callers read the exit code or VERDICT=, never
+ *   the raw text), then `VERDICT=<name>` and exits:
  *     0 PASS · 2 FAIL reported · 3 empty or malformed status · 4 run ID mismatch (stale or foreign)
  *     5 timeout or no status file · 6 task failed (LastTaskResult not 0) · 7 UNVERIFIED (unmarked legacy
- *     status: never 0) · 1 usage or transport error.
+ *     status: never 0) · 1 usage or transport error (scp and ssh failures always exit 1).
  */
 
 import { spawnSync } from 'node:child_process';
@@ -73,6 +75,8 @@ export function evaluateStatus(raw, runId) {
   const lines = String(raw).replace(/^\uFEFF/, '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   if (!lines.length) return bad('EMPTY', EXIT.BAD_STATUS, 'the status file is empty');
   const last = lines[lines.length - 1];
+  // UTF-8 only: UTF-16 text (what PowerShell 5.1's `>` and Out-File write) decodes with NULs or U+FFFD.
+  if (/[\u0000\uFFFD]/.test(last)) return bad('UNVERIFIED', EXIT.UNVERIFIED, 'the status is not UTF-8 text (UTF-16 is not accepted)');
   let obj;
   try {
     obj = JSON.parse(last);
@@ -132,7 +136,7 @@ export function parseRunnerOutput(stdout, runId) {
 
 function runSync(bin, args, opts = {}) {
   const res = spawnSync(bin, args, { stdio: 'inherit', ...opts });
-  if (res.status !== 0) throw new UsageError(`${bin} failed (exit ${res.status ?? 'signal'})`, res.status || 1);
+  if (res.status !== 0) throw new UsageError(`${bin} failed (exit ${res.status ?? 'signal'})`, EXIT.ERROR); // transport errors are always 1, never a verdict code
 }
 
 function remoteTemp(prefix) {
@@ -157,22 +161,41 @@ function runRemotePsFile(psContent, { capture = false, timeoutMs } = {}) {
     );
     spawnSync('ssh', ['win-test', `cmd /c del /f /q ${remote.win} 2>nul`], { stdio: 'ignore' });
     if (capture) return { status: res.status, stdout: res.stdout || '' };
-    if (res.status !== 0) throw new UsageError(`remote script failed (exit ${res.status ?? 'signal'})`, res.status || 1);
+    if (res.status !== 0) throw new UsageError(`remote script failed (exit ${res.status ?? 'signal'})`, EXIT.ERROR);
     return { status: 0, stdout: '' };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
+const RESERVED = /^-(runid|statusfile)$/i;
+
+/** Extra arguments for the script, as text for the task's command line: refused if they could break out of it. */
+export function scriptArgs(args) {
+  return args.map((a) => {
+    assertWinPath(a, 'script argument');
+    if (RESERVED.test(a)) die(`${a} is set by the wrapper and cannot be passed as a script argument`);
+    return /\s/.test(a) ? ` "${a}"` : ` ${a}`;
+  }).join('');
+}
+
+/** The status path must be an absolute drive-letter path: the task runs in another working folder. */
+export function assertStatusPath(value) {
+  assertWinPath(value, 'status path');
+  if (!/^[A-Za-z]:[\\/]/.test(value)) die(`the status path must be absolute with a drive letter (C:\\...), got ${JSON.stringify(value)}`);
+  return value;
+}
+
 /** The PowerShell that registers, starts, waits for and removes the interactive task. ASCII only. */
-export function buildRunnerScript({ runId, taskName, remoteScriptWin, statusWinPath, timeoutSec, highest = false }) {
+export function buildRunnerScript({ runId, taskName, remoteScriptWin, statusWinPath, timeoutSec, highest = false, extraArgs = [] }) {
   for (const [v, w] of [[remoteScriptWin, 'script path'], [statusWinPath, 'status path']]) assertWinPath(v, w);
+  const extra = scriptArgs(extraArgs);
   if (!/^[0-9a-f-]{36}$/.test(runId)) die('run ID must be a UUID');
   return `$ErrorActionPreference = 'Stop'
 $status = '${statusWinPath}'
 $task = '${taskName}'
 Remove-Item -Force -ErrorAction SilentlyContinue -LiteralPath $status
-$act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${remoteScriptWin}" -RunId ${runId} -StatusFile "${statusWinPath}"'
+$act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "${remoteScriptWin}" -RunId ${runId} -StatusFile "${statusWinPath}"${extra}'
 $pr = New-ScheduledTaskPrincipal -UserId 'sumit-pc\\kumar' -LogonType Interactive${highest ? ' -RunLevel Highest' : ''}
 $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName $task -Action $act -Principal $pr -Settings $set -Force | Out-Null
@@ -188,7 +211,6 @@ try {
     # 267009 = running, 267011 = not run yet
     if ($t.State -ne 'Running' -and $i.LastTaskResult -ne 267009 -and $i.LastTaskResult -ne 267011) { $state = 'DONE'; $result = [string]$i.LastTaskResult; break }
   }
-  if ($state -eq 'TIMEOUT') { Stop-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue }
   Write-Output ('KSWT_STATE=' + $state)
   Write-Output ('KSWT_TASK_RESULT=' + $result)
   if ($state -eq 'DONE') {
@@ -200,6 +222,8 @@ try {
     }
   }
 } finally {
+  # a task that did not end normally (timeout, or an error above) is stopped before it is removed
+  if ($state -ne 'DONE') { Stop-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue }
   Unregister-ScheduledTask -TaskName $task -Confirm:$false -ErrorAction SilentlyContinue
   Remove-Item -Force -ErrorAction SilentlyContinue -LiteralPath '${remoteScriptWin}'
 }
@@ -212,11 +236,15 @@ function parseTimeout(raw) {
 }
 
 /** Runs one UI task and returns { runId, ...verdict }. Prints the evidence. */
-export function runUiTask([localPs, statusWinPath, timeoutSecRaw = '120', runLevel = ''], { runId = randomUUID() } = {}) {
+export function runUiTask(argv, { runId = randomUUID() } = {}) {
+  const dash = argv.indexOf('--');
+  const [localPs, statusWinPath, timeoutSecRaw = '120', runLevel = ''] = dash === -1 ? argv : argv.slice(0, dash);
+  const extraArgs = dash === -1 ? [] : argv.slice(dash + 1);
   if (!localPs || !existsSync(localPs) || !statusWinPath) {
-    die('usage: win-test.mjs run-ui-task <local-ps1> <status-winpath> [timeout-sec] [highest]');
+    die('usage: win-test.mjs run-ui-task <local-ps1> <status-winpath> [timeout-sec] [highest] [-- <script args>...]');
   }
-  assertWinPath(statusWinPath, 'status path');
+  assertStatusPath(statusWinPath);
+  scriptArgs(extraArgs); // refuse before anything is sent
   if (runLevel && runLevel !== 'highest') die(`unknown option ${JSON.stringify(runLevel)} (only "highest")`);
   const timeoutSec = parseTimeout(timeoutSecRaw);
   const remoteScript = remoteTemp('ks-ui');
@@ -227,6 +255,7 @@ export function runUiTask([localPs, statusWinPath, timeoutSecRaw = '120', runLev
     statusWinPath,
     timeoutSec,
     highest: runLevel === 'highest',
+    extraArgs,
   });
   runSync('scp', [localPs, remoteScript.scp]);
   let run;
@@ -242,7 +271,10 @@ export function runUiTask([localPs, statusWinPath, timeoutSecRaw = '120', runLev
   } else {
     const parsed = parseRunnerOutput(run.stdout, runId);
     verdict = finalVerdict(parsed, runId);
-    if (parsed.raw !== null) console.log(`KSWT_BEGIN:${runId}\n${parsed.raw.replace(/\r?\n$/, '')}\nKSWT_END:${runId}`);
+    if (parsed.raw !== null) {
+      const raw = parsed.raw.replace(/^\uFEFF/, '').replace(/\r?\n$/, '');
+      console.log(`KSWT_BEGIN:${runId}\n${raw.split(/\r?\n/).map((l) => `RAW: ${l}`).join('\n')}\nKSWT_END:${runId}`);
+    }
     console.log(`TASK_RESULT=${parsed.taskResult ?? 'none'} STATE=${parsed.state ?? 'none'}`);
   }
   console.log(`VERDICT=${verdict.verdict} EXIT=${verdict.code} (${verdict.detail})`);
