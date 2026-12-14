@@ -19,6 +19,7 @@ tags: [conventions, policy]
 | AI-assisted work | graphify setup committed in every repo (`.claude/`), `graphify-out/` git-ignored; `ks-tv-launcher` uses its own `scripts/kb.py` graph | each `CLAUDE.md` |
 | Release | Tag-driven SemVer and CI signing | [Versioning and signing](versioning-signing.md) |
 | App icons | Every build on every platform shows the app's own icon, never a framework default (Kotlin, Compose, Android, Tauri) | [App icons](#app-icons) below |
+| Settings choices | Every setting with a choice of values is a drop-down showing its current value; actions stay buttons | [Settings choices](#settings-choices) below |
 
 The rules themselves are listed in the root `CLAUDE.md`.
 
@@ -33,6 +34,15 @@ Owner's rule (2026-11-27), for every app: no build on any platform shows a defau
 - **Chrome extension:** its own 16, 32, 48 and 128 px icons in `manifest.json`.
 
 `ks-suite-check` (ks-utility v0.15.0 and later) stops a release that still has a default it can recognise: Android Studio's robot, a Compose Desktop build without `iconFile`, Tauri's template icons. A resized or older copy of a framework logo is caught only by looking at the built app. Each app keeps its icon sources in its repository and checks before a release that no default icon is left in any build. A build that still shows one is a bug, fixed in the next release.
+
+## Settings choices
+
+Owner's rule (2026-12-14), for the Settings page of every app on every platform: every setting with a choice of values (Language, Theme, Layout, On/Off settings and any other) is a drop-down that shows its current value, never a row of pills or radio buttons. Actions (Check for updates, Sign out, Manage servers) stay buttons.
+
+- **Look:** the label on the left, the drop-down on the right; settings grouped under section headings. The open list marks the chosen value with a check; "System language" and "System default" show what they currently resolve to.
+- **Input:** mouse, touch and keyboard everywhere; on Google TV, OK opens, Up and Down move, OK picks and closes, Back closes without a change, and focus returns to the drop-down. A long list scrolls inside the drop-down.
+- **Behaviour:** a choice applies at once and is remembered, as before; English and Hindi; responsive at every size ([Responsive UI](responsive-ui.md)).
+- **Order:** KS StreamFlix (approved mockup, from 1.12.0) and KS ZipExtractor (1.1.0) first, then every other app when it is next active. A shared drop-down goes to `ks-utility` once a second app needs the same code.
 
 ## Published artifacts
 
