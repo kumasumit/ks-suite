@@ -9,7 +9,7 @@
  *   node scripts/win-test.mjs push <local-file> [remote-dir=C:/ks-windows-test/dev]
  *   node scripts/win-test.mjs install-msi <remote-msi-winpath>
  *   node scripts/win-test.mjs uninstall-msi <remote-msi-winpath>
- *   node scripts/win-test.mjs run-ui-task <local-ps1> <status-winpath> [timeout-sec=120]
+ *   node scripts/win-test.mjs run-ui-task <local-ps1> <status-winpath> [timeout-sec=120] [highest]  (highest: with admin rights, for per-machine MSIs)
  */
 
 import { spawnSync } from 'node:child_process';
@@ -93,7 +93,7 @@ Remove-Item -Force -ErrorAction SilentlyContinue $log
     break;
   }
   case 'run-ui-task': {
-    const [localPs, statusWinPath, timeoutSecRaw = '120'] = rest;
+    const [localPs, statusWinPath, timeoutSecRaw = '120', runLevel = ''] = rest;
     if (!localPs || !existsSync(localPs) || !statusWinPath) {
       die('usage: win-test.mjs run-ui-task <local-ps1> <status-winpath> [timeout-sec]');
     }
@@ -106,7 +106,7 @@ Remove-Item -Force -ErrorAction SilentlyContinue $log
 $ErrorActionPreference = 'Stop'
 Remove-Item -Force -ErrorAction SilentlyContinue '${statusWinPath}'
 $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ${remoteScriptWin}'
-$pr = New-ScheduledTaskPrincipal -UserId 'sumit-pc\\kumar' -LogonType Interactive
+$pr = New-ScheduledTaskPrincipal -UserId 'sumit-pc\\kumar' -LogonType Interactive${runLevel === 'highest' ? ' -RunLevel Highest' : ''}
 $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName '${taskName}' -Action $act -Principal $pr -Settings $set -Force | Out-Null
 try {

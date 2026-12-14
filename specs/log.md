@@ -1,4 +1,5 @@
 # 2026-12-14
+- `handoff.md`: rules for switching between neon and Claude (writer lock, hand-back at 13:50, Claude watches from 14:00); `scripts/win-test.mjs run-ui-task` takes `highest` for per-machine MSIs.
 
 * **Added**: [Live Handoff State](handoff.md) and standardized suite scripts (`scripts/suite-status.mjs`, `scripts/gh-ks.sh`, `scripts/win-test.mjs`, `scripts/adb-devices.sh`, `scripts/install-dev-mac.sh`), plus updated `CLAUDE.md` and `.gitignore` (`/ks-zipextractor/`, `/windows-dev-builds/`) for seamless Neon ↔ Claude Opus handoffs and safe multi-device verification.
 * **Update**: [Progress](progress.md): checkpoint: released and installed `ks-utility v0.28.0` (`19f6de1`), `KS Forge v0.4.1` (`880ac14`, run `49206936870`), and `KS ZipExtractor v1.0.0` (`c28c86b`, run `49206723004`, Windows out of Beta) on Mac (`/Applications/`) and Windows 11 (`Sumit-PC`); archived verified DEV screenshots and deferred Tier 1 Linux plan in `ks-suite-private`; cleaned all temporary installers (`KS StreamFlix Server` untouched).
