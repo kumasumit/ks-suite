@@ -24,7 +24,7 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 | `ks-zipextractor` | none: v1.1.0 published 2026-12-14 23:01 IST (tag at `5a051f5`), dev `cb527de` | 2026-12-14 23:58 | `cb527de` / `cb527de` | `specs/progress.md` |
 | `ks-jaiplayer` | claude: JaiPlayer Phase 4 subagent (`jp-p4`), resumed after quota stop | 2026-12-14 23:02 | `51c4081` / `08c5898` (23:38; release.yml caller is `@dev` for the DEV measurement only, back to `@main` before any release) | `specs/progress.md`, `astra-architect-review.md` |
 | `ks-download-manager` | none: `dm-checks.ps1` (`6e0bce7` DEV `49314878217`) passed `Sumit-PC` `VERDICT=PASS` (6/6 checks); DEV uninstalled (`AST-056`) | 2026-12-14 22:48 | `6e0bce7` / `6e0bce7` | `specs/progress.md` |
-| `ks-forge` | claude: Forge subagent, fg-checks.ps1 DEV-only (AST-055 review follow-up) | 2026-12-15 00:12 | `710160e` / `710160e` | `progress.md`, `astra-architect-review.md` |
+| `ks-forge` | none: claude pushed `79ca2d8` (FG-007 ASCII recipe names, FG-008 fg-checks.ps1 DEV-only with production-data hash check); not yet parsed by PowerShell or run on the laptop (needs a Release DEV rehearsal installer and production KS Forge closed) | 2026-12-15 00:25 | `710160e` / `79ca2d8` | `specs/progress.md` |
 | `ks-beam`, `ks-tv-launcher`, `ks-vault`, `ks-expense-manager` | none: paused, frozen until the owner activates them | n/a | n/a | n/a |
 
 neon (Antigravity) completed tasks #1 and #2 and released all locks at 22:48. claude resumed at 23:02 IST and took the rows above from their checkpoints. `ks-zipextractor` v1.1.0 run `49341161281` waits only at the owner's production gate (no writer needed).
