@@ -29,7 +29,8 @@ The writer lock above is the only signal. It reads `claude`, `neon` or `none`, w
    - Committed after it (`d2ee482` SF-072 updater takes `ks-homehub-` files; `432fe46` in-app reader for TXT/MD/CSV/DOCX/XLSX via file-engine, DOC/XLS message). Push after prepush passes.
    - `ks-suite.json` keeps the name "KS StreamFlix" until the rename ships (neon's worker had renamed it early).
    - Not started: the rename (keep `.app`/install folder names, which updater and firewall depend on; keep release file names `ks-streamflix-` for one release after SF-072 ships), PDF via OS renderers, encrypted offline downloads (owner asked for high effort there), Documents search and thumbnails on the server.
-   - Waiting on the owner: the plan says exactly five library kinds, but 1.9.0 shipped a sixth (Music Videos). Do not enforce five until the owner decides.
+   - Owner decided 2026-12-14 (ks-streamflix `d138ea9`, plan-homehub.md): six library kinds, Music Videos stays (Songs = audio and lyric videos); "Series" is the default name of the `shows` kind and each library can be renamed on the dashboard. Kind IDs never change.
+   - SF-073 fixed `76a2ff6` (ks-utility `f78daba`, SAX file-engine; Word/Excel preview on phone and TV too). PDF in file-engine (OS renderers) in progress in ks-utility by a Claude Opus subagent, status in ks-utility `specs/file-engine.md`, "PDF status (2026-12-14)".
 5. **Multi-Device DEV Verification:** Pixel (awaiting Wireless Debugging ON), Lumio TV (`192.168.1.7:5555`), Mac (`~/Applications/aiDevTest/` via `scripts/install-dev-mac.sh`), Windows (`Sumit-PC` via `node scripts/win-test.mjs`).
 6. **On Hold for Future Claude Opus:** `../ks-suite-private/plan-tier1-linux.md` (Tier 1 Linux Desktop & Server Beta rollout).
 
