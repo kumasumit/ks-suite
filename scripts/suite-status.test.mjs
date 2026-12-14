@@ -308,6 +308,11 @@ test("the report carries the pin layers in JSON, and --strict fails on anything 
     assert.deepEqual([repos["ks-jaiplayer"].pin.status, repos["ks-jaiplayer"].utilityPin], ["ok", "v0.1.0"]);
     assert.equal(repos["ks-streamflix"].pin.status, "dev-pin");
     assert.equal(repos["ks-streamflix"].workflowRef, "@dev");
+    // --release is --strict without the dev-pin exception: ks-streamflix at @dev fails it
+    res = cli("--release");
+    assert.equal(res.status, 2);
+    assert.match(res.stderr, /--release/);
+    assert.match(JSON.parse(res.stdout).pinProblems.join(), /ks-streamflix: dev-pin/);
     // break one: an uninitialised submodule fails --strict, plain output still exits 0
     rmSync(join(root, "ks-jaiplayer", "ks-utility"), { recursive: true, force: true });
     mkdirSync(join(root, "ks-jaiplayer", "ks-utility"));

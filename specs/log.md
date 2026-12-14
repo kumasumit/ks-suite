@@ -1,4 +1,5 @@
 # 2026-12-14
+- [Cross-repo](cross-repo.md#reading-an-apps-pin-suite-status-ast-012-2026-12-14): `suite-status --release` fails a `dev-pin` too, for the check before a production release; `--strict` stays the DEV-round check (AST-012 review).
 - [Live handoff state](handoff.md#transfer-of-the-writer-role-owner-2026-12-14): a quota-stopped writer keeps its row (`awaiting owner`), never `none`, and nobody takes over from it without the owner naming the next writer (AST-013 review).
 - [Release cycle](release-cycle.md): `install-dev-mac.sh` keeps its staging folder, with the previous app in it, on any exit from the first move until the swap is complete, including a signal (AST-009 review).
 - [Working method](working-method.md): `architecture.mjs save` review fixes: with a remote it refuses unless HEAD is `main`; render and check run only when `architecture.md` or `architecture.png` are being saved (so `save -- downloads/` never rewrites the PNG or trips on another session's draft); it pushes only when HEAD is this run's commit; git errors are one clear line (AST-010).

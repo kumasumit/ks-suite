@@ -99,7 +99,7 @@ Owner's rule (2026-11-28): every app follows the DEV process for ks-utility, so 
 
 ## Reading an app's pin: `suite-status` (AST-012, 2026-12-14)
 
-`node scripts/suite-status.mjs` reads each Kotlin and Tauri app's ks-utility pin in layers and gives a status; `--json` carries the layers (`pin.declared`, `pin.locked`, `pin.gitlink`, `pin.checkout`, `pin.tag`, `pin.notes`) and `--strict` exits 2 when any pin is not `ok` or `dev-pin`, as a check before a release.
+`node scripts/suite-status.mjs` reads each Kotlin and Tauri app's ks-utility pin in layers and gives a status; `--json` carries the layers (`pin.declared`, `pin.locked`, `pin.gitlink`, `pin.checkout`, `pin.tag`, `pin.notes`) `--strict` exits 2 when any pin is not `ok` or `dev-pin` (a DEV round), and `--release` exits 2 when any pin is not `ok`: a `dev-pin` fails it, so run `--release` before a production release (the workflow must be back at `@main` on a release tag).
 
 - **Kotlin:** the commit the repository records for the `ks-utility/` submodule against the commit checked out there. A submodule folder that is not checked out is `UNINITIALIZED` and reports no checkout (it never shows the app repository's own HEAD); a checkout at another commit is `DRIFT`.
 - **Tauri:** every declaration (`package.json`, every `Cargo.toml` including `shared/src-tauri/engine/`) and every lockfile (`package-lock.json`, `Cargo.lock`) must name one release, and the lockfiles' commit must be that tag's commit; otherwise `CONFLICT`.

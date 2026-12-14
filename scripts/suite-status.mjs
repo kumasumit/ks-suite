@@ -4,10 +4,12 @@
  * Used by both Antigravity (Neon) and Claude Code (Opus) at session resume.
  *
  * Usage:
- *   node scripts/suite-status.mjs [--json] [--devices] [--skip-check] [--fetch] [--strict]
+ *   node scripts/suite-status.mjs [--json] [--devices] [--skip-check] [--fetch] [--strict] [--release]
  *
  * --strict exits 2 when a Kotlin or Tauri app's ks-utility pin is anything but ok or dev-pin (AST-012); the
  * pin is read in layers (committed submodule link vs checkout, or every manifest and lockfile), see below.
+ * --release is the check before a PRODUCTION release: like --strict, but dev-pin fails too (the release workflow must be back at
+ * @main on a release tag).
  *
  * Ahead/behind counts are only as fresh as the last `git fetch`. They are `null` when there is nothing to
  * compare with (no upstream, detached HEAD, failed comparison), and the "Remote" column says "verified" only
@@ -220,7 +222,6 @@ export function tauriPin(repoPath, { tags, workflowRef }) {
       notes.push(`the lockfiles resolve ${shortSha(sha)}, tag ${ref} is ${shortSha(tagSha)}`);
       return { ...pin, status: 'CONFLICT', ref, sha };
     }
-    if (!tagName && !tags) tagName = null;
   } else if (ref) {
     if (sha && !sha.startsWith(ref) && refKind(ref) === 'rev') {
       notes.push(`the lockfiles resolve ${shortSha(sha)}, the manifests pin ${ref}`);
@@ -379,11 +380,13 @@ export function main(argv) {
   const checkDevices = args.has('--devices');
   const skipCheck = args.has('--skip-check');
   const fetch = args.has('--fetch');
-  const strict = args.has('--strict');
+  const release = args.has('--release');
+  const strict = args.has('--strict') || release;
+  const okStatuses = release ? ['ok'] : ['ok', 'dev-pin'];
   const utilTag = newestUtilityTag();
   const tags = utilityTags();
   const repos = REPOS.map((r) => inspectRepo(r, utilTag, { skipCheck, fetch, tags }));
-  const pinProblems = repos.filter((r) => r.pin && !['ok', 'dev-pin'].includes(r.pin.status)).map((r) => `${r.name}: ${r.pin.status}${r.pin.notes.length ? ` (${r.pin.notes.join('; ')})` : ''}`);
+  const pinProblems = repos.filter((r) => r.pin && !okStatuses.includes(r.pin.status)).map((r) => `${r.name}: ${r.pin.status}${r.pin.notes.length ? ` (${r.pin.notes.join('; ')})` : ''}`);
   const rootDevBuilds = existsSync(join(ROOT, 'windows-dev-builds'))
     ? readdirSync(join(ROOT, 'windows-dev-builds'))
     : [];
@@ -430,7 +433,7 @@ export function main(argv) {
   }
   // --strict: a pin that is not ok (or an approved DEV pin) fails the run, for a check before a release
   if (strict && pinProblems.length) {
-    console.error(`suite-status --strict: ${pinProblems.length} repository pin(s) are not ok`);
+    console.error(`suite-status ${release ? '--release' : '--strict'}: ${pinProblems.length} repository pin(s) are not ${release ? 'ok (a dev-pin is not accepted for a release)' : 'ok'}`);
     return 2;
   }
   return 0;
