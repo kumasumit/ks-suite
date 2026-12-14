@@ -20,6 +20,8 @@ The writer lock above is the only signal. It reads `claude`, `neon` or `none`, w
 4. Never two writers in one repo at a time. A subagent works only in the one repo it was given.
 
 ## Active Queue (in execution order)
+**Running now (claude subagents, from about 14:45 IST; each stops by 16:30–17:00 and writes its status):** StreamFlix DEV 1.11.0 device checks (Mac, TV, Pixel, Windows; SF-075 on the TV first) · PDF in the Documents viewer + ks-utility pin to dev head + KU-042 message (ks-streamflix client) · Documents search and thumbnails (ks-streamflix server) · renamable library names and six kinds (ks-streamflix) · encrypted offline downloads core (ks-utility).
+
 1. **`ks-streamflix` DEV 1.11.0 device check** (run [49234581038](https://github.com/kumasumit/ks-streamflix/actions/runs/49234581038), green, head `adf7146`, ks-utility pin `f78daba`, caller `@dev`). Not yet on any device. Check on Pixel, Lumio TV, Mac (DEV server in `~/Applications/aiDevTest`), Windows:
    - SF-075 (owner found 12:38): Slow Horses S4E1 (Tracks after the clusters) must play on the TV via the server remux. Test copy: `/sdcard/aiDevTest/s4e1.mkv` on the TV (keep until verified); point a DEV server at a copy in `~/aiDevTest`.
    - SF-073 (Word/Excel preview on phone and TV), SF-074 (no-app message, TV Back guard: confirm Back never leaves the app), the reader on desktop (click-through was blocked by computer-use approval).
