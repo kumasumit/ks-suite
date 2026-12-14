@@ -1,4 +1,6 @@
 # 2026-12-14
+
+- [Release cycle](release-cycle.md#fast-dev-builds): DEV targets are 5 minutes to the first installable artifact per affected platform and 7 minutes for all automated checks; production builds may reuse only SHA-256-verified, read-only dependency caches, with compiled-output caching off (owner).
 - [Testing](testing.md#windows-ui-tasks-the-status-contract-ast-008-2026-12-14): the scripts the Windows wrapper generates are parsed by PowerShell 7 (ubuntu) and Windows PowerShell 5.1 (windows-2025) in the `Scripts test` workflow; `scripts/ps-parse.mjs` also checks the producer scripts when given their paths (AST-014 review).
 - [Cross-repo](cross-repo.md#reading-an-apps-pin-suite-status-ast-012-2026-12-14): `suite-status --release` fails a `dev-pin` too, for the check before a production release; `--strict` stays the DEV-round check (AST-012 review).
 - [Live handoff state](handoff.md#transfer-of-the-writer-role-owner-2026-12-14): a quota-stopped writer keeps its row (`awaiting owner`), never `none`, and nobody takes over from it without the owner naming the next writer (AST-013 review).
