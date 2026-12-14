@@ -1,6 +1,6 @@
 # KS-Suite workspace
 
-Eight independent apps, each its own git repo, plus `ks-utility`, a repo of generic utility code. Six apps are Kotlin apps; `ks-download-manager` and `ks-forge` are desktop-only Rust/Tauri apps. This file holds suite-wide rules; each repo's own `CLAUDE.md` holds its stack, constraints, and commands. Read that one before working in a repo.
+Nine independent apps, each its own git repo, plus `ks-utility`, a repo of generic utility code. Seven apps are Kotlin apps (`ks-jaiplayer`, `ks-streamflix`, `ks-zipextractor`, `ks-beam`, `ks-tv-launcher`, `ks-vault`, `ks-expense-manager`); `ks-download-manager` and `ks-forge` are desktop-only Rust/Tauri apps. This file holds suite-wide rules; each repo's own `CLAUDE.md` holds its stack, constraints, and commands. Read that one before working in a repo.
 
 ## Specs
 - All suite-wide specs live in `specs/` in the repository root, as an Open Knowledge Format (OKF) v0.2 bundle. Each app keeps its own specs in its repo's `specs/`. Start at `specs/index.md`.
@@ -41,10 +41,20 @@ Eight independent apps, each its own git repo, plus `ks-utility`, a repo of gene
 - Branches: only `dev` and `main` in every repo. Commit all work on `dev`; `main` only fast-forwards to `dev` at a release; start new work from `dev` brought up to date with `main`; never create another branch, and delete any that exists once its work is on `dev`. See `specs/release-cycle.md`.
 - Changes are scoped to one repo. If a change touches a cross-repo contract (`specs/cross-repo.md`), update the docs on both sides.
 
-## Working efficiently (keep token use low)
-- One development group at a time: only the active group in `specs/progress.md` (ks-utility, ks-jaiplayer, ks-streamflix) is worked on, one session per repository; all other apps are paused. Each session starts from `specs/index.md`, `specs/progress.md` and its repository's `specs/progress.md`, and records a checkpoint before it ends. See `specs/working-method.md`.
-- Specs, plans and architecture decisions are drafted only in the orchestrator session (Opus 5.5 · medium); repository sessions implement, test and commit, and send spec questions there. See `specs/working-method.md`, "Sessions and ownership".
-- Apps follow `specs/architecture-standards.md`: minimal, local-first, zero-cost, with storage and security matched to each app's class (A sensitive, B persistent, C basic).
+## Working efficiently & Seamless Handoff (Antigravity / Neon ↔ Claude Opus)
+- **Live resume in <1 minute:** At the start of any Antigravity (`neon`) or Claude Code (`lord-opus`) session — especially after quota switch, `/compact`, or mid-sprint takeover — run:
+  ```bash
+  node scripts/suite-status.mjs --devices
+  ```
+  and read `specs/handoff.md` + top of `specs/progress.md` before modifying any repository.
+- **Live relay contract:** Overwrite `specs/handoff.md` whenever subagents start/stop, before pushing/building, before `/compact`, or on quota handoff (never leave dirty/unpushed state undocumented). Respect the active writer lock in `specs/handoff.md` (one writer per repo).
+- **Standardized scripts (never improvise shell one-liners):**
+  - `scripts/gh-ks.sh <repo> <gh args...>` — auto-selects `kumasumit` vs `kumarsumit17` (`ks-tv-launcher`) without changing global `gh auth`.
+  - `node scripts/win-test.mjs <doctor|push|install-msi|uninstall-msi|run-ui-task> ...` — Windows 11 (`Sumit-PC`) wrapper avoiding `cmd.exe` 8191-char & battery scheduled-task traps and preserving `KS StreamFlix Server`.
+  - `scripts/install-dev-mac.sh <file.dmg>` — installs DEV Mac apps strictly into `~/Applications/aiDevTest/` (never `/Applications/`).
+  - `scripts/adb-devices.sh` — connects Lumio TV + discovers Google Pixel Wireless Debugging via mDNS.
+- **Active group & subagents (`D40`):** Only the active repos in `specs/handoff.md` / `specs/progress.md` are worked on; paused apps (`ks-beam`, `ks-tv-launcher`, `ks-vault`, `ks-expense-manager`) stay frozen until activated. Specs and architecture decisions live in the main orchestrator + `../ks-suite-private/` (`node scripts/architecture.mjs save "<msg>"` from `KS-Suite/`). See `specs/working-method.md`.
+- **Apps follow `specs/architecture-standards.md`:** minimal, local-first, zero-cost, with storage and security matched to each app's class (A sensitive, B persistent, C basic).
 - Markdown first: `specs/` and each app's `progress.md` are the knowledge; keep them short and never turn them into a project of their own. Graphify is optional, used only where it is checked to save tokens (the `graphify` section below applies only then). [graphify](https://github.com/Graphify-Labs/graphify) is a development tool only; it is never a dependency of the code and is never bundled or shipped.
 - One-time setup on a new machine (owner): `uv tool install graphifyy` (the package name has two y's), then `/graphify .` in Claude Code. The setup in `.claude/` is committed; `graphify-out/` is generated and git-ignored.
 - Read only the specs the task needs, and do not re-read a file that has not changed in this session.

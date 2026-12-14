@@ -17,6 +17,7 @@ okf_version: "0.2"
 # Plans
 
 * [Progress](progress.md) - The suite's checkpoint: the active app, where each app stands, owner steps pending, and shared changes waiting to be adopted.
+* [Live Handoff State](handoff.md) - Compact live relay state for seamless takeover between Antigravity (Neon) and Claude Code (Lord Opus).
 * [Size, start-up and CPU budgets](performance-budgets.md) - Approved plan: make every app smaller, faster to start and load, and lighter on CPU on Android, Google TV, macOS and Windows, with measured budgets that CI keeps.
 * [Per-platform optimization rollout](plan-per-platform.md) - The order in which every KS-Suite app audits, plans and tunes each platform build for its own OS, the gaps to check in each, and where each app stands.
 * [Playback engine in ks-utility](plan-playback-library.md) - Draft, awaiting the owner's approval: one playback-engine module in ks-utility, which owns the engine from 2026-11-29, imported by JaiPlayer and Streamflix.

@@ -1,0 +1,201 @@
+#!/usr/bin/env node
+/**
+ * Zero-dependency ecosystem health & handoff scanner for KS-Suite + child repos.
+ * Used by both Antigravity (Neon) and Claude Code (Opus) at session resume.
+ *
+ * Usage:
+ *   node scripts/suite-status.mjs [--json] [--devices] [--skip-check]
+ */
+
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const args = new Set(process.argv.slice(2));
+const AS_JSON = args.has('--json');
+const CHECK_DEVICES = args.has('--devices');
+const SKIP_CHECK = args.has('--skip-check');
+
+const ROOT = resolve(import.meta.dirname, '..');
+const WORK_PARENT = resolve(ROOT, '..');
+const PRIVATE_DIR = join(WORK_PARENT, 'ks-suite-private');
+const UTIL_DIR = join(ROOT, 'ks-utility');
+
+const REPOS = [
+  { name: '.', path: ROOT, kind: 'hub', state: 'active' },
+  { name: 'ks-utility', path: UTIL_DIR, kind: 'utility', state: 'active' },
+  { name: 'ks-jaiplayer', path: join(ROOT, 'ks-jaiplayer'), kind: 'kotlin', state: 'active' },
+  { name: 'ks-streamflix', path: join(ROOT, 'ks-streamflix'), kind: 'kotlin', state: 'active' },
+  { name: 'ks-download-manager', path: join(ROOT, 'ks-download-manager'), kind: 'tauri', state: 'active' },
+  { name: 'ks-forge', path: join(ROOT, 'ks-forge'), kind: 'tauri', state: 'active' },
+  { name: 'ks-zipextractor', path: join(ROOT, 'ks-zipextractor'), kind: 'kotlin', state: 'active' },
+  { name: 'ks-beam', path: join(ROOT, 'ks-beam'), kind: 'kotlin', state: 'paused' },
+  { name: 'ks-tv-launcher', path: join(ROOT, 'ks-tv-launcher'), kind: 'kotlin', state: 'paused' },
+  { name: 'ks-vault', path: join(ROOT, 'ks-vault'), kind: 'kotlin', state: 'paused' },
+  { name: 'ks-expense-manager', path: join(ROOT, 'ks-expense-manager'), kind: 'kotlin', state: 'paused' },
+  { name: '../ks-suite-private', path: PRIVATE_DIR, kind: 'private', state: 'active' },
+];
+
+function run(cmd, cmdArgs, cwd = ROOT, timeout = 8000) {
+  const res = spawnSync(cmd, cmdArgs, { cwd, encoding: 'utf8', timeout });
+  return {
+    ok: res.status === 0,
+    status: res.status,
+    stdout: (res.stdout || '').trim(),
+    stderr: (res.stderr || '').trim(),
+  };
+}
+
+function newestUtilityTag() {
+  const res = run('git', ['tag', '-l', 'v[0-9]*.[0-9]*.[0-9]*', '--sort=-v:refname'], UTIL_DIR);
+  if (!res.ok || !res.stdout) return null;
+  const tag = res.stdout.split('\n')[0].trim();
+  const sha = run('git', ['rev-list', '-n', '1', tag], UTIL_DIR).stdout || null;
+  return { tag, sha };
+}
+
+function detectUtilityPin(repo) {
+  if (repo.kind === 'kotlin') {
+    const subSha = run('git', ['rev-parse', 'HEAD'], join(repo.path, 'ks-utility')).stdout || null;
+    if (!subSha) return { pin: null, sha: null };
+    const tag = run('git', ['describe', '--tags', '--exact-match', subSha], UTIL_DIR).stdout || null;
+    return { pin: tag || subSha.slice(0, 7), sha: subSha };
+  }
+  if (repo.kind === 'tauri') {
+    const pkgPath = join(repo.path, 'shared/package.json');
+    const cargoPath = join(repo.path, 'shared/src-tauri/Cargo.toml');
+    const pkg = existsSync(pkgPath) ? readFileSync(pkgPath, 'utf8') : '';
+    const cargo = existsSync(cargoPath) ? readFileSync(cargoPath, 'utf8') : '';
+    const m1 = pkg.match(/ks-utility\.git#([^"']+)/);
+    const m2 = cargo.match(/ks-utility[^}]*(?:tag|rev)\s*=\s*"([^"]+)"/);
+    return { pin: m1?.[1] || m2?.[1] || null, sha: null };
+  }
+  return { pin: null, sha: null };
+}
+
+function detectWorkflowRef(repoPath) {
+  const relPath = join(repoPath, '.github/workflows/release.yml');
+  if (!existsSync(relPath)) return null;
+  const text = readFileSync(relPath, 'utf8');
+  if (/ks-utility\/\.github\/workflows\/[^@\s]+@dev/.test(text)) return '@dev';
+  if (/ks-utility\/\.github\/workflows\/[^@\s]+@main/.test(text)) return '@main';
+  return 'other';
+}
+
+function inspectRepo(repo, newestTag) {
+  if (!existsSync(join(repo.path, '.git'))) {
+    return { name: repo.name, kind: repo.kind, state: repo.state, present: false };
+  }
+  const branch = run('git', ['rev-parse', '--abbrev-ref', 'HEAD'], repo.path).stdout || 'DETACHED';
+  const headLine = run('git', ['log', '-1', '--format=%h %s'], repo.path).stdout || '';
+  const headSha = run('git', ['rev-parse', 'HEAD'], repo.path).stdout || '';
+  const porcelain = run('git', ['status', '--porcelain'], repo.path).stdout;
+  const lines = porcelain ? porcelain.split('\n') : [];
+  let modified = 0;
+  let untracked = 0;
+  for (const l of lines) {
+    if (l.startsWith('??')) untracked++;
+    else if (l.trim()) modified++;
+  }
+  let ahead = 0;
+  let behind = 0;
+  const ab = run('git', ['rev-list', '--left-right', '--count', '@{u}...HEAD'], repo.path);
+  if (ab.ok && ab.stdout) {
+    const [b, a] = ab.stdout.split(/\s+/).map(Number);
+    behind = b || 0;
+    ahead = a || 0;
+  }
+
+  const utilPin = detectUtilityPin(repo);
+  const workflowRef = detectWorkflowRef(repo.path);
+
+  let suiteCheck = 'n/a';
+  if (!SKIP_CHECK && (repo.kind === 'kotlin' || repo.kind === 'tauri' || repo.kind === 'utility')) {
+    const tool = join(UTIL_DIR, 'typescript/tools/suite-check.mjs');
+    const scArgs = [tool, '.'];
+    if (newestTag?.tag && repo.kind !== 'utility') {
+      scArgs.push('--newest', newestTag.tag);
+      if (newestTag.sha) scArgs.push('--newest-commit', newestTag.sha);
+    }
+    const sc = run('node', scArgs, repo.path, 15000);
+    suiteCheck = sc.ok ? 'OK' : `FAIL (${sc.stdout.split('\n').pop() || sc.stderr.split('\n')[0] || 'err'})`;
+  }
+
+  return {
+    name: repo.name,
+    kind: repo.kind,
+    state: repo.state,
+    present: true,
+    branch,
+    head: headLine,
+    headSha: headSha.slice(0, 7),
+    ahead,
+    behind,
+    modified,
+    untracked,
+    utilityPin: utilPin.pin,
+    workflowRef,
+    suiteCheck,
+  };
+}
+
+function activeGhUser() {
+  const res = run('gh', ['api', 'user', '--jq', '.login'], ROOT, 4000);
+  if (res.ok && res.stdout) return res.stdout;
+  const st = run('gh', ['auth', 'status'], ROOT, 4000);
+  const m = (st.stdout + '\n' + st.stderr).match(/account\s+(\S+)\s+[^\n]*\n[^\n]*Active account:\s*true/);
+  return m?.[1] || 'unknown';
+}
+
+function scanDevices() {
+  const adbRes = run('adb', ['devices', '-l'], ROOT, 4000);
+  const winRes = run('ssh', ['-o', 'ConnectTimeout=3', '-o', 'BatchMode=yes', 'win-test', 'hostname'], ROOT, 5000);
+  return {
+    adb: adbRes.ok ? adbRes.stdout.split('\n').slice(1).filter(Boolean) : ['adb unavailable'],
+    winTest: winRes.ok ? `online (${winRes.stdout})` : 'offline/unreachable',
+  };
+}
+
+const utilTag = newestUtilityTag();
+const repos = REPOS.map((r) => inspectRepo(r, utilTag));
+const rootDevBuilds = existsSync(join(ROOT, 'windows-dev-builds'))
+  ? readdirSync(join(ROOT, 'windows-dev-builds'))
+  : [];
+
+const report = {
+  timestampIst: new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Kolkata' }) + ' IST',
+  newestUtilityTag: utilTag?.tag || null,
+  ghActiveUser: CHECK_DEVICES ? activeGhUser() : undefined,
+  devices: CHECK_DEVICES ? scanDevices() : undefined,
+  windowsDevBuildsCount: rootDevBuilds.length,
+  repos,
+};
+
+if (AS_JSON) {
+  console.log(JSON.stringify(report, null, 2));
+} else {
+  console.log(`KS-Suite Status @ ${report.timestampIst} | ks-utility newest tag: ${report.newestUtilityTag || 'none'}`);
+  if (CHECK_DEVICES) {
+    console.log(`gh active user: ${report.ghActiveUser} | win-test: ${report.devices.winTest}`);
+    console.log(`adb devices: ${report.devices.adb.length ? report.devices.adb.join(' ; ') : 'none'}`);
+  }
+  console.log('');
+  console.log('Repo                   State   Branch  A/B   Dirty/Untr  Pin         WF     suite-check');
+  console.log('---------------------  ------  ------  ----  ----------  ----------  -----  -----------');
+  for (const r of repos) {
+    if (!r.present) {
+      console.log(`${r.name.padEnd(21)}  ${r.state.padEnd(6)}  (missing)`);
+      continue;
+    }
+    const ab = `+${r.ahead}/-${r.behind}`.padEnd(5);
+    const du = `${r.modified}/${r.untracked}`.padEnd(10);
+    const pin = (r.utilityPin || '-').padEnd(10);
+    const wf = (r.workflowRef || '-').padEnd(5);
+    console.log(
+      `${r.name.padEnd(21)}  ${r.state.padEnd(6)}  ${r.branch.slice(0, 6).padEnd(6)}  ${ab} ${du}  ${pin}  ${wf}  ${r.suiteCheck}`,
+    );
+  }
+  if (rootDevBuilds.length) {
+    console.log(`\nKS-Suite/windows-dev-builds/ entries (${rootDevBuilds.length}): ${rootDevBuilds.slice(0, 8).join(', ')}${rootDevBuilds.length > 8 ? ' ...' : ''}`);
+  }
+}

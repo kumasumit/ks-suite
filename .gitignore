@@ -56,9 +56,14 @@ desktop.ini
 /ks-download-manager/
 /ks-beam/
 /ks-forge/
+/ks-zipextractor/
 
 # ---- Shared utilities (its own repository) ----
 /ks-utility/
+
+# ---- Local DEV/PROD test downloads ----
+/windows-dev-builds/
+*.out
 
 # ---- graphify: generated output ----
 graphify-out/
