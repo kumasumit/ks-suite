@@ -177,6 +177,18 @@ Every KS-Suite repository (the apps, `ks-utility` and this workspace repository)
 - **A branch made by mistake or by a tool** is fast-forwarded into `dev` (or rebased onto it) and deleted from the computer and from GitHub as soon as its work is on `dev`. A branch whose work is not on `dev` is never deleted without the owner's say, since that loses the work.
 - **One writer per repository at a time:** two sessions do not commit to the same repository's `dev` at once; the second waits or works in another repository.
 
+## The root repository's promotion lane (AST-016, 2026-12-14)
+
+This repository (`kumasumit/ks-suite`) has no app releases, but `main` is what GitHub Pages deploys (`site/**`) and what other sessions read, so moving it is a promotion with its own rules. The ruleset on `main` only forbids deleting it and non-fast-forward pushes; the rest below is process, not enforced by GitHub.
+
+1. **Fast-forward only.** `main` moves only to a commit already on `dev` and already pushed (`git push origin <dev-sha>:main`, which GitHub refuses unless it is a fast-forward). Never commit to `main`, never merge or squash into it (the pull-request buttons stay unused), never force.
+2. **The owner's named approval, every time.** The owner approves in chat, naming what moves: the old and new `main` SHAs and the paths that change (`git diff --name-only origin/main origin/dev`). "Promote" without that is not an approval, and an earlier approval does not cover later commits on `dev`: the promoted SHA is exactly the approved one.
+3. **Extra named approval for `scripts/**` and `site/**`.** A promotion that changes `scripts/**` (tools that run on the owner's machines: the Windows wrapper, the Mac installer, the private-repository save, the daily jobs) or `site/**` or `.github/**` (the public landing page and its deploy) says so in the approval: "this includes scripts" or "this includes the site". A promotion of documentation only (`specs/**`, `README.md`, `CLAUDE.md`, `AGENTS.md`) still needs the named approval of rule 2 but no extra one.
+4. **Checked first.** The `Scripts test` workflow is green on the `dev` commit being promoted (`gh run list -w "Scripts test"`), and `node scripts/suite-status.mjs` shows nothing uncommitted. The promoting session does not push anything else to `dev` between the approval and the promotion.
+5. **Recorded.** Right after the push, a line in [Log](log.md) (or the session's checkpoint) gives the date and time, `<old>..<new>`, who approved, and whether scripts or the site were included.
+
+What GitHub does not enforce today (a required `Scripts test` check, linear history, the merge and squash buttons off) is a ruleset change; it needs a test in a sandbox repository and the owner's separate approval, and has not been made.
+
 ## The release workflow
 
 `.github/workflows/release.yml` in each app repository, with this shape:
