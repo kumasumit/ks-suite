@@ -1,4 +1,5 @@
 # 2026-12-14
+- [Testing](testing.md#windows-ui-tasks-the-status-contract-ast-008-2026-12-14): `win-test.mjs run-ui-task` binds the status to a run ID (`-RunId`, `-StatusFile`), waits for the task to end, requires `LastTaskResult` 0 and exits 0 only for the current run's PASS; exit codes 2 to 7 for the other outcomes (AST-008).
 - [Testing](testing.md#root-scripts-ast-014): the root scripts (`win-test`, `architecture`, `suite-status`) run their command only when started directly, and `.github/workflows/scripts-test.yml` runs `scripts/*.test.mjs` on every push that touches `scripts/**` (REV-20261214-01, AST-014; owner approved items 1-6, 19:51 IST).
 - [Cross-repository relationships](cross-repo.md): `KS_APPS_DISPATCH_TOKEN` now covers all repositories (owner, 2026-12-14; AST-018).
 - `CLAUDE.md`, [Cross-repository relationships](cross-repo.md), [Playback library plan](plan-playback-library.md): the once-a-day ks-utility tag limit is removed (owner, 2026-12-14); tag when needed, with the owner's approval, avoiding a running app release.

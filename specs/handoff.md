@@ -35,7 +35,7 @@ The writer lock above is the only signal. It reads `claude`, `neon` or `none`, w
 ## Standardized Wrappers (never re-invent commands)
 - Suite ground truth: `node scripts/suite-status.mjs [--devices] [--json]`
 - GitHub CLI (auto-picks `kumasumit` vs `kumarsumit17`): `scripts/gh-ks.sh <repo> <args...>`
-- Windows 11 (`Sumit-PC`): `node scripts/win-test.mjs <doctor|push|install-msi|uninstall-msi|run-ui-task> ...`
+- Windows 11 (`Sumit-PC`): `node scripts/win-test.mjs <doctor|push|install-msi|uninstall-msi|run-ui-task> ...` (`run-ui-task` exits 0 only for the current run's PASS; contract in `specs/testing.md`)
 - Mac DEV `.dmg` install (`~/Applications/aiDevTest/`): `scripts/install-dev-mac.sh <dmg>`
 - ADB TV + mDNS Pixel connect: `scripts/adb-devices.sh`
 - Private registry/diagrams commit+backup: `node scripts/architecture.mjs save "<msg>"` (run from `KS-Suite/`)
