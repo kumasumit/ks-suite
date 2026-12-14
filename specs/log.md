@@ -1,4 +1,5 @@
 # 2026-12-14
+- `testing.md`: the JaiPlayer run-ui-task example passes `highest`; its per-machine MSI fails with 1603 / Error 1925 without elevation.
 
 - [Release cycle](release-cycle.md#the-root-repositorys-promotion-lane-ast-016-2026-12-14): root `main` fast-forwarded `51b27e2..1a8e039` at 2026-12-14 22:29 IST (owner approved, including `scripts/**`, `site/**`, and `.github/**`; `Scripts test` `49317219139` green).
 - [Release cycle](release-cycle.md#fast-dev-builds): DEV targets are 5 minutes to the first installable artifact per affected platform and 7 minutes for all automated checks; production builds may reuse only SHA-256-verified, read-only dependency caches, with compiled-output caching off (owner).
