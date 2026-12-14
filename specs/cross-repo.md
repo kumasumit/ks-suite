@@ -83,6 +83,7 @@ Owner's rule (2026-11-27, replacing "before each release"): when ks-utility push
 - **Checked:** `ks-suite-check` in the shared release workflows (ks-utility v0.15.0 and later) refuses to release an app whose pin is not the newest ks-utility tag.
 - **Started by** ks-utility's `notify-apps.yml` on every tag push, using the `KS_APPS_DISPATCH_TOKEN` secret; each app's `ks-utility-bump.yml` follows the example in ks-utility's [release workflow spec](https://github.com/kumasumit/ks-utility/blob/main/specs/release-workflow.md).
 - **Owner step (done 2026-11-27):** one fine-grained GitHub token, owned by `kumasumit`, with Contents read and write on every app repository (90 days; renew before it expires), stored as the secret `KS_APPS_DISPATCH_TOKEN` in ks-utility, so its tag push can dispatch the app bumps. Without it, the daily schedule still moves every app within a day.
+- **All repositories (owner, 2026-12-14):** the token's repository access is "All repositories", so a new app repository receives tag notices from its first day. Before, it listed the repositories of 2026-11-27 only, and ks-zipextractor (created 2026-12-14) got a 403 for v0.29.0 (review finding AST-018). A new app still needs its own `ks-utility-bump.yml`.
 - **No workflow token:** apps have no `KS_WORKFLOWS_TOKEN`; the bump moves only the code pin, with GitHub's own token.
 - Rules carried by the new tag reach the app through this move ([Rule architecture](rule-architecture.md)).
 

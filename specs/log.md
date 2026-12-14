@@ -1,4 +1,5 @@
 # 2026-12-14
+- [Cross-repository relationships](cross-repo.md): `KS_APPS_DISPATCH_TOKEN` now covers all repositories (owner, 2026-12-14; AST-018).
 - `CLAUDE.md`, [Cross-repository relationships](cross-repo.md), [Playback library plan](plan-playback-library.md): the once-a-day ks-utility tag limit is removed (owner, 2026-12-14); tag when needed, with the owner's approval, avoiding a running app release.
 - `README.md`, `site/apps.json`: KS ZipExtractor listed (missed at its 1.0.0 release). `CLAUDE.md`, [Landing page](landing-page.md): rule that a new app is listed in the README, the landing page and ks-suite-private the day its first release ships; `AGENTS.md` points every agent to `CLAUDE.md`.
 - `handoff.md`: claude handed back to neon at 13:50 IST (writer lock `none`), with the queue and device state.
