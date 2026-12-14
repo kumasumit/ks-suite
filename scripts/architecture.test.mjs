@@ -163,16 +163,64 @@ test("save does not push other commits: local main must be origin/main plus exac
 });
 
 // issue: AST-010
-test("save does not push from another branch, and says how", () => {
+test("with a remote, save refuses unless HEAD is main; without one a branch is fine", () => {
   const r = privateRepo();
   try {
     g(r.dir, "checkout", "-q", "-b", "work");
     put(r.dir, "architecture.md", "v2\n");
-    const remote = r.originHead();
-    saveFlow(r.dir, parseSaveArgs(["x"]), r.steps);
-    assert.equal(r.originHead(), remote);
-    assert.ok(r.logs.some((l) => /HEAD is work, not main/.test(l)));
+    const head = g(r.dir, "rev-parse", "HEAD");
+    assert.throws(() => saveFlow(r.dir, parseSaveArgs(["x"]), r.steps), /HEAD is work, not main/);
+    assert.equal(g(r.dir, "rev-parse", "HEAD"), head); // nothing committed
+    assert.deepEqual(r.calls, []);
+    g(r.dir, "checkout", "-q", "--detach");
+    assert.throws(() => saveFlow(r.dir, parseSaveArgs(["x"]), r.steps), /HEAD is detached, not main/);
+    saveFlow(r.dir, parseSaveArgs(["x"]), { ...r.steps, transport: null }); // no remote: a local commit is harmless
+    assert.deepEqual(files(r.dir), ["architecture.md"]);
   } finally { r.clean(); }
+});
+
+// issue: AST-010
+test("render and check run only when the architecture files are being saved", () => {
+  const r = privateRepo();
+  try {
+    put(r.dir, "downloads/2026-12-14.json", "{}\n");
+    put(r.dir, "architecture.md", "someone else's draft\n");
+    saveFlow(r.dir, parseSaveArgs(["dl", "--", "downloads/"]), r.steps);
+    assert.deepEqual(r.calls, ["fetch", "push", "snapshot"]); // no render, no check
+    assert.deepEqual(files(r.dir), ["downloads/2026-12-14.json"]);
+    assert.match(g(r.dir, "status", "--porcelain"), /architecture\.md/); // the draft is untouched
+    r.calls.length = 0;
+    put(r.dir, "architecture.png", "png2\n");
+    saveFlow(r.dir, parseSaveArgs(["a", "--", "architecture.png"]), r.steps);
+    assert.deepEqual(r.calls, ["fetch", "render", "check", "push", "snapshot"]);
+  } finally { r.clean(); }
+});
+
+// issue: AST-010
+test("save pushes only when HEAD is exactly this run's commit", () => {
+  const r = privateRepo();
+  try {
+    put(r.dir, "architecture.md", "v2\n");
+    // a session that commits right after ours (before the push) must not be pushed with it
+    const steps = { ...r.steps, snapshot() { r.calls.push("snapshot"); } };
+    const real = steps.transport.push;
+    const racing = { ...steps.transport, fetch: steps.transport.fetch };
+    let done = false;
+    steps.check = () => { r.calls.push("check"); if (!done) { done = true; put(r.dir, "decisions.md", "d2\n"); g(r.dir, "commit", "-q", "-am", "racing commit"); } };
+    saveFlow(r.dir, parseSaveArgs(["x"]), { ...steps, transport: racing });
+    assert.ok(!r.calls.includes("push"), "HEAD was another commit: no push");
+    assert.notEqual(r.originHead(), g(r.dir, "rev-parse", "HEAD"));
+    assert.equal(typeof real, "function");
+  } finally { r.clean(); }
+});
+
+// issue: AST-010
+test("a failing git command is one clear message", () => {
+  const base = mkdtempSync(join(tmpdir(), "ks-save-test-"));
+  try {
+    mkdirSync(join(base, ".git")); // looks like a repository, is not one
+    assert.throws(() => saveFlow(base, parseSaveArgs(["x"]), { transport: null, render() {}, check() {}, snapshot() {}, log() {} }), (e) => /^git \S+ \S* ?failed in .+: \S/.test(e.message) && !/Command failed/.test(e.message));
+  } finally { rmSync(base, { recursive: true, force: true }); }
 });
 
 // issue: AST-010

@@ -235,7 +235,13 @@ function drift() {
 }
 
 const git = (...args) => run("git", ["-C", DIR, ...args]);
-const gitIn = (dir, ...args) => run("git", ["-C", dir, ...args]);
+// A failing git command becomes one clear line (git's own message), not a stack of execFileSync noise.
+const gitIn = (dir, ...args) => {
+  try { return run("git", ["-C", dir, ...args]); } catch (e) {
+    const why = String(e.stderr || e.message || "").split("\n").find((l) => l.trim()) || "no message";
+    throw new Error(`git ${args.slice(0, 2).join(" ")} failed in ${dir}: ${why.trim()}`);
+  }
+};
 
 // What `save` commits when no paths are given: the architecture page and its PNG only (AST-010).
 export const DEFAULT_SAVE_PATHS = ["architecture.md", "architecture.png"];
@@ -305,6 +311,8 @@ export function saveFlow(dir, { message, paths }, steps = {}) {
   if (foreign.length) throw new Error(`Refusing to save: other staged changes belong to another session (${foreign.slice(0, 8).join(", ")}${foreign.length > 8 ? ", ..." : ""}). Nothing was changed.`);
   const branch = gitIn(dir, "rev-parse", "--abbrev-ref", "HEAD");
   const onMain = branch === "main";
+  // With a remote configured, a save is a save to main: nothing is committed from another branch or a detached HEAD.
+  if (transport && !onMain) throw new Error(`Refusing to save: HEAD is ${branch === "HEAD" ? "detached" : branch}, not main. Nothing was changed.`);
   if (transport) {
     transport.fetch();
     if (onMain) {
@@ -313,8 +321,9 @@ export function saveFlow(dir, { message, paths }, steps = {}) {
       if (ab && ab.behind) { gitIn(dir, "merge", "--ff-only", "-q", "origin/main"); log(`Fast-forwarded main by ${ab.behind} commit(s) from origin/main.`); }
     }
   }
-  doRender();
-  doCheck();
+  // The diagram render and the architecture checks matter only when the architecture files are being saved: a
+  // save of other paths (apps/<repo>/, downloads/) never rewrites the PNG or trips on another session's draft.
+  if (paths.some((p) => DEFAULT_SAVE_PATHS.includes(p))) { doRender(); doCheck(); }
   const commit = commitApproved(dir, message, paths);
   if (commit) log(`Committed ${paths.join(" ")} in the private repo: ${gitIn(dir, "log", "--oneline", "-1")}`);
   else log(`No changes in ${paths.join(" ")} to commit.`);
@@ -324,7 +333,8 @@ export function saveFlow(dir, { message, paths }, steps = {}) {
   else if (!commit) log("Nothing new to push from this run.");
   else {
     const ab = aheadBehind(dir, "origin/main");
-    const exact = onMain && ab && ab.ahead === 1 && ab.behind === 0 && gitIn(dir, "rev-parse", "HEAD^") === gitIn(dir, "rev-parse", "origin/main");
+    const head = gitIn(dir, "rev-parse", "HEAD");
+    const exact = onMain && head === commit && ab && ab.ahead === 1 && ab.behind === 0 && gitIn(dir, "rev-parse", "HEAD^") === gitIn(dir, "rev-parse", "origin/main");
     if (exact) { transport.push(); log(transport.pushed || "Pushed."); }
     else log(`Not pushed: ${onMain ? "local main holds more than this run's commit" : `HEAD is ${branch}, not main`}. Review \`git -C ${dir} log origin/main..HEAD\`, then run: git -C ${dir} push origin main`);
   }
