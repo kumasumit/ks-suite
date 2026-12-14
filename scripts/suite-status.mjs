@@ -4,7 +4,10 @@
  * Used by both Antigravity (Neon) and Claude Code (Opus) at session resume.
  *
  * Usage:
- *   node scripts/suite-status.mjs [--json] [--devices] [--skip-check] [--fetch]
+ *   node scripts/suite-status.mjs [--json] [--devices] [--skip-check] [--fetch] [--strict]
+ *
+ * --strict exits 2 when a Kotlin or Tauri app's ks-utility pin is anything but ok or dev-pin (AST-012); the
+ * pin is read in layers (committed submodule link vs checkout, or every manifest and lockfile), see below.
  *
  * Ahead/behind counts are only as fresh as the last `git fetch`. They are `null` when there is nothing to
  * compare with (no upstream, detached HEAD, failed comparison), and the "Remote" column says "verified" only
@@ -56,23 +59,184 @@ function newestUtilityTag() {
   return { tag, sha };
 }
 
-function detectUtilityPin(repo) {
-  if (repo.kind === 'kotlin') {
-    const subSha = run('git', ['rev-parse', 'HEAD'], join(repo.path, 'ks-utility')).stdout || null;
-    if (!subSha) return { pin: null, sha: null };
-    const tag = run('git', ['describe', '--tags', '--exact-match', subSha], UTIL_DIR).stdout || null;
-    return { pin: tag || subSha.slice(0, 7), sha: subSha };
+// ---- ks-utility pin status, in layers (AST-012) ----
+//
+// A repository's pin is read from every place it is declared and every place it is resolved, and the layers
+// must agree. Status values:
+//   ok             every declaration and lock agrees and the pin is a ks-utility release tag
+//   dev-pin        like ok, but the repository's release workflow calls ks-utility at @dev: an approved DEV
+//                  exception that must go back to a tag and @main before a production release
+//   CONFLICT       declarations or lockfiles disagree (Tauri apps: package.json, Cargo.toml, engine crates,
+//                  package-lock.json, Cargo.lock)
+//   DRIFT          (Kotlin apps) the checked-out submodule is not the commit the repository records
+//   UNINITIALIZED  (Kotlin apps) the ks-utility submodule is not checked out; nothing is reported for it,
+//                  never the parent repository's own HEAD
+//   UNTAGGED       the pin is a commit that is no ks-utility release tag, and the workflow is not @dev
+//   MISSING        no ks-utility pin is declared
+//   unverified     the pin could not be compared with ks-utility's tags (no ks-utility clone, or the tag is not in it)
+
+/** ks-utility's release tags and their commits, from the suite's own clone; null without a clone. */
+export function utilityTags(utilDir = UTIL_DIR) {
+  if (!existsSync(join(utilDir, '.git'))) return null;
+  const res = run('git', ['for-each-ref', '--format=%(refname:short) %(objectname) %(*objectname)', 'refs/tags'], utilDir);
+  if (!res.ok) return null;
+  const byTag = new Map();
+  const bySha = new Map();
+  for (const line of res.stdout.split('\n')) {
+    const [tag, obj, peeled] = line.trim().split(/\s+/);
+    if (!/^v\d+\.\d+\.\d+$/.test(tag || '')) continue;
+    const sha = peeled || obj;
+    byTag.set(tag, sha);
+    bySha.set(sha, [...(bySha.get(sha) || []), tag]);
   }
-  if (repo.kind === 'tauri') {
-    const pkgPath = join(repo.path, 'shared/package.json');
-    const cargoPath = join(repo.path, 'shared/src-tauri/Cargo.toml');
-    const pkg = existsSync(pkgPath) ? readFileSync(pkgPath, 'utf8') : '';
-    const cargo = existsSync(cargoPath) ? readFileSync(cargoPath, 'utf8') : '';
-    const m1 = pkg.match(/ks-utility\.git#([^"']+)/);
-    const m2 = cargo.match(/ks-utility[^}]*(?:tag|rev)\s*=\s*"([^"]+)"/);
-    return { pin: m1?.[1] || m2?.[1] || null, sha: null };
+  return { byTag, bySha };
+}
+
+const SHA_LIKE = /^[0-9a-f]{7,40}$/;
+const refKind = (ref) => (/^v\d+\.\d+\.\d+/.test(ref) ? 'tag' : SHA_LIKE.test(ref) ? 'rev' : 'branch');
+
+/** ks-utility declarations in a manifest: package.json or Cargo.toml text. */
+export function parseDeclarations(text, file) {
+  const out = [];
+  if (file.endsWith('package.json')) {
+    for (const m of text.matchAll(/"ks-utility"\s*:\s*"[^"]*ks-utility(?:\.git)?#([^"\s]+)"/g)) out.push({ file, ref: m[1] });
+  } else if (file.endsWith('Cargo.toml')) {
+    let inTable = false;
+    for (const line of text.split(/\r?\n/)) {
+      if (/^\s*\[/.test(line)) inTable = /^\s*\[[\w.-]*dependencies\.ks-utility\]/.test(line);
+      if (!inTable && !/^\s*ks-utility\s*=/.test(line)) continue;
+      if (!inTable && !/git\s*=/.test(line)) continue;
+      const m = /\b(?:tag|rev|branch)\s*=\s*"([^"]+)"/.exec(line);
+      if (m) out.push({ file, ref: m[1] });
+    }
   }
-  return { pin: null, sha: null };
+  return out;
+}
+
+/** ks-utility resolutions in a lockfile: package-lock.json or Cargo.lock text. */
+export function parseLocks(text, file) {
+  const out = [];
+  if (file.endsWith('package-lock.json')) {
+    for (const m of text.matchAll(/"ks-utility"\s*:\s*"[^"]*ks-utility(?:\.git)?#([^"\s]+)"/g)) out.push({ file, ref: m[1], sha: null });
+    for (const m of text.matchAll(/"resolved"\s*:\s*"[^"]*ks-utility(?:\.git)?#([0-9a-f]{40})"/g)) out.push({ file, ref: null, sha: m[1] });
+  } else if (file.endsWith('Cargo.lock')) {
+    for (const m of text.matchAll(/source\s*=\s*"git\+https:\/\/github\.com\/[\w.-]+\/ks-utility(?:\.git)?(?:\?(?:tag|rev|branch)=([^"#]+))?#([0-9a-f]{40})"/g)) out.push({ file, ref: m[1] || null, sha: m[2] });
+  }
+  return out;
+}
+
+const SKIP_DIRS = new Set(['node_modules', 'target', '.git', 'build', 'dist', 'ks-utility', '.gradle']);
+
+/** Tauri app files named `names`, within a few folders of the repository root (shared/, shared/src-tauri/engine/, desktop/...). */
+function findFiles(root, names, depth = 4, rel = '') {
+  const out = [];
+  let entries = [];
+  try { entries = readdirSync(join(root, rel), { withFileTypes: true }); } catch { return out; }
+  for (const e of entries) {
+    if (e.isFile() && names.includes(e.name)) out.push(rel ? `${rel}/${e.name}` : e.name);
+    else if (e.isDirectory() && !SKIP_DIRS.has(e.name) && depth > 0) out.push(...findFiles(root, names, depth - 1, rel ? `${rel}/${e.name}` : e.name));
+  }
+  return out;
+}
+
+const shortSha = (sha) => (sha ? sha.slice(0, 7) : null);
+
+/** The final status once the layers agree on one ref. */
+function judge({ ref, sha, tagName, tags, workflowRef, notes }) {
+  if (workflowRef === '@dev') {
+    notes.push('the release workflow calls ks-utility at @dev');
+    return 'dev-pin';
+  }
+  if (tagName) return 'ok';
+  if (!tags) { notes.push('no ks-utility clone to compare with its tags'); return 'unverified'; }
+  if (refKind(ref || '') === 'tag') { notes.push(`tag ${ref} is not in the ks-utility clone`); return 'unverified'; }
+  notes.push(`${ref || shortSha(sha)} is not a ks-utility release tag`);
+  return 'UNTAGGED';
+}
+
+/** Pin status of a Kotlin app: its committed submodule link against the checkout. */
+export function kotlinPin(repoPath, { tags, workflowRef }) {
+  const notes = [];
+  const pin = { status: 'MISSING', ref: null, sha: null, tag: null, gitlink: null, checkout: null, declared: [], locked: [], notes };
+  const tree = run('git', ['ls-tree', 'HEAD', 'ks-utility'], repoPath).stdout;
+  const m = /^(\d+) (\w+) ([0-9a-f]{40})\t/.exec(tree);
+  if (!m) { notes.push('no ks-utility entry in the committed tree'); return pin; }
+  if (m[1] !== '160000') { notes.push('ks-utility is a folder in the tree, not a submodule'); return pin; }
+  pin.gitlink = m[3];
+  pin.sha = m[3];
+  const sub = join(repoPath, 'ks-utility');
+  // An uninitialised submodule is an empty folder inside the parent repository: git would answer with the
+  // PARENT's HEAD. Only a folder with its own .git is read.
+  if (!existsSync(join(sub, '.git'))) {
+    notes.push('the ks-utility submodule is not checked out');
+    return { ...pin, status: 'UNINITIALIZED', ref: shortSha(pin.gitlink) };
+  }
+  const top = run('git', ['rev-parse', '--show-toplevel'], sub).stdout;
+  if (!top || realpathSync(top) !== realpathSync(sub)) {
+    notes.push('the ks-utility folder is not its own repository');
+    return { ...pin, status: 'UNINITIALIZED', ref: shortSha(pin.gitlink) };
+  }
+  pin.checkout = run('git', ['rev-parse', 'HEAD'], sub).stdout || null;
+  const tagName = tags?.bySha.get(pin.gitlink)?.[0] || null;
+  pin.tag = tagName;
+  pin.ref = tagName || shortSha(pin.gitlink);
+  if (pin.checkout !== pin.gitlink) {
+    notes.push(`checkout is ${shortSha(pin.checkout)}, the repository records ${shortSha(pin.gitlink)}`);
+    return { ...pin, status: 'DRIFT' };
+  }
+  return { ...pin, status: judge({ ref: pin.ref, sha: pin.gitlink, tagName, tags, workflowRef, notes }) };
+}
+
+/** Pin status of a Tauri app: every declaration and lockfile entry must name the same release. */
+export function tauriPin(repoPath, { tags, workflowRef }) {
+  const notes = [];
+  const read = (f) => readFileSync(join(repoPath, f), 'utf8');
+  const declared = findFiles(repoPath, ['package.json', 'Cargo.toml']).flatMap((f) => parseDeclarations(read(f), f));
+  const locked = findFiles(repoPath, ['package-lock.json', 'Cargo.lock']).flatMap((f) => parseLocks(read(f), f));
+  const pin = { status: 'MISSING', ref: null, sha: null, tag: null, gitlink: null, checkout: null, declared, locked, notes };
+  if (!declared.length && !locked.length) { notes.push('no ks-utility declaration found'); return pin; }
+  const refs = [...new Set(declared.map((d) => d.ref))];
+  if (refs.length > 1) {
+    notes.push(`declarations disagree: ${declared.map((d) => `${d.file} ${d.ref}`).join('; ')}`);
+    return { ...pin, status: 'CONFLICT', ref: refs.join(' vs ') };
+  }
+  const ref = refs[0] || null;
+  const lockRefs = [...new Set(locked.filter((l) => l.ref).map((l) => l.ref))];
+  if (ref && lockRefs.some((r) => r !== ref)) {
+    notes.push(`a lockfile names ${lockRefs.filter((r) => r !== ref).join(', ')}, the manifests name ${ref}`);
+    return { ...pin, status: 'CONFLICT', ref };
+  }
+  const shas = [...new Set(locked.filter((l) => l.sha).map((l) => l.sha))];
+  if (shas.length > 1) {
+    notes.push(`lockfiles resolve different commits: ${locked.filter((l) => l.sha).map((l) => `${l.file} ${shortSha(l.sha)}`).join('; ')}`);
+    return { ...pin, status: 'CONFLICT', ref };
+  }
+  const sha = shas[0] || null;
+  let tagName = null;
+  if (ref && refKind(ref) === 'tag') {
+    tagName = tags?.byTag.has(ref) ? ref : null;
+    const tagSha = tags?.byTag.get(ref);
+    if (sha && tagSha && sha !== tagSha) {
+      notes.push(`the lockfiles resolve ${shortSha(sha)}, tag ${ref} is ${shortSha(tagSha)}`);
+      return { ...pin, status: 'CONFLICT', ref, sha };
+    }
+    if (!tagName && !tags) tagName = null;
+  } else if (ref) {
+    if (sha && !sha.startsWith(ref) && refKind(ref) === 'rev') {
+      notes.push(`the lockfiles resolve ${shortSha(sha)}, the manifests pin ${ref}`);
+      return { ...pin, status: 'CONFLICT', ref, sha };
+    }
+    tagName = (sha ? tags?.bySha.get(sha)?.[0] : null) || null;
+  }
+  const out = { ...pin, ref: tagName || ref || shortSha(sha), sha, tag: tagName };
+  return { ...out, status: judge({ ref: ref || sha, sha, tagName, tags, workflowRef, notes }) };
+}
+
+/** The pin report for one repository (kinds without a pin get null). */
+export function inspectPin(repo, { tags, workflowRef }) {
+  if (repo.kind === 'kotlin') return kotlinPin(repo.path, { tags, workflowRef });
+  if (repo.kind === 'tauri') return tauriPin(repo.path, { tags, workflowRef });
+  return null;
 }
 
 function detectWorkflowRef(repoPath) {
@@ -137,7 +301,7 @@ export function remoteCell(r) {
   return compare === 'verified' ? `verified ${counts}` : `${counts} ${note}`;
 }
 
-function inspectRepo(repo, newestTag, { skipCheck = false, fetch = false } = {}) {
+function inspectRepo(repo, newestTag, { skipCheck = false, fetch = false, tags = utilityTags() } = {}) {
   if (!existsSync(join(repo.path, '.git'))) {
     return { name: repo.name, kind: repo.kind, state: repo.state, present: false };
   }
@@ -154,8 +318,8 @@ function inspectRepo(repo, newestTag, { skipCheck = false, fetch = false } = {})
   }
   const remote = remoteStatus(repo.path, { fetch });
 
-  const utilPin = detectUtilityPin(repo);
   const workflowRef = detectWorkflowRef(repo.path);
+  const pin = inspectPin(repo, { tags, workflowRef });
 
   let suiteCheck = 'n/a';
   if (!skipCheck && (repo.kind === 'kotlin' || repo.kind === 'tauri' || repo.kind === 'utility')) {
@@ -185,7 +349,8 @@ function inspectRepo(repo, newestTag, { skipCheck = false, fetch = false } = {})
     fetchedAgeSec: remote.fetchedAgeSec,
     modified,
     untracked,
-    utilityPin: utilPin.pin,
+    utilityPin: pin ? pin.ref : null,
+    pin,
     workflowRef,
     suiteCheck,
   };
@@ -214,8 +379,11 @@ export function main(argv) {
   const checkDevices = args.has('--devices');
   const skipCheck = args.has('--skip-check');
   const fetch = args.has('--fetch');
+  const strict = args.has('--strict');
   const utilTag = newestUtilityTag();
-  const repos = REPOS.map((r) => inspectRepo(r, utilTag, { skipCheck, fetch }));
+  const tags = utilityTags();
+  const repos = REPOS.map((r) => inspectRepo(r, utilTag, { skipCheck, fetch, tags }));
+  const pinProblems = repos.filter((r) => r.pin && !['ok', 'dev-pin'].includes(r.pin.status)).map((r) => `${r.name}: ${r.pin.status}${r.pin.notes.length ? ` (${r.pin.notes.join('; ')})` : ''}`);
   const rootDevBuilds = existsSync(join(ROOT, 'windows-dev-builds'))
     ? readdirSync(join(ROOT, 'windows-dev-builds'))
     : [];
@@ -227,6 +395,7 @@ export function main(argv) {
     devices: checkDevices ? scanDevices() : undefined,
     windowsDevBuildsCount: rootDevBuilds.length,
     repos,
+    pinProblems,
   };
 
   if (asJson) {
@@ -238,8 +407,8 @@ export function main(argv) {
       console.log(`adb devices: ${report.devices.adb.length ? report.devices.adb.join(' ; ') : 'none'}`);
     }
     console.log('');
-    console.log('Repo                   State   Branch  Remote vs upstream                         Dirty/Untr  Pin         WF     suite-check');
-    console.log('---------------------  ------  ------  -----------------------------------------  ----------  ----------  -----  -----------');
+    console.log('Repo                   State   Branch  Remote vs upstream                         Dirty/Untr  Pin         Pin status     WF     suite-check');
+    console.log('---------------------  ------  ------  -----------------------------------------  ----------  ----------  -------------  -----  -----------');
     for (const r of repos) {
       if (!r.present) {
         console.log(`${r.name.padEnd(21)}  ${r.state.padEnd(6)}  (missing)`);
@@ -248,18 +417,26 @@ export function main(argv) {
       const ab = remoteCell(r).padEnd(41);
       const du = `${r.modified}/${r.untracked}`.padEnd(10);
       const pin = (r.utilityPin || '-').padEnd(10);
+      const pinStatus = (r.pin ? r.pin.status : '-').padEnd(13);
       const wf = (r.workflowRef || '-').padEnd(5);
       console.log(
-        `${r.name.padEnd(21)}  ${r.state.padEnd(6)}  ${r.branch.slice(0, 6).padEnd(6)}  ${ab}  ${du}  ${pin}  ${wf}  ${r.suiteCheck}`,
+        `${r.name.padEnd(21)}  ${r.state.padEnd(6)}  ${r.branch.slice(0, 6).padEnd(6)}  ${ab}  ${du}  ${pin}  ${pinStatus}  ${wf}  ${r.suiteCheck}`,
       );
     }
     if (rootDevBuilds.length) {
       console.log(`\nKS-Suite/windows-dev-builds/ entries (${rootDevBuilds.length}): ${rootDevBuilds.slice(0, 8).join(', ')}${rootDevBuilds.length > 8 ? ' ...' : ''}`);
     }
+    if (pinProblems.length) console.log(`\nks-utility pin problems:\n${pinProblems.map((p) => `  ${p}`).join('\n')}`);
   }
+  // --strict: a pin that is not ok (or an approved DEV pin) fails the run, for a check before a release
+  if (strict && pinProblems.length) {
+    console.error(`suite-status --strict: ${pinProblems.length} repository pin(s) are not ok`);
+    return 2;
+  }
+  return 0;
 }
 
-export { inspectRepo, detectUtilityPin, detectWorkflowRef, newestUtilityTag, REPOS, ROOT };
+export { inspectRepo, detectWorkflowRef, newestUtilityTag, REPOS, ROOT };
 
 // Runs only as a command, never when a test imports this file.
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));

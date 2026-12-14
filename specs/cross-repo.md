@@ -97,3 +97,11 @@ Owner's rule (2026-11-28): every app follows the DEV process for ks-utility, so 
 4. **Approval, tag, move back.** After the owner has tested the DEV build, the owner approves ks-utility's release pull request (`dev` to `main`), ks-utility is tagged, and the app moves to the new tag and its callers back to `@main` before its own production release ([Release cycle](release-cycle.md#a-new-ks-utility-version)).
 5. **Never backwards.** The automatic move ([above](#moving-to-a-new-ks-utility-tag)) never moves a pin backwards: a pin ahead of the newest tag stays (ks-utility v0.19.1 and later). Until v0.19.1 is tagged, an app's daily move still runs v0.19.0 and can move a DEV pin back to that tag; re-pin before the next DEV build if it does.
 
+## Reading an app's pin: `suite-status` (AST-012, 2026-12-14)
+
+`node scripts/suite-status.mjs` reads each Kotlin and Tauri app's ks-utility pin in layers and gives a status; `--json` carries the layers (`pin.declared`, `pin.locked`, `pin.gitlink`, `pin.checkout`, `pin.tag`, `pin.notes`) and `--strict` exits 2 when any pin is not `ok` or `dev-pin`, as a check before a release.
+
+- **Kotlin:** the commit the repository records for the `ks-utility/` submodule against the commit checked out there. A submodule folder that is not checked out is `UNINITIALIZED` and reports no checkout (it never shows the app repository's own HEAD); a checkout at another commit is `DRIFT`.
+- **Tauri:** every declaration (`package.json`, every `Cargo.toml` including `shared/src-tauri/engine/`) and every lockfile (`package-lock.json`, `Cargo.lock`) must name one release, and the lockfiles' commit must be that tag's commit; otherwise `CONFLICT`.
+- **Then:** `ok` (a release tag); `dev-pin` (the release workflow calls ks-utility at `@dev`: an approved DEV exception, back to a tag and `@main` before a production release); `UNTAGGED` (a commit that is no release tag, with the workflow not at `@dev`); `MISSING`; `unverified` (no ks-utility clone to compare with its tags).
+
