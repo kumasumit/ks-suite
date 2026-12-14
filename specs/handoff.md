@@ -17,17 +17,17 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 
 | Repository | Writer: provider and session | Since (IST) | Base / head SHA | Checkpoint |
 |---|---|---|---|---|
-| `ks-suite` (root) | none: neon released lock after REV-06/REV-07 implementation & handoff update (`9b389b2` base) | 2026-12-14 22:48 | `9b389b2` / `9b389b2` | `specs/log.md`, `git log origin/dev` |
-| `ks-suite-private` | none: neon recorded REV-20261214-06 & REV-20261214-07 validation results (`e0004d6`) | 2026-12-14 22:48 | `9c54c8e` / `e0004d6` | `astra-architect-review.md` |
-| `ks-utility` | claude: awaiting owner / 23:01 resume (in-flight worktrees `ku-wf`, `ku-pb`, `ku-p3-inv`, `ku-fe`, `ku-media1` untouched by neon) | awaiting owner (quota stop ~21:17) | `13bb257` / `13bb257` | `progress.md`, `astra-architect-review.md` |
-| `ks-streamflix` | none: neon fixed `AST-048/049/050/052/053` (`SF-097..SF-101`, `271aaa8`, `prepush.sh` PASS); CI `49345751521` & DEV macOS rerun `49331981401` queued; TV offline | 2026-12-14 22:48 | `5c6c275` / `271aaa8` | `specs/progress.md` |
+| `ks-suite` (root) | claude: orchestrator (Opus), handoff and specs edits only | 2026-12-14 23:02 | `a609481` / `a609481` | `specs/log.md`, `git log origin/dev` |
+| `ks-suite-private` | claude: orchestrator (Opus), review record and skills | 2026-12-14 23:02 | `e0004d6` / `e0004d6` | `astra-architect-review.md` |
+| `ks-utility` | claude: orchestrator's subagents (worktrees `ku-wf`, `ku-pb`, `ku-p3-inv`, `ku-fe`, `ku-media1`), resumed after quota stop | 2026-12-14 23:02 | `13bb257` / `13bb257` | `progress.md`, `astra-architect-review.md` |
+| `ks-streamflix` | claude: StreamFlix 1.11.0 release subagent (takes over neon's checkpoint `271aaa8`): DEV build on `271aaa8`, Mac DMG, TV round, release PR to the production gate | 2026-12-14 23:02 | `271aaa8` / `271aaa8` | `specs/progress.md` |
 | `ks-zipextractor` | none: neon-session added `platformStatus: {}` (`dd8da36`), passed CI DMG `49330823681` 38/38 on Mac (`cb527de`), opened PR #2 (`v1.1.0` run `49341161281` failed `macOS runner` capacity) | 2026-12-14 22:18 | `811e363` / `cb527de` | `specs/progress.md`, PR #2 |
-| `ks-jaiplayer` | claude: awaiting owner / 23:01 resume (Phase 4 AST-032..037, `jp-p4` untouched by neon) | awaiting owner (quota stop ~21:17) | `51c4081` / `51c4081` | `specs/progress.md`, `astra-architect-review.md` |
+| `ks-jaiplayer` | claude: JaiPlayer Phase 4 subagent (`jp-p4`), resumed after quota stop | 2026-12-14 23:02 | `51c4081` / `51c4081` | `specs/progress.md`, `astra-architect-review.md` |
 | `ks-download-manager` | none: `dm-checks.ps1` (`6e0bce7` DEV `49314878217`) passed `Sumit-PC` `VERDICT=PASS` (6/6 checks); DEV uninstalled (`AST-056`) | 2026-12-14 22:48 | `6e0bce7` / `6e0bce7` | `specs/progress.md` |
 | `ks-forge` | none: neon fixed `AST-055` (`FG-006` `recipes.rs` validation + `fg-checks.ps1`, `710160e`); `fg-checks.ps1` passed `Sumit-PC` `VERDICT=PASS`; CI `49345302960` running | 2026-12-14 22:48 | `4443ca0` / `710160e` | `progress.md` |
 | `ks-beam`, `ks-tv-launcher`, `ks-vault`, `ks-expense-manager` | none: paused, frozen until the owner activates them | n/a | n/a | n/a |
 
-neon (Antigravity) completed tasks #1 and #2 and released all locks cleanly before Claude's 23:01 IST resume. Task #3 repos (`ks-utility`, `ks-jaiplayer`) and Claude's scratchpad worktrees stay untouched.
+neon (Antigravity) completed tasks #1 and #2 and released all locks at 22:48. claude resumed at 23:02 IST and took the rows above from their checkpoints. `ks-zipextractor` v1.1.0 run `49341161281` waits only at the owner's production gate (no writer needed).
 
 ## Devices (exclusive use)
 
@@ -36,7 +36,7 @@ A device used by a test round has one holder at a time. A session takes a device
 | Device | Holder: provider and session | Since (IST) | Until (IST) | Left on it |
 |---|---|---|---|---|
 | Windows laptop | free (neon finished `dm-checks.ps1` + `fg-checks.ps1` `VERDICT=PASS` at 22:46 IST) | 2026-12-14 22:48 | n/a | `C:\ks-windows-test\sf-1110\`; DEV apps (`KS Download Manager DEV`) uninstalled; PROD apps & `KS StreamFlix Server 1.10.0` untouched; zero scheduled tasks |
-| Google TV | free (overnight `DEVICES=tv NO_PIXEL=1` round pending for StreamFlix `49331981401`) | 2026-12-14 22:18 | n/a | StreamFlix DEV and test clips in `aiDevTest` |
+| Google TV | claude: StreamFlix 1.11.0 subagent (`DEVICES=tv NO_PIXEL=1` round on the `271aaa8` DEV build) | 2026-12-14 23:02 | 06:45 | StreamFlix DEV and test clips in `aiDevTest` |
 | Pixel | free (untouched per D43) | n/a | n/a | StreamFlix PROD |
 | Mac | shared; no exclusive holder. DEV apps install only to `~/Applications/aiDevTest` | n/a | n/a | `~/Applications/aiDevTest/KS ZipExtractor DEV.app` (`1.1.0-dev+dd8da36`) + `~/aiDevTest/zipextractor-v11` |
 
