@@ -13,6 +13,9 @@ Updated 2026-12-14. How it is kept: [Working method](working-method.md).
 
 - JaiPlayer `v1.16.2` (all four platforms) and Download Manager `mac-v0.6.5` / `windows-v0.6.5` (0.6.4 tags never published: changelog check) are live, hashes and Android signing verified, ks-utility `v0.28.0`. Installed: Lumio TV and Pixel JaiPlayer 1.16.2; Windows laptop JaiPlayer 1.16.2 and Download Manager 0.6.5. Mac apps stay on 1.16.1 / 0.6.3 until their own "Check for updates" (no safe prod install script).
 
+## ZipExtractor on Windows, 2026-12-14 18:38 IST
+- Full test of production 1.0.0 on `Sumit-PC`: ZIP, ZIP64, TAR, TAR.GZ/BZ2/XZ, GZ, RAR4/RAR5 extract with identical files; path traversal blocked; illegal names sanitised; update check works. Not covered: AES ZIP and 7z, creating archives, encrypted and multi-volume RAR, the bomb guard, DEV MSI install/uninstall. **Windows stays Beta.** Gap: 1.0.0 has no Theme setting and no Language choice (suite rules); due in its next version. Its `ks-suite.json` card lacks `platformStatus: {windows: beta}`.
+
 ## Checkpoint, 2026-12-14 (09:27 IST): `ks-utility v0.28.0`, `KS Forge v0.4.1`, and `KS ZipExtractor v1.0.0` released & installed on Mac + Windows (`Sumit-PC`)
 
 - **`ks-utility v0.28.0` (`19f6de1`) released & live:**
