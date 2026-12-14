@@ -438,6 +438,7 @@
     const showApps = location.hash === "#apps";
     document.documentElement.dataset.view = showApps ? "apps" : "home";
     document.getElementById("see-apps")?.setAttribute("aria-checked", String(showApps));
+    if (showApps) loadReleases();
     if (showApps && moveFocus) {
       const section = document.getElementById("apps");
       section?.focus({ preventScroll: true });
@@ -515,11 +516,21 @@
     draw();
     applyView(true); // a shared link ending in #apps opens straight on the apps, once they are drawn
 
-    await Promise.all(state.apps.filter((a) => !a.restricted).map(async (app) => {
-      state.releases.set(app.id, await fetchRelease(app.repo));
-      // Replace only this card, so focus elsewhere on the page is kept.
-      document.querySelector(`[data-app="${app.id}"]`)?.replaceWith(card(app));
-    }));
+  }
+
+  // The release requests (one per app, up to nine) start when the apps are first shown, not on a visit that
+  // stays on the home view (AST-017). Until they answer, each card says "checking" and falls back to the links.
+  let releasesStarted = false;
+  function loadReleases() {
+    if (releasesStarted || !state.apps.length || document.documentElement.dataset.view !== "apps") return;
+    releasesStarted = true;
+    for (const app of state.apps.filter((a) => !a.restricted)) {
+      fetchRelease(app.repo).then((release) => {
+        state.releases.set(app.id, release);
+        // Replace only this card, so focus elsewhere on the page is kept.
+        document.querySelector(`[data-app="${app.id}"]`)?.replaceWith(card(app));
+      });
+    }
   }
 
   start();
