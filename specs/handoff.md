@@ -38,7 +38,7 @@ The writer lock above is the only signal. It reads `claude`, `neon` or `none`, w
 - Windows 11 (`Sumit-PC`): `node scripts/win-test.mjs <doctor|push|install-msi|uninstall-msi|run-ui-task> ...` (`run-ui-task` exits 0 only for the current run's PASS; contract in `specs/testing.md`)
 - Mac DEV `.dmg` install (`~/Applications/aiDevTest/`): `scripts/install-dev-mac.sh <dmg>`
 - ADB TV + mDNS Pixel connect: `scripts/adb-devices.sh`
-- Private registry/diagrams commit+backup: `node scripts/architecture.mjs save "<msg>"` (run from `KS-Suite/`)
+- Private registry/diagrams commit+backup: `node scripts/architecture.mjs save "<msg>" [-- <paths>]` (run from `KS-Suite/`; commits only the paths named, default `architecture.md` and `architecture.png`; `specs/working-method.md`, "Saving to the private repository")
 
 ## Devices & Pending Owner Gates
 - **Lumio TV** `192.168.1.7:5555`: production only (JaiPlayer 1.16.2, StreamFlix 1.10.0); test clips in `/sdcard/aiDevTest`.

@@ -185,8 +185,8 @@ function collect() {
   }), { ledger, ledgerFound });
 }
 
-// The private README's commit path is `architecture.mjs save`, which commits everything in that
-// repository, so it runs only when nothing but snapshots and the ledger is waiting there.
+// The commit is `architecture.mjs save ... -- downloads/`: only files under downloads/ (the snapshots and
+// the own.json ledger) are committed, so other work in the private repository is left alone.
 function snapshot() {
   if (!existsSync(join(PRIVATE, ".git"))) throw new Error(`${PRIVATE} is not a git repository.`);
   const data = collect();
@@ -195,10 +195,7 @@ function snapshot() {
   mkdirSync(join(PRIVATE, "downloads"), { recursive: true });
   writeFileSync(join(PRIVATE, "downloads", `${day}.json`), `${JSON.stringify(data, null, 2)}\n`);
   console.log(`Wrote downloads/${day}.json: ${data.suite.all.total} downloads by others (approximate), all releases.`);
-  const others = run("git", ["-C", PRIVATE, "status", "--porcelain", "--untracked-files=all"])
-    .split("\n").filter((l) => l && !/downloads\/(\d{4}-\d{2}-\d{2}|own)\.json$/.test(l));
-  if (others.length) throw new Error(`Not committed: the private repository has other uncommitted changes (${others.length}). The snapshot is saved and goes in with the next save.`);
-  console.log(run(process.execPath, [join(ROOT, "scripts", "architecture.mjs"), "save", `downloads: snapshot ${day}`]));
+  console.log(run(process.execPath, [join(ROOT, "scripts", "architecture.mjs"), "save", `downloads: snapshot ${day}`, "--", "downloads/"]));
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

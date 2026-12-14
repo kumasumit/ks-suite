@@ -10,11 +10,19 @@
 //   node scripts/architecture.mjs check    validate the blocks; the PNG was rendered from the
 //                                          current main block; every app in site/apps.json is
 //                                          covered; relative links resolve. Exit 1 on a problem
-//   node scripts/architecture.mjs save "<message>"
-//                                          render + check, commit in the private repository if
-//                                          anything changed, push to its remote (only when GitHub
-//                                          reports it PRIVATE), then snapshot. The step after
-//                                          every architecture update
+//   node scripts/architecture.mjs save "<message>" [-- <path>...]
+//                                          render + check, then commit ONLY the given repository-relative
+//                                          paths in the private repository (default: architecture.md and
+//                                          architecture.png), push, then snapshot. A session saving its own
+//                                          files names them: `save "<msg>" -- apps/<repo>/` (AST-010).
+//                                          Before anything changes it refuses if other files are staged
+//                                          (another session's work; the index is left as it was), fetches
+//                                          and fast-forwards main (refuses when diverged), commits with
+//                                          `--only`, and says which other files were left alone. It pushes
+//                                          only when GitHub reports the repository PRIVATE, HEAD is main
+//                                          and local main is origin/main plus exactly this run's commit;
+//                                          otherwise it prints the push command. Never pushes without a
+//                                          new commit from this run. The step after every architecture update
 //   node scripts/architecture.mjs snapshot a git bundle of the private repo, with a SHA-256 file,
 //                                          in ~/KS-Suite-backups/ks-private/ (KS_PRIVATE_BACKUPS
 //                                          overrides); skipped when the newest bundle already has
@@ -227,33 +235,128 @@ function drift() {
 }
 
 const git = (...args) => run("git", ["-C", DIR, ...args]);
+const gitIn = (dir, ...args) => run("git", ["-C", dir, ...args]);
 
-function save() {
-  render();
-  check();
-  if (!existsSync(join(DIR, ".git"))) throw new Error(`${DIR} is not a git repository: run git init there first.`);
-  git("add", "-A");
-  if (git("status", "--porcelain")) {
-    git("commit", "-q", "-m", process.argv[3] || "Architecture update");
-    console.log(`Committed in the private repo: ${git("log", "--oneline", "-1")}`);
-  } else console.log("No private changes to commit.");
-  push();
-  snapshot();
+// What `save` commits when no paths are given: the architecture page and its PNG only (AST-010).
+export const DEFAULT_SAVE_PATHS = ["architecture.md", "architecture.png"];
+
+/** `save "<message>" [-- <path>...]` -> { message, paths }. `argv` is what follows the command name. */
+export function parseSaveArgs(argv) {
+  const dash = argv.indexOf("--");
+  const head = dash === -1 ? argv : argv.slice(0, dash);
+  if (head.length > 1) throw new Error('Usage: architecture.mjs save "<message>" [-- <path>...]');
+  const message = head[0] || "Architecture update";
+  if (dash === -1) return { message, paths: [...DEFAULT_SAVE_PATHS] };
+  const paths = argv.slice(dash + 1);
+  if (!paths.length) throw new Error("save: `--` needs at least one path.");
+  return { message, paths: normalizePaths(paths) };
 }
 
-// Pushes only to a repository GitHub reports as PRIVATE, with the owner account's stored token for
-// this one command (the active gh account is not changed, and the token is never printed or saved).
-function push() {
+/** Repository-relative paths only: no absolute path, no `..`, nothing in .git, no empty or pathspec magic. */
+export function normalizePaths(paths) {
+  return paths.map((p) => {
+    const parts = p.split("/").filter((x) => x !== "" && x !== ".");
+    if (!p || p.startsWith("/") || p.startsWith(":") || /[\\*?[\0]/.test(p) || !parts.length || parts.includes("..") || parts.includes(".git")) {
+      throw new Error(`save: not a repository-relative path: ${JSON.stringify(p)}`);
+    }
+    return p.endsWith("/") ? `${parts.join("/")}/` : parts.join("/");
+  });
+}
+
+const under = (paths, file) => paths.some((p) => (p.endsWith("/") ? file.startsWith(p) : file === p || file.startsWith(`${p}/`)));
+
+/** Staged files outside `paths`. */
+function foreignStaged(dir, paths) {
+  return gitIn(dir, "diff", "--cached", "--name-only", "--no-renames", "-z").split("\0").filter((f) => f && !under(paths, f));
+}
+
+/**
+ * Commits only `paths`. Refuses, leaving the index untouched, when anything outside them is staged.
+ * Returns the new commit's full SHA, or null when the paths hold no change.
+ */
+export function commitApproved(dir, message, paths) {
+  paths = normalizePaths(paths);
+  const foreign = foreignStaged(dir, paths);
+  if (foreign.length) throw new Error(`Refusing to commit: other staged changes belong to another session (${foreign.slice(0, 8).join(", ")}${foreign.length > 8 ? ", ..." : ""}). Nothing was changed.`);
+  gitIn(dir, "add", "--", ...paths);
+  if (!gitIn(dir, "diff", "--cached", "--name-only", "--", ...paths)) return null;
+  gitIn(dir, "commit", "-q", "-m", message, "--only", "--", ...paths);
+  return gitIn(dir, "rev-parse", "HEAD");
+}
+
+/** Counts of local commits not on `upstream` and the reverse, or null when `upstream` is unknown. */
+function aheadBehind(dir, upstream) {
+  try {
+    const [behind, ahead] = gitIn(dir, "rev-list", "--left-right", "--count", `${upstream}...HEAD`).split(/\s+/).map(Number);
+    return { ahead, behind };
+  } catch { return null; }
+}
+
+/**
+ * save: fetch and fast-forward, render + check, commit the approved paths, push only when safe, snapshot.
+ * `steps` lets a test replace the parts that need Mermaid, GitHub or the home directory.
+ */
+export function saveFlow(dir, { message, paths }, steps = {}) {
+  const log = steps.log || console.log;
+  const { render: doRender = render, check: doCheck = check, transport = githubTransport(dir), snapshot: doSnapshot = snapshot } = steps;
+  if (!existsSync(join(dir, ".git"))) throw new Error(`${dir} is not a git repository: run git init there first.`);
+  paths = normalizePaths(paths);
+  const foreign = foreignStaged(dir, paths);
+  if (foreign.length) throw new Error(`Refusing to save: other staged changes belong to another session (${foreign.slice(0, 8).join(", ")}${foreign.length > 8 ? ", ..." : ""}). Nothing was changed.`);
+  const branch = gitIn(dir, "rev-parse", "--abbrev-ref", "HEAD");
+  const onMain = branch === "main";
+  if (transport) {
+    transport.fetch();
+    if (onMain) {
+      const ab = aheadBehind(dir, "origin/main");
+      if (ab && ab.behind && ab.ahead) throw new Error(`Refusing to save: local main and origin/main have diverged (${ab.ahead} ahead, ${ab.behind} behind). Reconcile it first; nothing was changed.`);
+      if (ab && ab.behind) { gitIn(dir, "merge", "--ff-only", "-q", "origin/main"); log(`Fast-forwarded main by ${ab.behind} commit(s) from origin/main.`); }
+    }
+  }
+  doRender();
+  doCheck();
+  const commit = commitApproved(dir, message, paths);
+  if (commit) log(`Committed ${paths.join(" ")} in the private repo: ${gitIn(dir, "log", "--oneline", "-1")}`);
+  else log(`No changes in ${paths.join(" ")} to commit.`);
+  const rest = gitIn(dir, "status", "--porcelain", "--untracked-files=all").split("\n").filter(Boolean);
+  if (rest.length) log(`Left alone (not part of this save): ${rest.length} other uncommitted file(s), e.g. ${rest.slice(0, 5).map((l) => l.slice(3)).join(", ")}.`);
+  if (!transport) log("No remote; not pushed.");
+  else if (!commit) log("Nothing new to push from this run.");
+  else {
+    const ab = aheadBehind(dir, "origin/main");
+    const exact = onMain && ab && ab.ahead === 1 && ab.behind === 0 && gitIn(dir, "rev-parse", "HEAD^") === gitIn(dir, "rev-parse", "origin/main");
+    if (exact) { transport.push(); log(transport.pushed || "Pushed."); }
+    else log(`Not pushed: ${onMain ? "local main holds more than this run's commit" : `HEAD is ${branch}, not main`}. Review \`git -C ${dir} log origin/main..HEAD\`, then run: git -C ${dir} push origin main`);
+  }
+  doSnapshot();
+}
+
+function save() {
+  saveFlow(DIR, parseSaveArgs(process.argv.slice(3)));
+}
+
+// The real remote: only a repository GitHub reports as PRIVATE, with the owner account's stored token for
+// each command (the active gh account is not changed, and the token is never printed or saved).
+function githubTransport(dir) {
   let url;
-  try { url = git("remote", "get-url", "origin"); } catch { console.log("No remote; not pushed."); return; }
+  try { url = gitIn(dir, "remote", "get-url", "origin"); } catch { return null; }
   const m = url.match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?$/);
-  if (!m) throw new Error(`Refusing to push: unexpected remote ${url}`);
+  if (!m) throw new Error(`Refusing to use the remote: unexpected remote ${url}`);
   const [, owner, repo] = m;
-  const env = { ...process.env, GH_TOKEN: run("gh", ["auth", "token", "-u", owner]) };
-  const visibility = run("gh", ["repo", "view", `${owner}/${repo}`, "--json", "visibility", "-q", ".visibility"], { env });
-  if (visibility !== "PRIVATE") throw new Error(`Refusing to push: ${owner}/${repo} is ${visibility}, not PRIVATE.`);
-  run("git", ["-C", DIR, "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "push", "-q", "origin", "main"], { env });
-  console.log(`Pushed to ${owner}/${repo} (PRIVATE).`);
+  let env;
+  const ready = () => {
+    if (env) return env;
+    env = { ...process.env, GH_TOKEN: run("gh", ["auth", "token", "-u", owner]) };
+    const visibility = run("gh", ["repo", "view", `${owner}/${repo}`, "--json", "visibility", "-q", ".visibility"], { env });
+    if (visibility !== "PRIVATE") { env = null; throw new Error(`Refusing to use the remote: ${owner}/${repo} is ${visibility}, not PRIVATE.`); }
+    return env;
+  };
+  const helper = ["-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential"];
+  return {
+    pushed: `Pushed to ${owner}/${repo} (PRIVATE).`,
+    fetch() { run("git", ["-C", dir, ...helper, "fetch", "-q", "origin", "main"], { env: ready() }); },
+    push() { run("git", ["-C", dir, ...helper, "push", "-q", "origin", "main"], { env: ready() }); },
+  };
 }
 
 const fileSha = (f) => createHash("sha256").update(readFileSync(f)).digest("hex");
@@ -314,7 +417,7 @@ function restore() {
   console.log(`Restored to ${target}. Check it, then move it to ${DIR} yourself.`);
 }
 
-export { blocks, recorded, isoWeek, stamp, stamped, sha, bySemver, save, snapshot, restore, check, render, drift };
+export { blocks, recorded, isoWeek, stamp, stamped, sha, bySemver, snapshot, restore, check, render, drift };
 
 // Runs only as a command, never when a test imports this file.
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
