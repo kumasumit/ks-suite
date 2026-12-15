@@ -115,9 +115,12 @@ test("quiet-build.sh suppresses passing output and preserves log path on failure
 test("sync-agent-configs.sh --dry-run preserves existing child CLAUDE.md and handles all repos", () => {
   const res = spawnSync(join(ROOT, "scripts/sync-agent-configs.sh"), ["--dry-run", "--include-paused"], { encoding: "utf8" });
   assert.equal(res.status, 0, res.stderr);
-  assert.match(res.stdout, /DRY-RUN SYNC ks-utility/);
-  assert.match(res.stdout, /DRY-RUN SYNC ks-forge/);
-  assert.match(res.stdout, /DRY-RUN SYNC ks-expense-manager/);
+  for (const repo of ["ks-utility", "ks-forge", "ks-expense-manager"]) {
+    const pattern = existsSync(join(ROOT, repo))
+      ? new RegExp(`DRY-RUN SYNC ${repo}\\b`)
+      : new RegExp(`SKIP \\(not cloned\\): ${repo}\\b`);
+    assert.match(res.stdout, pattern);
+  }
 });
 
 test("bootstrap.sh --dry-run reads suite-registry.json cleanly", () => {
