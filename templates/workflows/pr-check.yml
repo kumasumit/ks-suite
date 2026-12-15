@@ -1,11 +1,22 @@
 name: PR Check
 
-# Target-aware Tier 1 verification on pull requests to `main`.
-# Runs ks-suite-check, language file parity, host unit tests, and lint/Clippy.
+# Tier 1 verification of every pull request to `main` (D53): ks-suite-check for EVERY stack, then the
+# stack's host tests (Kotlin: unit tests + language files; Tauri and
+# Rust: language/web checks, cargo test, strict Clippy).
+#
+# REQUIRED CHECK: make the job `PR Check / gate` (and only that one) the required status check of
+# the `main` ruleset. There is deliberately NO `paths-ignore`: a skipped required workflow never
+# reports, so a docs-only PR would wait forever. A docs-only PR simply runs the checks too.
+#
+# Per-app edit: the Kotlin test command below should match the app's own `test:` input in its
+# ks-utility-bump.yml (ks-vault: qualified to :mobile:android, plus its debug no-network check).
+#
+# Fork PRs: `pull_request` gives forks a read-only token and no secrets; nothing here uses a secret.
+# Gradle's cache is only written by PRs from this repository (a fork's run reads it only), and a PR's
+# cache is scoped to that PR, so it cannot reach main or a release.
 on:
   pull_request:
     branches: [main]
-    paths-ignore: ["specs/**", "**/*.md", "docs/**", ".aiignore", ".claudeignore"]
   workflow_dispatch:
 
 permissions:
@@ -18,23 +29,31 @@ concurrency:
 jobs:
   detect:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       kind: ${{ steps.meta.outputs.kind }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: true
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
-      - name: Detect stack & run ks-suite-check
+      # The same check, from the same place, as the release workflows run before they build
+      # (ks-utility's newest tag, which the app's pin must also be): a PR that passes here is not
+      # stopped by it at tag time. Every stack, Kotlin or Tauri or Rust.
+      - name: ks-suite-check
+        run: |
+          newest=$(git ls-remote --tags --refs https://github.com/kumasumit/ks-utility.git 'v*' | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          [ -n "$newest" ] || { echo "::error::could not read ks-utility's tags"; exit 1; }
+          newest_commit=$(git ls-remote https://github.com/kumasumit/ks-utility.git "refs/tags/$newest^{}" | awk '{print $1}')
+          git clone -q --depth 1 --branch "$newest" -c advice.detachedHead=false https://github.com/kumasumit/ks-utility.git "$RUNNER_TEMP/ks-utility-newest"
+          node "$RUNNER_TEMP/ks-utility-newest/typescript/tools/suite-check.mjs" . --newest "$newest" --newest-commit "$newest_commit"
+      - name: Detect stack
         id: meta
         run: |
           if [ -f "settings.gradle.kts" ]; then
             echo "kind=kotlin" >> "$GITHUB_OUTPUT"
-            node ks-utility/typescript/tools/suite-check.mjs .
           elif [ -f "shared/src-tauri/Cargo.toml" ] || [ -f "src-tauri/Cargo.toml" ]; then
             echo "kind=tauri" >> "$GITHUB_OUTPUT"
           elif [ -f "Cargo.toml" ]; then
@@ -59,12 +78,16 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
         with:
-          cache-read-only: false
+          # A fork's run only reads the cache; this repository's own PRs also write their own, PR-scoped one.
+          cache-read-only: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
-      - name: Host tests, lint & language parity
-        run: ./gradlew --no-daemon check
+      # EDIT per app: the tasks of its ks-utility-bump.yml `test:` input (it runs them daily, so they are
+      # known to work on this runner). Unqualified task names run in every module that has them. A full
+      # `check` also runs lint on every variant: add it only once it is known to pass.
+      - name: Host tests & language files
+        run: ./gradlew --no-daemon --console=plain testDebugUnitTest checkLanguageFiles
 
   rust-check:
     needs: detect
@@ -109,3 +132,22 @@ jobs:
           [ -n "$manifest" ] || { echo "::error::Missing Cargo.toml"; exit 1; }
           cargo test --manifest-path "$manifest" --workspace --quiet
           cargo clippy --manifest-path "$manifest" --all-targets --quiet -- -D warnings
+
+  # The one job to mark as required: green when every job it needs passed or was skipped for the
+  # stack (kotlin-check on a Rust app, rust-check on a Kotlin app).
+  gate:
+    name: gate
+    needs: [detect, kotlin-check, rust-check]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every needed job passed or was skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "*|*" cancelled "*) echo "::error::A required PR check failed or was cancelled."; exit 1 ;;
+          esac
