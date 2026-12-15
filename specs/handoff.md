@@ -24,7 +24,7 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 | `ks-zipextractor` | none: v1.1.0 published 2026-12-14 23:01 IST (tag at `5a051f5`), dev `cb527de` | 2026-12-14 23:58 | `cb527de` / `cb527de` | `specs/progress.md` |
 | `ks-jaiplayer` | none: claude finished Phase 4 (AST-030..037, JP-032..040), release caller back at `@main` (`1e49298`); next DEV/release is 1.17.0 | 2026-12-15 00:40 | `51c4081` / `dbe2d0b` | `specs/progress.md`, `astra-architect-review.md` |
 | `ks-download-manager` | none: `dm-checks.ps1` (`6e0bce7` DEV `49314878217`) passed `Sumit-PC` `VERDICT=PASS` (6/6 checks); DEV uninstalled (`AST-056`) | 2026-12-14 22:48 | `6e0bce7` / `6e0bce7` | `specs/progress.md` |
-| `ks-forge` | none: 0.5.0 DEV (`2bc6e1e`) passes on the Windows laptop and builds on Mac; waits for the owner (certificate, Hindi, FG-024, release approval) | 2026-12-16 03:09 | see `origin/dev` | `specs/progress.md`, `ks-suite-private/handover-ks-labs.md` |
+| `ks-forge` | claude, session "KS Labs Revamp Implementor": FG-024 note in Settings, two Hindi texts, then signed DEV builds A and B (D52) | 2026-12-16 03:30 | `e1226ce` / `e1226ce` | `specs/progress.md`, `ks-suite-private/handover-ks-labs.md` |
 | `ks-beam`, `ks-tv-launcher`, `ks-vault`, `ks-expense-manager` | none: config sync, D53 pilot (`ks-vault`, dry run) and the `v0.31.2` move done; paused otherwise | 2026-12-16 03:09 | see `origin/dev` | `ks-suite-private/handover-ks-labs.md` |
 
 neon (Antigravity) completed tasks #1 and #2 and released all locks at 22:48. claude resumed at 23:02 IST and took the rows above from their checkpoints. `ks-zipextractor` v1.1.0 run `49341161281` waits only at the owner's production gate (no writer needed).
