@@ -29,6 +29,8 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 
 neon (Antigravity) completed tasks #1 and #2 and released all locks at 22:48. claude resumed at 23:02 IST and took the rows above from their checkpoints. `ks-zipextractor` v1.1.0 run `49341161281` waits only at the owner's production gate (no writer needed).
 
+Local clones moved by the owner at 07:24 on 2026-12-15 to `Projects/KS Project/` (KS-Suite with the apps and ks-utility inside, ks-suite-private beside it); recloned from GitHub at 07:30.
+
 ## Devices (exclusive use)
 
 A device used by a test round has one holder at a time. A session takes a device only when its row says `free` or the holder hands it over, and records what it leaves on it (its `aiDevTest` files, installed DEV apps) when it gives it back. Addresses, host names and installed versions are private: `ks-suite-private/devices.md`.
@@ -36,8 +38,8 @@ A device used by a test round has one holder at a time. A session takes a device
 | Device | Holder: provider and session | Since (IST) | Until (IST) | Left on it |
 |---|---|---|---|---|
 | Windows laptop | free; offered to the ks-utility playback subagent until 03:30 (Windows device gate) | 2026-12-15 00:42 | n/a | KS JaiPlayer DEV 1.16.3-dev+e9a2084; test files in `C:\ks-windows-test\dev`, `\jp`, `\sf-1110`; PROD apps and `KS StreamFlix Server 1.10.0` untouched |
-| Google TV | claude: JaiPlayer subagent (Hindi crawl, language back to system) until 08:05, then ks-utility playback subagent (TV gate) 08:05–08:40 | 2026-12-15 07:38 | 08:40 | StreamFlix DEV and test clips in `aiDevTest`; KS JaiPlayer DEV (set to Hindi until reverted), `/sdcard/Movies/aiDevTest/jp-test-clip.mp4` |
-| Pixel | claude: StreamFlix subagent (rerun rotate-button and Hindi on `cfecc47`) until 08:05, then JaiPlayer subagent (AST-037 folder pick) 08:05–08:25 | 2026-12-15 07:38 | 08:25 | StreamFlix PROD; StreamFlix DEV and `/sdcard/aiDevTest/docs`; KS JaiPlayer DEV 1.16.3-dev+e9a2084 |
+| Google TV | claude: JaiPlayer subagent (Hindi crawl, language restore, D-pad checks) 07:45–08:30, then ks-utility playback subagent (TV gate) 08:30–09:00 | 2026-12-15 07:38 | 09:00 | StreamFlix DEV and test clips in `aiDevTest`; KS JaiPlayer DEV (language Hindi until restored), `/sdcard/Movies/aiDevTest/jp-test-clip.mp4` |
+| Pixel | claude: JaiPlayer subagent (AST-037 folder pick) 07:45–08:10, then StreamFlix subagent (re-run of four 1.11.0 checks) 08:10–08:40 | 2026-12-15 07:38 | 08:40 | StreamFlix PROD; StreamFlix DEV (`cfecc47`), test files in `/sdcard/aiDevTest/docs`; KS JaiPlayer DEV 1.16.3-dev+e9a2084 |
 | Mac | shared; no exclusive holder. DEV apps install only to `~/Applications/aiDevTest` | n/a | n/a | `~/Applications/aiDevTest/KS ZipExtractor DEV.app` (`1.1.0-dev+dd8da36`) + `~/aiDevTest/zipextractor-v11` |
 
 ## Transfer of the writer role (owner, 2026-12-14)
