@@ -125,7 +125,7 @@ test("the page links the LinkedIn profile with a translated label and no X/Twitt
   const site = (file) => readFileSync(new URL(`../site/${file}`, import.meta.url), "utf8");
   const html = site("index.html");
   const link = html.match(/<a [^>]*linkedin\.com[^>]*>/)?.[0] ?? "";
-  assert.match(link, /href="https:\/\/www\.linkedin\.com\/in\/kumarsumit89\/"/);
+  assert.match(link, /href="https:\/\/www\.linkedin\.com\/in\/ks-kumarsumit\/"/);
   assert.match(link, /data-icon="linkedin"/);
   const key = link.match(/data-t-label="([^"]+)"/)?.[1];
   for (const lang of ["en", "hi"]) assert.ok(JSON.parse(site(`lang/${lang}.json`))[key], `${lang}: ${key}`);
