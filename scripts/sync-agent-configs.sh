@@ -77,8 +77,14 @@ while IFS='|' read -r repo state targetsJson agentsJson; do
 }
 EOF
 
-  cp "$SUITE_ROOT/.aiignore" "$REPO_PATH/.aiignore"
-  cp "$SUITE_ROOT/.claudeignore" "$REPO_PATH/.claudeignore"
+  # Never overwrite a repo-specific ignore file: copy only when absent or still the canonical copy.
+  for f in .aiignore .claudeignore; do
+    if [[ -e "$REPO_PATH/$f" ]] && ! head -n1 "$REPO_PATH/$f" | grep -Eq '^# (Canonical AI ignore rules for KS-Suite|Auto-synced from .aiignore)'; then
+      echo "KEEP (repo-specific $f, not overwritten): $repo"
+    else
+      cp "$SUITE_ROOT/$f" "$REPO_PATH/$f"
+    fi
+  done
 
   # Prepend/update bounded managed header block in <repo>/CLAUDE.md without wiping repo rules
   node -e '
@@ -88,7 +94,7 @@ EOF
     const end = "<!-- ks-suite:managed:end -->";
     const block = [
       start,
-      `<!-- Auto-synced from KS-Suite. Read ../AGENTS.md + ../.claude/targets.json (or .claude/targets.json) for universal rules and target workers for ${repo}. -->`,
+      `<!-- Auto-synced from KS-Suite. Read ../AGENTS.md (suite root) for universal rules and .claude/targets.json (this repo) for the target workers of ${repo}. -->`,
       `<!-- Wrap builds with ../scripts/quiet-build.sh (16 GB RAM build lock) and keep tests XML/ARIA-first. -->`,
       end,
     ].join("\n");
