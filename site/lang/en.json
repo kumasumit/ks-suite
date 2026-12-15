@@ -15,6 +15,7 @@
   "hero.lead": "Fast, private, offline-first open-source apps for daily life — built for Android, Google TV, macOS and Windows. Zero ads, zero tracking, MIT licensed.",
   "hero.cta": "Browse apps",
   "hero.repo": "GitHub repository",
+  "hero.linkedin": "LinkedIn profile",
   "apps.heading": "Applications",
   "apps.intro": "Each card shows the newest release, downloaded straight from GitHub",
   "status.released": "Released",

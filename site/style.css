@@ -152,6 +152,8 @@ a { color: var(--color-link); text-underline-offset: 0.18em; }
 }
 .btn-outline:hover, .btn-plain:hover { background: var(--color-surface-2); }
 .btn-outline .icon { color: var(--color-subtle); }
+.btn-icon { justify-content: center; min-width: var(--touch); padding: 0; }
+.btn-icon .icon { width: 1.2rem; height: 1.2rem; }
 
 /* App grid */
 .apps { margin-bottom: var(--space-7); }
