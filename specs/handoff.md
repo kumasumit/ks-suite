@@ -20,7 +20,7 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 | `ks-suite` (root) | claude: orchestrator (Opus), handoff and specs edits only | 2026-12-14 23:02 | `a609481` / `a609481` | `specs/log.md`, `git log origin/dev` |
 | `ks-suite-private` | claude: orchestrator (Opus), review record and skills | 2026-12-14 23:02 | `e0004d6` / `7931c4b` (23:38) | `astra-architect-review.md` |
 | `ks-utility` | claude: orchestrator's subagents (worktrees `ku-wf`, `ku-pb`, `ku-p3-inv`, `ku-fe`, `ku-media1`), resumed after quota stop | 2026-12-14 23:02 | `13bb257` / `95e769f` (23:38) | `progress.md`, `astra-architect-review.md` |
-| `ks-streamflix` | claude: StreamFlix 1.11.0 release subagent (takes over neon's checkpoint `271aaa8`): DEV build on `271aaa8`, Mac DMG, TV round, release PR to the production gate | 2026-12-14 23:02 | `271aaa8` / `cfecc47` (00:35, SF-102/103) | `specs/progress.md` |
+| `ks-streamflix` | none: v1.11.0 tagged (main `840eab0`, PR #8), release run `49378680101` waits only for the owner's production click; P3 follow-ups in `specs/issues.md`; next: D48 servers-only DEV packaging | 2026-12-15 01:10 | `271aaa8` / `840eab0` | `specs/progress.md`, PR #8 |
 | `ks-zipextractor` | none: v1.1.0 published 2026-12-14 23:01 IST (tag at `5a051f5`), dev `cb527de` | 2026-12-14 23:58 | `cb527de` / `cb527de` | `specs/progress.md` |
 | `ks-jaiplayer` | none: claude finished Phase 4 (AST-030..037, JP-032..040), release caller back at `@main` (`1e49298`); next DEV/release is 1.17.0 | 2026-12-15 00:40 | `51c4081` / `dbe2d0b` | `specs/progress.md`, `astra-architect-review.md` |
 | `ks-download-manager` | none: `dm-checks.ps1` (`6e0bce7` DEV `49314878217`) passed `Sumit-PC` `VERDICT=PASS` (6/6 checks); DEV uninstalled (`AST-056`) | 2026-12-14 22:48 | `6e0bce7` / `6e0bce7` | `specs/progress.md` |
@@ -36,7 +36,7 @@ A device used by a test round has one holder at a time. A session takes a device
 | Device | Holder: provider and session | Since (IST) | Until (IST) | Left on it |
 |---|---|---|---|---|
 | Windows laptop | free; offered to the ks-utility playback subagent until 03:30 (Windows device gate) | 2026-12-15 00:42 | n/a | KS JaiPlayer DEV 1.16.3-dev+e9a2084; test files in `C:\ks-windows-test\dev`, `\jp`, `\sf-1110`; PROD apps and `KS StreamFlix Server 1.10.0` untouched |
-| Google TV | claude: StreamFlix 1.11.0 subagent (`DEVICES=tv NO_PIXEL=1` round on the `271aaa8` DEV build) | 2026-12-14 23:02 | 06:45 | StreamFlix DEV and test clips in `aiDevTest` |
+| Google TV | free (StreamFlix 1.11.0 round done; TV went offline after it, may not be on the home screen) | 2026-12-15 01:10 | n/a | StreamFlix DEV and test clips in `aiDevTest` |
 | Pixel | free, LOCKED after the playback screen-off step (owner unlocks; PIN never typed) | 2026-12-15 01:01 | n/a | StreamFlix PROD; KS JaiPlayer DEV 1.16.3-dev+e9a2084; playback sample host uninstalled |
 | Mac | shared; no exclusive holder. DEV apps install only to `~/Applications/aiDevTest` | n/a | n/a | `~/Applications/aiDevTest/KS ZipExtractor DEV.app` (`1.1.0-dev+dd8da36`) + `~/aiDevTest/zipextractor-v11` |
 
