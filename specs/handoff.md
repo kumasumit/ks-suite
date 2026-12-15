@@ -24,7 +24,7 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 | `ks-zipextractor` | none: v1.1.0 published 2026-12-14 23:01 IST (tag at `5a051f5`), dev `cb527de` | 2026-12-14 23:58 | `cb527de` / `cb527de` | `specs/progress.md` |
 | `ks-jaiplayer` | none: claude finished Phase 4 (AST-030..037, JP-032..040), release caller back at `@main` (`1e49298`); next DEV/release is 1.17.0 | 2026-12-15 00:40 | `51c4081` / `dbe2d0b` | `specs/progress.md`, `astra-architect-review.md` |
 | `ks-download-manager` | none: `dm-checks.ps1` (`6e0bce7` DEV `49314878217`) passed `Sumit-PC` `VERDICT=PASS` (6/6 checks); DEV uninstalled (`AST-056`) | 2026-12-14 22:48 | `6e0bce7` / `6e0bce7` | `specs/progress.md` |
-| `ks-forge` | none: claude pushed `79ca2d8` (FG-007 ASCII recipe names, FG-008 fg-checks.ps1 DEV-only with production-data hash check); not yet parsed by PowerShell or run on the laptop (needs a Release DEV rehearsal installer and production KS Forge closed) | 2026-12-15 00:25 | `710160e` / `79ca2d8` | `specs/progress.md` |
+| `ks-forge` | none: claude pushed FG-009 (`ef1a58d`, `d9a2a13`: Tab completion offers `KS\ Project/` and `"KS Project"/`, PowerShell/cmd quoted only; fix-it hint after a split path; owner chose both forms), FG-010 (`5bbc447`: split panes clipped by the Settings `.row` style), DEV round `a1d45cb` (run 49446506676, 0.4.2: Windows PASS in PowerShell; Mac GUI checks NOT RUN, clicks refused as user interrupt). Next: DEV build with FG-010, Mac GUI checks, and fix the PowerShell row tag ("in double quotes" on a single-quoted row, `/` instead of `\`), the popup cut at a narrow pane edge. Open owner question: hint after any failed command or only `cd`. | 2026-12-15 08:50 | n/a | n/a |
 | `ks-beam`, `ks-tv-launcher`, `ks-vault`, `ks-expense-manager` | none: paused, frozen until the owner activates them | n/a | n/a | n/a |
 
 neon (Antigravity) completed tasks #1 and #2 and released all locks at 22:48. claude resumed at 23:02 IST and took the rows above from their checkpoints. `ks-zipextractor` v1.1.0 run `49341161281` waits only at the owner's production gate (no writer needed).
@@ -37,10 +37,10 @@ A device used by a test round has one holder at a time. A session takes a device
 
 | Device | Holder: provider and session | Since (IST) | Until (IST) | Left on it |
 |---|---|---|---|---|
-| Windows laptop | free; offered to the ks-utility playback subagent until 03:30 (Windows device gate) | 2026-12-15 00:42 | n/a | KS JaiPlayer DEV 1.16.3-dev+e9a2084; test files in `C:\ks-windows-test\dev`, `\jp`, `\sf-1110`; PROD apps and `KS StreamFlix Server 1.10.0` untouched |
-| Google TV | claude: JaiPlayer subagent (Hindi crawl, language restore, D-pad checks) 07:45–08:30, then ks-utility playback subagent (TV gate) 08:30–09:00 | 2026-12-15 07:38 | 09:00 | StreamFlix DEV and test clips in `aiDevTest`; KS JaiPlayer DEV (language Hindi until restored), `/sdcard/Movies/aiDevTest/jp-test-clip.mp4` |
-| Pixel | claude: JaiPlayer subagent (AST-037 folder pick) 07:45–08:10, then StreamFlix subagent (re-run of four 1.11.0 checks) 08:10–08:40 | 2026-12-15 07:38 | 08:40 | StreamFlix PROD; StreamFlix DEV (`cfecc47`), test files in `/sdcard/aiDevTest/docs`; KS JaiPlayer DEV 1.16.3-dev+e9a2084 |
-| Mac | shared; no exclusive holder. DEV apps install only to `~/Applications/aiDevTest` | n/a | n/a | `~/Applications/aiDevTest/KS ZipExtractor DEV.app` (`1.1.0-dev+dd8da36`) + `~/aiDevTest/zipextractor-v11` |
+| Windows laptop | free; owner switches it off at 09:00 | 2026-12-15 08:50 | n/a | KS JaiPlayer DEV 1.16.3-dev+e9a2084; KS Forge DEV 0.4.2-dev+dbd0d93 (per-user); test files in `C:\ks-windows-test\` |
+| Google TV | free; sleep settings restored (600000 / 1200000 / 14400000) | 2026-12-15 08:50 | n/a | StreamFlix DEV and test clips in `aiDevTest`; KS JaiPlayer DEV on system language; `/sdcard/Movies/aiDevTest/jp-test-clip.mp4` |
+| Pixel | free; stay-awake-while-charging off again; owner may turn wireless debugging off (turn it on before evening tests) | 2026-12-15 08:50 | n/a | StreamFlix PROD; StreamFlix DEV `cfecc47` (English, auto-rotate off); KS JaiPlayer DEV; test files in `/sdcard/aiDevTest` |
+| Mac | shared; no exclusive holder; owner restarts it after 18:00 2026-12-15. DEV apps install only to `~/Applications/aiDevTest` | n/a | n/a | `~/Applications/aiDevTest/KS ZipExtractor DEV.app` (`1.1.0-dev+dd8da36`) + `~/aiDevTest/zipextractor-v11` | KS Forge DEV 0.4.2 in `~/Applications/aiDevTest`; `~/aiDevTest/forge`.
 
 ## Transfer of the writer role (owner, 2026-12-14)
 
