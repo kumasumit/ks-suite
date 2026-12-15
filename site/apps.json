@@ -1,6 +1,17 @@
 {
   "groups": [
     {
+      "id": "desktop",
+      "title": {
+        "en": "Developer & desktop tools",
+        "hi": "डेवलपर और डेस्कटॉप टूल"
+      },
+      "note": {
+        "en": "Fast native tools for macOS and Windows.",
+        "hi": "macOS और Windows के लिए तेज़ नेटिव टूल।"
+      }
+    },
+    {
       "id": "media",
       "title": {
         "en": "Google TV and media",
@@ -23,14 +34,14 @@
       }
     },
     {
-      "id": "desktop",
+      "id": "games",
       "title": {
-        "en": "Desktop tools",
-        "hi": "डेस्कटॉप टूल"
+        "en": "Offline games",
+        "hi": "ऑफ़लाइन गेम"
       },
       "note": {
-        "en": "For Windows and macOS.",
-        "hi": "Windows और macOS के लिए।"
+        "en": "Zero ads, zero tracking, 100% offline.",
+        "hi": "न विज्ञापन, न ट्रैकिंग, पूरी तरह ऑफ़लाइन।"
       }
     }
   ],
@@ -78,9 +89,6 @@
         "macos",
         "windows"
       ],
-      "platformStatus": {
-        "windows": "beta"
-      },
       "stack": "Rust · Tauri · TypeScript",
       "tagline": {
         "en": "Fast, private terminal for macOS and Windows, with tabs, split panes, themes and profiles.",
@@ -98,9 +106,6 @@
         "macos",
         "windows"
       ],
-      "platformStatus": {
-        "windows": "beta"
-      },
       "stack": "Kotlin Multiplatform",
       "tagline": {
         "en": "Fast, local-first archive extractor and creator for macOS and Windows.",
@@ -108,6 +113,24 @@
       },
       "repo": "kumasumit/ks-zipextractor",
       "status": "released"
+    },
+    {
+      "id": "ks-code",
+      "name": "KS Code",
+      "group": "desktop",
+      "icon": "code2",
+      "platforms": [
+        "macos",
+        "windows"
+      ],
+      "stack": "Rust · GPUI",
+      "tagline": {
+        "en": "Lightweight native AI code editor in Rust (zero Electron) where Claude, Codex, Gemini and open models share one thread.",
+        "hi": "Rust में बना हल्का नेटिव AI कोड एडिटर (बिना Electron), जहाँ Claude, Codex, Gemini और ओपन मॉडल एक ही कॉन्टेक्स्ट शेयर करते हैं।"
+      },
+      "repo": "kumasumit/ks-code",
+      "status": "coming-soon",
+      "planned": true
     },
     {
       "id": "ks-jaiplayer",
@@ -139,9 +162,6 @@
         "android",
         "google-tv"
       ],
-      "platformStatus": {
-        "windows": "beta"
-      },
       "stack": "Kotlin Multiplatform",
       "tagline": {
         "en": "Free, open-source home media server: run it on your Mac or Windows PC, then browse and stream your library on phone and TV.",
@@ -203,6 +223,23 @@
       },
       "repo": "kumasumit/ks-expense-manager",
       "status": "released"
+    },
+    {
+      "id": "ks-ludo",
+      "name": "KS Ludo",
+      "group": "games",
+      "icon": "gamepad2",
+      "platforms": [
+        "android"
+      ],
+      "stack": "Kotlin · Compose",
+      "tagline": {
+        "en": "Offline Ludo for 2–4 players and 2v2 teams with 1-Token-Out mode. Zero ads, zero internet permission.",
+        "hi": "2 से 4 खिलाड़ियों और 2v2 टीमों के लिए 1-टोकन-आउट मोड वाला ऑफ़लाइन लूडो। न विज्ञापन, न इंटरनेट अनुमति।"
+      },
+      "repo": "kumasumit/ks-ludo",
+      "status": "coming-soon",
+      "planned": true
     }
   ]
 }

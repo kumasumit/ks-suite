@@ -17,6 +17,9 @@
     download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
     external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
     code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+    code2: '<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>',
+    gamepad2: '<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
+    linkedin: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>',
     tv: '<rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/>',
     monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
     laptop: '<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
@@ -169,6 +172,7 @@
       a.icon = "layers";
     }
     if (a.restricted != null && typeof a.restricted !== "boolean") problems.push("restricted");
+    if (a.planned != null && typeof a.planned !== "boolean") problems.push("planned");
     if (!STATUSES.includes(a.status)) problems.push("status");
     if (!Array.isArray(a.platforms) || !a.platforms.length || !a.platforms.every((p) => p in PLATFORMS)) problems.push("platforms");
     if (a.platformStatus != null && (typeof a.platformStatus !== "object" ||
@@ -334,6 +338,10 @@
       box.append(el("span", { class: "lock-note" }, icon("lock"), el("span", null, t("access.private"))));
       return box;
     }
+    if (app.planned) {
+      box.append(el("span", { class: "muted" }, t("status.plannedNote")));
+      return box;
+    }
     if (statusOf(app) === "coming-soon") { box.append(source()); return box; }
     if (!state.releases.has(app.id)) { box.append(el("span", { class: "muted" }, t("release.checking"))); return box; }
     const release = state.releases.get(app.id);
@@ -378,7 +386,7 @@
         el("span", { class: "icon-box" }, icon(app.icon)),
         el("div", null,
           el("div", { class: "name-row" }, el("h4", { id: titleId }, app.name), badges),
-          el("a", { class: "repo-id", href: `https://github.com/${app.repo}` }, app.id))),
+          app.planned ? el("span", { class: "repo-id" }, app.id) : el("a", { class: "repo-id", href: `https://github.com/${app.repo}` }, app.id))),
       platforms);
 
     const meta = el("p", { class: "card-meta" });
@@ -390,7 +398,8 @@
     }
 
     const hue = `hue-${state.apps.indexOf(app) % 6}`; // one colour per app, in apps.json order
-    return el("li", { "data-app": app.id, class: hue },
+    const isTarget = location.hash === `#${app.id}`;
+    return el("li", { id: app.id, "data-app": app.id, class: isTarget ? `${hue} is-target` : hue },
       el("article", { class: "card", "aria-labelledby": titleId },
         head,
         el("p", { class: "tagline", lang: state.language }, app.tagline[state.language]),
@@ -430,20 +439,30 @@
   function draw() {
     drawStatic();
     drawApps();
+    observeReleases();
   }
 
-  // ---------- View: the apps show only while "See the apps" is on (#apps) ----------
+  // ---------- Hash navigation & per-app deep links ----------
 
-  function applyView(moveFocus) {
-    const showApps = location.hash === "#apps";
-    document.documentElement.dataset.view = showApps ? "apps" : "home";
-    document.getElementById("see-apps")?.setAttribute("aria-checked", String(showApps));
-    if (showApps) loadReleases();
-    if (showApps && moveFocus) {
-      const section = document.getElementById("apps");
-      section?.focus({ preventScroll: true });
-      section?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  function applyHash(shouldScroll) {
+    for (const node of document.querySelectorAll("[data-app].is-target")) node.classList.remove("is-target");
+    const id = location.hash.slice(1);
+    if (!id) return;
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    if (id === "apps") {
+      if (shouldScroll) {
+        const section = document.getElementById("apps");
+        section?.focus({ preventScroll: true });
+        section?.scrollIntoView({ block: "start", behavior });
+      }
+      return;
     }
+    const app = state.apps.find((a) => a.id === id);
+    if (!app) return;
+    const target = document.querySelector(`[data-app="${app.id}"]`);
+    if (!target) return;
+    target.classList.add("is-target");
+    if (shouldScroll) target.scrollIntoView({ block: "center", behavior });
   }
 
   // ---------- Start ----------
@@ -459,18 +478,7 @@
   }
 
   async function start() {
-    applyView(false);
-    window.addEventListener("hashchange", () => applyView(true));
-    // The switch adds #apps to the address (hashchange then shows the apps) or takes it
-    // away again; either way Back returns to the previous state.
-    document.getElementById("see-apps")?.addEventListener("click", () => {
-      if (location.hash === "#apps") {
-        history.pushState(null, "", location.pathname + location.search);
-        applyView(false);
-      } else {
-        location.hash = "apps";
-      }
-    });
+    window.addEventListener("hashchange", () => applyHash(true));
     state.language = resolveLanguage(savedChoice(), navigator.languages);
 
     document.getElementById("lang-select")?.addEventListener("change", (e) => {
@@ -514,22 +522,47 @@
       return !problems.length;
     });
     draw();
-    applyView(true); // a shared link ending in #apps opens straight on the apps, once they are drawn
-
+    applyHash(Boolean(location.hash));
   }
 
-  // The release requests (one per app, up to nine) start when the apps are first shown, not on a visit that
-  // stays on the home view (AST-017). Until they answer, each card says "checking" and falls back to the links.
-  let releasesStarted = false;
-  function loadReleases() {
-    if (releasesStarted || !state.apps.length || document.documentElement.dataset.view !== "apps") return;
-    releasesStarted = true;
-    for (const app of state.apps.filter((a) => !a.restricted)) {
-      fetchRelease(app.repo).then((release) => {
-        state.releases.set(app.id, release);
-        // Replace only this card, so focus elsewhere on the page is kept.
-        document.querySelector(`[data-app="${app.id}"]`)?.replaceWith(card(app));
-      });
+  // Lazy release loading (AST-017): fetch GitHub release assets only as cards enter or near the
+  // viewport, skip restricted/planned/coming-soon apps, and request each app at most once.
+  const releaseRequested = new Set();
+  let releaseObserver = null;
+
+  function requestRelease(app) {
+    if (!app || app.restricted || app.planned || app.status === "coming-soon") return;
+    if (releaseRequested.has(app.id)) return;
+    releaseRequested.add(app.id);
+    fetchRelease(app.repo).then((release) => {
+      state.releases.set(app.id, release);
+      const existing = document.querySelector(`[data-app="${app.id}"]`);
+      if (!existing) return;
+      const updated = card(app);
+      if (location.hash === `#${app.id}`) updated.classList.add("is-target");
+      existing.replaceWith(updated);
+    });
+  }
+
+  function observeReleases() {
+    if (releaseObserver) releaseObserver.disconnect();
+    const eligible = state.apps.filter((a) => !a.restricted && !a.planned && a.status !== "coming-soon" && !releaseRequested.has(a.id));
+    if (!eligible.length) return;
+    if (typeof IntersectionObserver !== "function") {
+      for (const app of eligible) requestRelease(app);
+      return;
+    }
+    releaseObserver = new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        const app = state.apps.find((a) => a.id === entry.target.dataset.app);
+        if (app) requestRelease(app);
+      }
+    }, { rootMargin: "200px 0px" });
+    for (const app of eligible) {
+      const node = document.querySelector(`[data-app="${app.id}"]`);
+      if (node) releaseObserver.observe(node);
     }
   }
 

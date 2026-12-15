@@ -114,47 +114,21 @@ a { color: var(--color-link); text-underline-offset: 0.18em; }
   width: var(--avatar-size); height: var(--avatar-size); border-radius: 50%; flex: none;
   object-fit: cover; border: var(--border-width) solid var(--color-border);
 }
-.intro-text { display: grid; gap: var(--space-3); }
+.intro-text { display: grid; gap: var(--space-2); }
 .intro h1 {
   font-size: var(--font-size-hero); font-weight: var(--font-weight-hero);
   letter-spacing: var(--letter-spacing-hero); line-height: var(--line-height-tight);
   color: var(--color-heading); margin: 0; text-wrap: balance;
 }
-.lead { margin: 0; color: var(--color-subtle); font-size: var(--font-size-lead); line-height: 1.6; max-width: 38rem; }
+.byline {
+  margin: 0;
+  font-family: var(--font-mono); font-size: var(--font-size-small);
+  color: var(--color-muted);
+}
+.lead { margin: var(--space-1) 0 0; color: var(--color-subtle); font-size: var(--font-size-lead); line-height: 1.6; max-width: 38rem; }
 
-.intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-
-/* "See the apps": an on/off switch. Off hides the apps, on shows them. */
-.toggle {
-  display: inline-flex; align-items: center; gap: var(--space-3);
-  min-height: var(--touch); padding: 0 var(--space-4) 0 var(--space-3);
-  border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius);
-  background: var(--color-surface); color: var(--color-text);
-  font: inherit; font-size: var(--font-size-small); font-weight: var(--font-weight-strong);
-  cursor: pointer; transition: background-color var(--motion), border-color var(--motion);
-}
-.toggle:hover { background: var(--color-surface-2); }
-.toggle-track {
-  position: relative; flex: none; width: var(--toggle-width); height: var(--toggle-height);
-  border-radius: calc(var(--toggle-height) / 2); background: var(--toggle-off);
-  transition: background-color var(--motion);
-}
-.toggle-knob {
-  position: absolute; top: var(--toggle-gap); left: var(--toggle-gap);
-  width: calc(var(--toggle-height) - 2 * var(--toggle-gap)); height: calc(var(--toggle-height) - 2 * var(--toggle-gap));
-  border-radius: 50%; background: var(--toggle-knob);
-  transition: transform var(--motion);
-}
-.toggle[aria-checked="true"] .toggle-track { background: var(--color-accent); }
-.toggle[aria-checked="true"] .toggle-knob {
-  background: var(--color-on-accent);
-  transform: translateX(calc(var(--toggle-width) - var(--toggle-height)));
-}
-@media (forced-colors: active) { .toggle-track { border: 1px solid CanvasText; } .toggle-knob { background: CanvasText; } }
-
-/* The apps view: hidden until the switch is on (the address ends in #apps; theme-init.js and app.js set data-view) */
-html[data-view="home"] [data-part="apps"] { display: none; }
-html[data-view="home"] .intro { border-bottom: 0; }
+.intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.intro .btn { white-space: nowrap; }
 
 @media (max-width: 30rem) {
   .intro { padding-block: var(--space-7) var(--space-6); }
@@ -202,7 +176,7 @@ html[data-view="home"] .intro { border-bottom: 0; }
   /* At most two columns: the groups hold two or four apps, so rows always fill evenly. */
   grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--card-min), calc((100% - var(--space-4)) / 2))), 1fr));
 }
-.grid > li { display: flex; }
+.grid > li { display: flex; scroll-margin-top: 5rem; }
 
 .card {
   flex: 1; display: flex; flex-direction: column; gap: var(--space-4);
@@ -212,6 +186,10 @@ html[data-view="home"] .intro { border-bottom: 0; }
   transition: border-color var(--motion), box-shadow var(--motion);
 }
 .card:hover, .card:focus-within { border-color: var(--color-border-strong); box-shadow: var(--shadow-hover); }
+[data-app].is-target .card {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent), var(--shadow-hover);
+}
 .card-head { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: flex-start; justify-content: space-between; }
 .card-title { display: flex; gap: var(--space-3); align-items: center; min-width: 0; }
 .icon-box {

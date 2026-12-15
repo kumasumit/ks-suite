@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>KS-Suite: free, private apps</title>
-  <meta name="description" content="KS-Suite: free, open-source, privacy-focused apps with no ads and no tracking. A Google TV launcher, a media player, a home media server, casting to TVs, an offline vault, an expense tracker, a download manager and a terminal, for Android, Google TV, macOS and Windows.">
+  <title>KS Labs: free, private apps</title>
+  <meta name="description" content="Fast, private, offline-first open-source apps for Android, Google TV, macOS and Windows. Zero ads, zero tracking, MIT licensed.">
   <link rel="canonical" href="https://kumasumit.github.io/ks-suite/">
   <link rel="alternate" hreflang="en" href="https://kumasumit.github.io/ks-suite/">
   <link rel="alternate" hreflang="hi" href="https://kumasumit.github.io/ks-suite/">
@@ -14,15 +14,20 @@
   <link rel="sitemap" type="application/xml" href="https://kumasumit.github.io/ks-suite/sitemap.xml">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="KS-Suite">
-  <meta property="og:title" content="KS-Suite: free, private apps">
-  <meta property="og:description" content="Free, open-source apps for Android, Google TV, macOS and Windows. No ads, no tracking.">
+  <meta property="og:site_name" content="KS Labs">
+  <meta property="og:title" content="KS Labs: free, private apps">
+  <meta property="og:description" content="Free, private, offline-first open-source apps for Android, Google TV, macOS and Windows. Zero ads, zero tracking.">
   <meta property="og:url" content="https://kumasumit.github.io/ks-suite/">
+  <meta property="og:image" content="https://kumasumit.github.io/ks-suite/icons/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="KS Labs: free, private open-source apps">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="hi_IN">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="KS-Suite: free, private apps">
-  <meta name="twitter:description" content="Free, open-source apps for Android, Google TV, macOS and Windows. No ads, no tracking.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="KS Labs: free, private apps">
+  <meta name="twitter:description" content="Free, private, offline-first open-source apps for Android, Google TV, macOS and Windows. Zero ads, zero tracking.">
+  <meta name="twitter:image" content="https://kumasumit.github.io/ks-suite/icons/og-card.png">
   <link rel="icon" href="icons/ks-suite.svg" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=__VERSION__">
   <link rel="stylesheet" href="style.css?v=__VERSION__">
@@ -35,7 +40,7 @@
 
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="./"><img src="icons/ks-suite.svg" alt="">KS-Suite</a>
+      <a class="brand" href="./"><img src="icons/ks-suite.svg" alt="">KS Labs</a>
       <div class="controls">
         <div class="switch theme-switch" role="group" aria-label="Theme" data-t-label="theme.label">
           <button type="button" data-theme-choice="system" aria-pressed="true" aria-label="System" data-t-label="theme.system" data-icon="monitor"></button>
@@ -59,15 +64,17 @@
   <main>
     <section class="intro wrap">
       <div class="intro-main">
-        <img class="avatar" src="icons/avatar.jpg" width="64" height="64" alt="The developer of KS-Suite" data-t-alt="hero.avatar">
+        <img class="avatar" src="icons/avatar.jpg" width="64" height="64" alt="The developer of KS Labs" data-t-alt="hero.avatar">
         <div class="intro-text">
-          <h1>KS-Suite</h1>
+          <h1>KS Labs</h1>
+          <p class="byline" data-t="hero.byline">KS-Suite · by Kumar Sumit</p>
           <p class="lead" data-t="hero.lead"></p>
         </div>
       </div>
       <div class="intro-actions">
-        <button type="button" class="toggle" id="see-apps" role="switch" aria-checked="false" aria-controls="apps"><span class="toggle-track" aria-hidden="true"><span class="toggle-knob"></span></span><span data-t="hero.cta">See the apps</span></button>
-        <a class="btn btn-outline" href="https://github.com/kumasumit/ks-suite"><span data-icon="folderGit"></span><span data-t="hero.repo">KS-Suite repository</span></a>
+        <a class="btn" href="#apps"><span data-icon="arrowDown"></span><span data-t="hero.cta">Browse apps</span></a>
+        <a class="btn btn-outline" href="https://github.com/kumasumit/ks-suite"><span data-icon="folderGit"></span><span data-t="hero.repo">GitHub repository</span></a>
+        <!-- LinkedIn icon link will be added once the owner provides their linkedin.com/in/... profile URL -->
       </div>
     </section>
 

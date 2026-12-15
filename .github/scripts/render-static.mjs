@@ -58,7 +58,7 @@ async function main() {
               <h4>${esc(a.name)}</h4>
               <p>${esc(a.tagline.en)}</p>
               <p>Platforms: ${esc(platforms)}. ${esc(STATUS[a.status] || a.status)}.${a.stack ? ` Built with ${esc(a.stack)}.` : ""}</p>
-              <p><a href="${repo}/releases">Download ${esc(a.name)}</a> · <a href="${repo}">Source code</a></p>
+              <p>${a.planned ? `In development · <a href="https://github.com/kumasumit/ks-suite">KS-Suite</a>` : `<a href="${repo}/releases">Download ${esc(a.name)}</a> · <a href="${repo}">Source code</a>`}</p>
             </article>`;
     }).join("");
     return `
@@ -77,13 +77,13 @@ async function main() {
         "@type": "WebSite",
         "@id": `${PAGE}#site`,
         url: PAGE,
-        name: "KS-Suite",
+        name: "KS Labs · KS-Suite",
         description: en["hero.lead"] || "Free, privacy-focused apps with no ads and no tracking.",
         inLanguage: ["en", "hi"],
       },
       {
         "@type": "ItemList",
-        name: "KS-Suite apps",
+        name: "KS Labs · KS-Suite apps",
         itemListElement: apps.map((a, i) => ({
           "@type": "ListItem",
           position: i + 1,
@@ -91,11 +91,11 @@ async function main() {
             "@type": "SoftwareApplication",
             name: a.name,
             description: a.tagline.en,
-            applicationCategory: a.group === "desktop" ? "UtilitiesApplication" : a.group === "media" ? "MultimediaApplication" : "LifestyleApplication",
+            applicationCategory: a.group === "games" ? "GameApplication" : a.group === "desktop" ? "UtilitiesApplication" : a.group === "media" ? "MultimediaApplication" : "LifestyleApplication",
             operatingSystem: [...new Set(a.platforms.map((p) => OS[p] || p))].join(", "),
-            url: `https://github.com/${a.repo}`,
-            downloadUrl: `https://github.com/${a.repo}/releases`,
-            codeRepository: `https://github.com/${a.repo}`,
+            url: a.planned ? `${PAGE}#${a.id}` : `https://github.com/${a.repo}`,
+            downloadUrl: a.planned ? undefined : `https://github.com/${a.repo}/releases`,
+            codeRepository: a.planned ? "https://github.com/kumasumit/ks-suite" : `https://github.com/${a.repo}`,
             license: "https://opensource.org/licenses/MIT",
             isAccessibleForFree: true,
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -116,11 +116,14 @@ async function main() {
     `  <link rel="alternate" hreflang="hi" href="${PAGE}">`,
     `  <link rel="alternate" hreflang="x-default" href="${PAGE}">`,
     '  <meta name="author" content="Kumar Sumit">',
-    '  <meta name="keywords" content="KS-Suite, free apps, open-source, privacy-first, no ads, no tracking, Android, Google TV, macOS, Windows">',
+    '  <meta name="keywords" content="KS Labs, KS-Suite, free apps, open-source, privacy-first, no ads, no tracking, Android, Google TV, macOS, Windows">',
     '  <meta name="theme-color" content="#101114">',
-    `  <meta property="og:image" content="${PAGE}icons/avatar.jpg">`,
-    '  <meta property="og:image:alt" content="KS-Suite free, privacy-first apps">',
-    '  <meta name="twitter:image" content="https://kumasumit.github.io/ks-suite/icons/avatar.jpg">',
+    `  <meta property="og:image" content="${PAGE}icons/og-card.png">`,
+    '  <meta property="og:image:width" content="1200">',
+    '  <meta property="og:image:height" content="630">',
+    '  <meta property="og:image:alt" content="KS Labs: free, private open-source apps">',
+    '  <meta name="twitter:card" content="summary_large_image">',
+    `  <meta name="twitter:image" content="${PAGE}icons/og-card.png">`,
   ];
   for (const tag of seoTags) {
     const key = tag.match(/(?:hreflang="([^"]+)"|name="([^"]+)"|property="([^"]+)")/);
