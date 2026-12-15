@@ -1,0 +1,57 @@
+name: Release
+
+# Thin caller delegating build, signing (ks-release + KS_UPDATE_KEY + D52 Mac cert),
+# checksums, provenance attestations, and release publication to ks-utility@main.
+# After publish succeeds, dispatches `app-released` to kumasumit/ks-suite so site/ updates.
+on:
+  push:
+    tags:
+      - "v*.*.*"
+      - "android-v*.*.*"
+      - "google-tv-v*.*.*"
+      - "mac-v*.*.*"
+      - "windows-v*.*.*"
+      - "chrome-v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "DEV rehearsal version (e.g. 0.1.0-dev+sha). Never publishes."
+        required: true
+        type: string
+      platform:
+        description: "Optional single platform filter (android|google-tv|mac|windows|chrome)."
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # Replace the reusable workflow path below according to stack (`kotlin-app-release.yml` or `tauri-app-release-publish.yml`).
+  # Runners inside ks-utility are pinned to ubuntu-24.04, macos-15, and windows-2025 with SHA-pinned actions.
+  release:
+    uses: kumasumit/ks-utility/.github/workflows/kotlin-app-release.yml@main
+    with:
+      version: ${{ inputs.version || '' }}
+      platform: ${{ inputs.platform || '' }}
+    secrets: inherit
+
+  notify-site:
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Trigger KS-Suite GitHub Pages refresh
+        env:
+          GH_TOKEN: ${{ secrets.KS_APPS_DISPATCH_TOKEN }}
+        run: |
+          if [ -n "$GH_TOKEN" ]; then
+            gh api repos/kumasumit/ks-suite/dispatches -f event_type=app-released -f "client_payload[repo]=${GITHUB_REPOSITORY}" -f "client_payload[tag]=${GITHUB_REF_NAME}" || true
+          fi

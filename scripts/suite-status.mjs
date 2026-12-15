@@ -28,7 +28,7 @@ const WORK_PARENT = resolve(ROOT, '..');
 const PRIVATE_DIR = join(WORK_PARENT, 'ks-suite-private');
 const UTIL_DIR = join(ROOT, 'ks-utility');
 
-const REPOS = [
+const FALLBACK_REPOS = [
   { name: '.', path: ROOT, kind: 'hub', state: 'active' },
   { name: 'ks-utility', path: UTIL_DIR, kind: 'utility', state: 'active' },
   { name: 'ks-jaiplayer', path: join(ROOT, 'ks-jaiplayer'), kind: 'kotlin', state: 'active' },
@@ -42,6 +42,30 @@ const REPOS = [
   { name: 'ks-expense-manager', path: join(ROOT, 'ks-expense-manager'), kind: 'kotlin', state: 'paused' },
   { name: '../ks-suite-private', path: PRIVATE_DIR, kind: 'private', state: 'active' },
 ];
+
+export function loadRepos(rootDir = ROOT) {
+  const regFile = join(rootDir, 'suite-registry.json');
+  if (!existsSync(regFile)) return FALLBACK_REPOS;
+  try {
+    const reg = JSON.parse(readFileSync(regFile, 'utf8'));
+    const list = [{ name: '.', path: rootDir, kind: 'hub', state: 'active' }];
+    if (reg.utility) {
+      list.push({ name: reg.utility.id, path: join(rootDir, reg.utility.id), kind: 'utility', state: reg.utility.state || 'active' });
+    }
+    for (const a of (reg.apps || [])) {
+      const p = join(rootDir, a.id);
+      // Planned apps appear once scaffolded on disk so existing checkout health isn't noisy beforehand.
+      if (a.state === 'planned' && !existsSync(p)) continue;
+      list.push({ name: a.id, path: p, kind: a.kind || 'kotlin', state: a.state || 'active' });
+    }
+    list.push({ name: '../ks-suite-private', path: resolve(rootDir, '..', 'ks-suite-private'), kind: 'private', state: 'active' });
+    return list;
+  } catch {
+    return FALLBACK_REPOS;
+  }
+}
+
+const REPOS = loadRepos(ROOT);
 
 function run(cmd, cmdArgs, cwd = ROOT, timeout = 8000) {
   const res = spawnSync(cmd, cmdArgs, { cwd, encoding: 'utf8', timeout });

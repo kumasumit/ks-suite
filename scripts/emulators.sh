@@ -165,7 +165,23 @@ case "${1:-}" in
     ;;
   start)
     which="${2:?phone, tv or tv-<inches>}"; avd=$(avd_of "$which"); port=$(port_of "$which"); serial="emulator-$port"
-    extra=""; [ "${3:-}" = "--headless" ] && extra="-no-window -no-audio"
+    extra=""; allow_multi=0
+    shift 2
+    for arg in "$@"; do
+      case "$arg" in
+        --headless) extra="$extra -no-window -no-audio" ;;
+        --allow-multi) allow_multi=1 ;;
+      esac
+    done
+    # Single-emulator RAM guard (16 GB Mac): stop other running AVDs before starting a different one
+    if [ "$allow_multi" -eq 0 ]; then
+      for running in $("$ADB" devices | awk '/^emulator-[0-9]+[[:space:]]+device/ {print $1}'); do
+        [ "$running" = "$serial" ] && continue
+        echo "Single-emulator rule: stopping $running before starting $avd..." >&2
+        "$ADB" -s "$running" emu kill >/dev/null 2>&1 || true
+        sleep 2
+      done
+    fi
     check_port "$serial" "$avd" || exit 1
     if [ -z "$(avd_on "$serial")" ]; then
       # shellcheck disable=SC2086
@@ -180,6 +196,18 @@ case "${1:-}" in
     done
     "$ADB" -s "$serial" shell input keyevent 82 >/dev/null 2>&1 || true   # dismiss the lock screen
     echo "$avd booted as $serial"
+    ;;
+  prune)
+    # Keep only the 3 canonical AVDs to save SSD space on 512 GB Mac
+    if "$ADB" devices | grep -q '^emulator-'; then
+      echo "Stop running emulators before pruning AVDs." >&2; exit 1
+    fi
+    for existing in $("$EMULATOR" -list-avds 2>/dev/null || true); do
+      case "$existing" in
+        ks-phone-36|ks-tv-36|ks-tv-55in) echo "KEEP: $existing" ;;
+        ks-*) echo "DELETE: $existing"; "$AVDMANAGER" delete avd -n "$existing" >/dev/null ;;
+      esac
+    done
     ;;
   stop)
     which="${2:?phone, tv or tv-<inches>}"; avd=$(avd_of "$which"); serial="emulator-$(port_of "$which")"

@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "graphify hook-guard search",
+            "command": "sh -c '[ -f graphify-out/graph.json ] && exec graphify hook-guard search || exit 0'",
             "timeout": 10
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "graphify hook-guard read",
+            "command": "sh -c '[ -f graphify-out/graph.json ] && exec graphify hook-guard read || exit 0'",
             "timeout": 10
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "graphify hook-guard compact",
+            "command": "sh -c '[ -f graphify-out/graph.json ] && exec graphify hook-guard compact || exit 0'",
             "timeout": 10
           }
         ]

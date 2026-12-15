@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "platformAgents": {
+    "android": "android-phone",
+    "android-phone": "android-phone",
+    "google-tv": "google-tv",
+    "macos": "macos-desktop",
+    "windows": "windows-desktop",
+    "chrome": "chrome-ext"
+  },
+  "utility": {
+    "id": "ks-utility",
+    "kind": "utility",
+    "state": "active",
+    "platforms": ["android", "google-tv", "macos", "windows", "chrome"],
+    "issuePrefix": "KU"
+  },
+  "apps": [
+    {
+      "id": "ks-jaiplayer",
+      "name": "KS JaiPlayer",
+      "kind": "kotlin",
+      "state": "active",
+      "class": "C",
+      "group": "media",
+      "platforms": ["android", "google-tv", "windows", "macos"],
+      "issuePrefix": "JP"
+    },
+    {
+      "id": "ks-streamflix",
+      "name": "KS StreamFlix",
+      "kind": "kotlin",
+      "state": "active",
+      "class": "B",
+      "group": "media",
+      "platforms": ["macos", "windows", "android", "google-tv"],
+      "issuePrefix": "SF"
+    },
+    {
+      "id": "ks-download-manager",
+      "name": "KS Download Manager",
+      "kind": "tauri",
+      "state": "active",
+      "class": "C",
+      "group": "desktop",
+      "platforms": ["macos", "windows", "chrome"],
+      "issuePrefix": "DM"
+    },
+    {
+      "id": "ks-forge",
+      "name": "KS Forge",
+      "kind": "tauri",
+      "state": "active",
+      "class": "C",
+      "group": "desktop",
+      "platforms": ["macos", "windows"],
+      "issuePrefix": "FG"
+    },
+    {
+      "id": "ks-zipextractor",
+      "name": "KS ZipExtractor",
+      "kind": "kotlin",
+      "state": "active",
+      "class": "C",
+      "group": "desktop",
+      "platforms": ["macos", "windows"],
+      "issuePrefix": "ZX"
+    },
+    {
+      "id": "ks-beam",
+      "name": "KS Beam",
+      "kind": "kotlin",
+      "state": "paused",
+      "class": "C",
+      "group": "media",
+      "platforms": ["android", "windows", "macos", "google-tv"],
+      "issuePrefix": "BM"
+    },
+    {
+      "id": "ks-tv-launcher",
+      "name": "KS TV Launcher",
+      "kind": "kotlin",
+      "state": "paused",
+      "class": "B",
+      "group": "media",
+      "platforms": ["google-tv"],
+      "issuePrefix": "TV"
+    },
+    {
+      "id": "ks-vault",
+      "name": "KS Vault",
+      "kind": "kotlin",
+      "state": "paused",
+      "class": "A",
+      "group": "mobile",
+      "platforms": ["android"],
+      "issuePrefix": "VL"
+    },
+    {
+      "id": "ks-expense-manager",
+      "name": "KS Expense Manager",
+      "kind": "kotlin",
+      "state": "paused",
+      "class": "A",
+      "group": "mobile",
+      "platforms": ["android"],
+      "issuePrefix": "EM"
+    },
+    {
+      "id": "ks-code",
+      "name": "KS Code",
+      "kind": "rust-native",
+      "state": "planned",
+      "class": "A",
+      "group": "desktop",
+      "platforms": ["macos", "windows"],
+      "issuePrefix": "CD"
+    },
+    {
+      "id": "ks-ludo",
+      "name": "KS Ludo",
+      "kind": "kotlin",
+      "state": "planned",
+      "class": "C",
+      "group": "games",
+      "platforms": ["android"],
+      "issuePrefix": "LD"
+    }
+  ]
+}

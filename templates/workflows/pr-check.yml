@@ -1,0 +1,111 @@
+name: PR Check
+
+# Target-aware Tier 1 verification on pull requests to `main`.
+# Runs ks-suite-check, language file parity, host unit tests, and lint/Clippy.
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ["specs/**", "**/*.md", "docs/**", ".aiignore", ".claudeignore"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      kind: ${{ steps.meta.outputs.kind }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: Detect stack & run ks-suite-check
+        id: meta
+        run: |
+          if [ -f "settings.gradle.kts" ]; then
+            echo "kind=kotlin" >> "$GITHUB_OUTPUT"
+            node ks-utility/typescript/tools/suite-check.mjs .
+          elif [ -f "shared/src-tauri/Cargo.toml" ] || [ -f "src-tauri/Cargo.toml" ]; then
+            echo "kind=tauri" >> "$GITHUB_OUTPUT"
+          elif [ -f "Cargo.toml" ]; then
+            echo "kind=rust-native" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Unknown stack" && exit 1
+          fi
+
+  kotlin-check:
+    needs: detect
+    if: needs.detect.outputs.kind == 'kotlin'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        with:
+          cache-read-only: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: Host tests, lint & language parity
+        run: ./gradlew --no-daemon check
+
+  rust-check:
+    needs: detect
+    if: needs.detect.outputs.kind == 'tauri' || needs.detect.outputs.kind == 'rust-native'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: Rust cache
+        uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        with:
+          workspaces: |
+            . -> target
+            shared/src-tauri -> target
+            src-tauri -> target
+      - name: Web/TS checks (if shared/package.json exists)
+        if: hashFiles('shared/package.json') != ''
+        working-directory: shared
+        run: |
+          npm ci
+          npm run build
+          npm test
+          npm run test:lang
+      - name: Rust tests & strict Clippy
+        run: |
+          manifest=""
+          for m in shared/src-tauri/Cargo.toml src-tauri/Cargo.toml Cargo.toml; do
+            if [ -f "$m" ]; then manifest="$m"; break; fi
+          done
+          [ -n "$manifest" ] || { echo "::error::Missing Cargo.toml"; exit 1; }
+          cargo test --manifest-path "$manifest" --workspace --quiet
+          cargo clippy --manifest-path "$manifest" --all-targets --quiet -- -D warnings

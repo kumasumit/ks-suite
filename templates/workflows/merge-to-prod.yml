@@ -1,0 +1,129 @@
+name: Merge to Prod (Hands-Free Tagger)
+
+# D53: Merging an approved PR to `main` is the production gate (adopted after ks-utility v0.31.0).
+# - Skips docs/spec/ignore-only pushes and automated bot/bump commits.
+# - Deduplicates re-runs if HEAD already carries a release tag.
+# - Computes monotonic SemVer max(latest <platform>-v*, latest plain v*) across github.event.before..sha.
+# - Pushes one plain `vX.Y.Z` tag when all platforms in `.claude/targets.json` are affected,
+#   otherwise pushes `<platform>-vX.Y.Z` tag(s) using `KS_APPS_DISPATCH_TOKEN` so release workflows fire cleanly.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: merge-to-prod-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tag-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    if: |
+      !contains(github.event.head_commit.message, '[skip ci]') &&
+      !contains(github.event.head_commit.message, '[skip release]') &&
+      github.actor != 'github-actions[bot]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.KS_APPS_DISPATCH_TOKEN || github.token }}
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      - name: Compute & push release tag(s)
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          node - <<'NODE'
+          const { execFileSync } = require("node:child_process");
+          const { existsSync, readFileSync } = require("node:fs");
+          const git = (...a) => execFileSync("git", a, { encoding: "utf8" }).trim();
+
+          const headTags = git("tag", "--points-at", "HEAD").split(/\r?\n/).filter((t) => /^(?:(?:android|google-tv|mac|windows|chrome)-)?v\d+\.\d+\.\d+$/.test(t));
+          if (headTags.length) {
+            console.log(`HEAD already tagged (${headTags.join(", ")}); skipping duplicate tag.`);
+            process.exit(0);
+          }
+
+          const zeroSha = /^0+$/.test(process.env.BEFORE_SHA || "");
+          const range = zeroSha ? "HEAD~1..HEAD" : `${process.env.BEFORE_SHA}..${process.env.AFTER_SHA}`;
+          let changedFiles = [];
+          try {
+            changedFiles = git("diff", "--name-only", range).split(/\r?\n/).filter(Boolean);
+          } catch {
+            changedFiles = git("diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD").split(/\r?\n/).filter(Boolean);
+          }
+
+          const codeChanged = changedFiles.some((f) =>
+            !/^(specs\/|docs\/|\.claude\/|\.aiignore$|\.claudeignore$|.*\.md$)/.test(f)
+          );
+          if (!codeChanged) {
+            console.log("Docs/config-only merge to main; skipping production release tag.");
+            process.exit(0);
+          }
+
+          let messages = "";
+          try { messages = git("log", "--format=%s%n%b%n---", range); } catch { messages = git("log", "-1", "--format=%s%n%b"); }
+          if (/^chore: move ks-utility to v\d+\.\d+\.\d+/m.test(messages) && !changedFiles.some((f) => /^(shared\/|mobile\/|tv\/|desktop\/|crates\/)/.test(f))) {
+            console.log("Pure ks-utility pin bump commit; no automatic app release.");
+            process.exit(0);
+          }
+
+          let bump = "patch";
+          if (/BREAKING CHANGE:|^[a-z]+(\([^)]+\))?!:/m.test(messages)) bump = "major";
+          else if (/^feat(\([^)]+\))?:/m.test(messages)) bump = "minor";
+
+          const allTags = git("tag", "-l", "*v[0-9]*.[0-9]*.[0-9]*").split(/\r?\n/).filter(Boolean);
+          const parseVer = (t) => {
+            const m = t.match(/^(?:(android|google-tv|mac|windows|chrome)-)?v(\d+)\.(\d+)\.(\d+)$/);
+            return m ? { prefix: m[1] || "plain", ver: [+m[2], +m[3], +m[4]] } : null;
+          };
+          const cmp = (a, b) => (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]);
+          let maxVer = [0, 0, 0];
+          for (const raw of allTags) {
+            const p = parseVer(raw);
+            if (p && cmp(p.ver, maxVer) > 0) maxVer = p.ver;
+          }
+          const next = [...maxVer];
+          if (bump === "major") { next[0]++; next[1] = 0; next[2] = 0; }
+          else if (bump === "minor") { next[1]++; next[2] = 0; }
+          else { next[2]++; }
+          const nextStr = `${next[0]}.${next[1]}.${next[2]}`;
+
+          let targets = [];
+          if (existsSync(".claude/targets.json")) {
+            targets = JSON.parse(readFileSync(".claude/targets.json", "utf8")).targets || [];
+          } else if (existsSync("ks-suite.json")) {
+            targets = JSON.parse(readFileSync("ks-suite.json", "utf8")).platforms || [];
+          }
+          const norm = targets.map((t) => (t === "android-phone" ? "android" : t === "macos" ? "mac" : t));
+
+          const folderMap = {
+            android: ["mobile/android/"],
+            "google-tv": ["tv/google-tv/"],
+            mac: ["desktop/mac/"],
+            windows: ["desktop/windows/"],
+            chrome: ["shared/extension/", "extension/"],
+          };
+          const sharedTouch = changedFiles.some((f) => /^(shared\/src|shared\/src-tauri|crates\/|ks-utility|gradle\/|build\.gradle\.kts|settings\.gradle\.kts|Cargo\.toml)/.test(f));
+          let affected = sharedTouch ? [...norm] : norm.filter((p) => (folderMap[p] || []).some((pre) => changedFiles.some((f) => f.startsWith(pre))));
+          if (!affected.length) affected = [...norm];
+
+          const tagsToPush = (affected.length === norm.length && norm.length > 0)
+            ? [`v${nextStr}`]
+            : affected.map((p) => `${p}-v${nextStr}`);
+
+          execFileSync("git", ["config", "user.name", "github-actions[bot]"]);
+          execFileSync("git", ["config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"]);
+          for (const tag of tagsToPush) {
+            console.log(`Tagging & pushing ${tag} (${bump})...`);
+            execFileSync("git", ["tag", "-a", tag, "-m", tag], { stdio: "inherit" });
+            execFileSync("git", ["push", "origin", tag], { stdio: "inherit" });
+          }
+          NODE

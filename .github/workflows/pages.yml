@@ -12,6 +12,8 @@ on:
   # release. Versions and downloads need no run; the page reads them live from GitHub.
   schedule:
     - cron: "17 */4 * * *"
+  repository_dispatch:
+    types: [app-released]
   workflow_dispatch:
 
 permissions:

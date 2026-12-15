@@ -1,7 +1,77 @@
-# KS-Suite: instructions for AI agents
+# KS-Suite — Universal Workspace Rules (`AGENTS.md`)
 
-All rules for this workspace are in [CLAUDE.md](CLAUDE.md). They apply to every AI agent and model working here (Claude, Gemini/Antigravity, Astra, Codex, Qwen, DeepSeek or any other), not only to Claude. Read `CLAUDE.md` in full before changing anything, then the `CLAUDE.md` of the repository you work in (each app repository has its own).
+This file is the **single tool-agnostic source of truth** for every AI model, harness, and human developer working in `KS-Suite` (Neon High, Claude Code, Codex, DeepSeek Harness `dsh`, Cline, or KS Code). Read this file, then the `<repo>/CLAUDE.md` of the specific repository you are editing.
 
-Start of every session: `node scripts/suite-status.mjs --devices`, then read `specs/handoff.md` (the writer table: one writer per repository, by provider and session, and the device holders; a role moves only by an explicit transfer, never because a session went quiet or ran out of quota) and the top of `specs/progress.md`.
+## 1. Repository Topology & Registry
+- **Fresh Device / New AI Cold-Start (3 Steps — Zero Machine State):**
+  1. Clone the workspace layout into any `KS Project/` folder:
+     ```bash
+     mkdir -p "KS Project" && cd "KS Project"
+     git clone https://github.com/kumasumit/ks-suite.git KS-Suite
+     git clone https://github.com/kumasumit/ks-suite-private.git ks-suite-private
+     cd KS-Suite && ./scripts/bootstrap.sh --configure-host
+     ```
+  2. Read in order (takes <1 min, zero chat history needed): `AGENTS.md` -> `specs/handoff.md` + top of `specs/progress.md` -> `../ks-suite-private/architecture.md`, `../ks-suite-private/registry.md`, and `../ks-suite-private/decisions.md`.
+  3. Run `node scripts/suite-status.mjs --devices` and `node scripts/architecture.mjs check` before modifying anything.
+- Root hub: `KS-Suite/` (`kumasumit/ks-suite`). Private architecture & decisions: sibling `../ks-suite-private/` (`kumasumit/ks-suite-private`).
+- All child repositories (`ks-utility` + app repos) live **inside** `KS-Suite/<repo>/` (each is its own independent git repo listed in `.gitignore`).
+- **Single app registry:** [suite-registry.json](suite-registry.json) is the canonical source for every app's `kind` (`kotlin` | `tauri` | `rust-native`), `state` (`active` | `paused` | `planned`), `class` (`A` | `B` | `C`), `platforms`, `issuePrefix`, and `group`. Never hardcode app lists elsewhere; use `node scripts/new-app.mjs` to scaffold new apps (such as `ks-code` and `ks-ludo`).
+- **Writer locks (`D43`):** Check `node scripts/suite-status.mjs --devices` and read `specs/handoff.md` + `specs/progress.md` first. One writer per repository (provider + session); never edit a repo locked by another session or a `paused` app (`D40`) without explicit owner approval. Never leave dirty/unpushed state without updating `specs/handoff.md`.
+- **OKF v0.2 specs:** Suite-wide specs live in `specs/` (`specs/index.md`, `specs/log.md`); app specs live in `<repo>/specs/`. Private approved artifacts/mockups/screenshots go only in `../ks-suite-private/` via `node scripts/architecture.mjs save "<msg>" [-- <paths>]`. Never write private device details into public repos.
 
-Specs live in `specs/` (start at `specs/index.md`). The private architecture is in `../ks-suite-private/` when it is available (its `README.md` explains how to keep it current).
+## 2. Target-Aware Worker Routing (`agents/` & `skills/`)
+Orchestrators spawn **only** workers matching the target repo's `platforms` in `suite-registry.json` (and narrow to 1 platform worker when the task touches only 1 platform, unless `ks-utility` changed):
+- `android` -> `agents/android-phone.md` + `skills/android-phone-dev/SKILL.md`
+- `google-tv` -> `agents/google-tv.md` + `skills/google-tv-dev/SKILL.md`
+- `macos` -> `agents/macos-desktop.md` + `skills/macos-desktop-dev/SKILL.md`
+- `windows` -> `agents/windows-desktop.md` + `skills/windows-desktop-dev/SKILL.md`
+- `chrome` -> `agents/chrome-ext.md` + `skills/chrome-ext-dev/SKILL.md`
+
+Worker constraints:
+1. No recursive subagent spawning.
+2. **XML / ARIA-first verification:** Verify UI via `uiautomator dump /data/local/tmp/ui.xml` (Android/TV) or app self-tests / accessibility snapshots (Desktop). Capture PNG screenshots **only on failure** or for explicit pre-release pixel gates (HDR/playback/theme/icons).
+3. Return terse structured status reports (files changed, test pass/fail counts, exit code, log path; no prose).
+
+## 3. 16 GB M5 Air Memory, Build Serialization & Zero-Disruption Rules
+Hardware: Apple M5 MacBook Air (16 GB unified RAM, 512 GB SSD), separate Windows 11 laptop (`Sumit-PC`), Google Pixel 11 phone, physical Lumio Google TV.
+- **Sequential build lock:** Parallel code edits are allowed; **every** `./gradlew`, `cargo`, or `npm run tauri` command MUST run through `./scripts/quiet-build.sh <cmd...>` (which acquires `/tmp/ks-build.lock` via `scripts/ks-lock.sh --build` and trims passing build output).
+- **Automatic RAM reclaim:** When switching from Gradle/Kotlin to `cargo` or `npm run tauri`, `quiet-build.sh` automatically stops any running `GradleDaemon` (`./gradlew --stop` / `gradle --stop`) to reclaim 3–5 GB RAM.
+- **Single emulator rule:** Never run Phone and Google TV AVDs simultaneously. Standard local AVDs are 3 canonical images only: `ks-phone-36`, `ks-tv-36` (1080p), `ks-tv-55in` (4K). `scripts/emulators.sh start <target> --headless` stops any other active KS AVD first (unless `--allow-multi`).
+- **Zero disruption to user devices:**
+  - Never use `settings put global overlay_display_devices` on the physical Pixel 11 (creates a floating window over the user's screen and `uiautomator` cannot dump secondary displays). Tier 2 Android/TV tests run on headless AVDs (`scripts/test-android-bg.sh`).
+  - Never launch desktop windows foreground and hide them with `osascript` (steals focus). Tier 2 macOS tests use app-native `--headless` / `scripts/selftest.mjs` / `open -g -j -n -a` (`scripts/test-macos-bg.sh`).
+  - Tier 3 physical device runs (`Pixel`, `Lumio TV`, `Sumit-PC`) MUST hold per-device locks via `scripts/ks-lock.sh --device <pixel|tv|win-test|mac-gui>`, assert `*.dev` package IDs, keep test files strictly inside `aiDevTest/`, and install Mac DEV apps only to `~/Applications/aiDevTest/` via `scripts/install-dev-mac.sh`.
+- **Host compiler limits (local Mac):** `~/.gradle/gradle.properties` caps `org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC`, `kotlin.daemon.jvmargs=-Xmx2g`, caching, configuration-cache, and `ksp.incremental=true`. `~/.cargo/config.toml` sets `rustc-wrapper = "sccache"` and `jobs = 4`. Release Rust profiles use `opt-level = 3`, `lto = "thin"`, `codegen-units = 4`, `strip = "symbols"`, `panic = "abort"`. Use `-Pandroid.injected.build.abi=arm64-v8a` for local Android release smoke-tests.
+
+## 4. Testing Pyramid & Quality Floor
+Fast builds/tests **never** skip tests, weaken R8/ProGuard or Clippy, or bypass `ks-suite-check`:
+- **Tier 1 (Host JVM / Native first):** `./scripts/quiet-build.sh ./gradlew testDebugUnitTest` (incl. `runComposeUiTest`) or `./scripts/quiet-build.sh cargo test --workspace` + `cargo clippy --all-targets -- -D warnings`.
+- **Tier 2 (Background AVD / Headless):** `scripts/test-android-bg.sh`, headless `scripts/emulators.sh start tv --headless`, `scripts/test-macos-bg.sh`, and `windows-2025` CI / `node scripts/win-test.mjs`.
+- **Tier 3 (Physical Hardware Gate):** Only for release candidates or media/codec/mDNS/OS-TCC changes.
+- **Root scripts rule (`AST-014`):** All edits under `scripts/` or `.github/scripts/` require `node --test scripts/*.test.mjs` green.
+
+## 5. Suite App Rules & `ks-utility` Conformance (`specs/rule-architecture.md`)
+Machine-checkable rules live in `ks-utility` and are enforced by `ks-utility/typescript/tools/suite-check.mjs`:
+- 5 platform folders in every app (`tv/google-tv/`, `desktop/mac/`, `desktop/windows/`, `mobile/android/`, `mobile/ios/`) + `shared/`.
+- Versions come strictly from git tags (`-PversionName` / `-PversionCode` on Kotlin; `0.0.0` placeholder in Tauri/Rust manifests).
+- **Zero telemetry, analytics, or ad SDKs;** **zero default framework icons;** **Apple Silicon (`arm64`) only** for macOS; **Google TV only** for TV.
+- **English + Hindi parity (`en.json`, `hi.json`)** checked via `lang.mjs`, drop-downs for settings choices, responsive UI across sizes/scales, EN + HI `README.md` / `README.hi.md` on `main`.
+- **Shared utilities only in `ks-utility`** (`includeBuild("ks-utility/kotlin")` submodule or pinned Cargo/npm git tag) — never edit `ks-utility` inside an app submodule and never depend on another app.
+- **Every repo keeps `specs/issues.md`** (`// issue: <ID>` regression test markers) and uses `ks-utility`'s signed updater (or `ks-suite-check.json` `{"no-updater": "<reason>"}`).
+- **Never commit/print signing secrets:** `keystore.properties`, `*.jks`, `*.keystore`, `*.p12`, `*.pem`, `SIGNING_*`, `KS_UPDATE_KEY`.
+- **Day-1 listing:** New app releases update root `README.md`, `site/apps.json`, `ks-suite-private/apps/<repo>/README.md`, and `architecture.md` the day first release ships (`node scripts/architecture.mjs check`).
+
+## 6. Branch & Release Lifecycle (`dev` -> Hands-Free PR -> Prod)
+- **Migration timing (`D53` / Owner 2026-12-15):** First tag `ks-utility v0.31.0` on the existing pipeline (`dev`/`main`). Then migrate repos to trunk-based `main`: branch `feat/<topic>` or `fix/<topic>` from `main`, test on DEV builds (`ks-dev.jks`), pass `pr-check.yml`, and **merging the approved PR to `main` hands-free triggers `merge-to-prod.yml` -> release -> publish -> `pages.yml` dispatch** (`feat!:` = major, `feat:` = minor, else = `patch`, skipping docs/bot-only commits and deduplicating existing tags). No AAB unless `build-aab` is enabled; CI runners pinned (`ubuntu-24.04`, `macos-15`, `windows-2025`, 40-char SHA actions); `KS_APPS_DISPATCH_TOKEN` covers all repos.
+- **Root repo `KS-Suite` promotion lane (`AST-016`):** Fast-forward only with `Scripts test` green and explicit owner approval naming SHAs and paths.
+
+## 7. Standardized Wrappers (Never Improvise)
+- `node scripts/suite-status.mjs [--devices] [--fetch] [--strict] [--release]`
+- `scripts/gh-ks.sh <repo> <gh args...>`
+- `scripts/ks-lock.sh --build|--device <name> -- <cmd...>`
+- `scripts/quiet-build.sh <cmd...>`
+- `node scripts/win-test.mjs <doctor|push|install-msi|uninstall-msi|run-ui-task> ...`
+- `scripts/install-dev-mac.sh <file.dmg>`
+- `scripts/adb-devices.sh` & `scripts/emulators.sh <start|stop|serial|list|prune>`
+- `node scripts/new-app.mjs <id> --kind <kotlin|tauri|rust-native> --platforms <...> --prefix <XX>`
+- `node scripts/architecture.mjs <render|check|save|drift|snapshot|restore>`

@@ -17,7 +17,7 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 
 | Repository | Writer: provider and session | Since (IST) | Base / head SHA | Checkpoint |
 |---|---|---|---|---|
-| `ks-suite` (root) | claude: orchestrator (Opus), handoff and specs edits only | 2026-12-14 23:02 | `a609481` / `a609481` | `specs/log.md`, `git log origin/dev` |
+| `ks-suite` (root) | none: neon completed Phase 1 vendor-neutral root architecture (`D53`–`D60`, `suite-registry.json`, `AGENTS.md`, `CLAUDE.md`, `agents/`, `skills/`, `bootstrap.sh`, `new-app.mjs`, `ks-lock.sh`, `quiet-build.sh`, workflow templates, `build-memory-release-spec.md`) on local `dev`; `ks-suite-private` synced (`2fad582`) | 2026-12-15 22:19 | `07f1680` / `dev (local)` | `specs/build-memory-release-spec.md`, `suite-registry.json` |
 | `ks-suite-private` | claude: orchestrator (Opus), review record and skills | 2026-12-14 23:02 | `e0004d6` / `7931c4b` (23:38) | `astra-architect-review.md` |
 | `ks-utility` | claude: orchestrator's subagents (worktrees `ku-wf`, `ku-pb`, `ku-p3-inv`, `ku-fe`, `ku-media1`), resumed after quota stop | 2026-12-14 23:02 | `13bb257` / `95e769f` (23:38) | `progress.md`, `astra-architect-review.md` |
 | `ks-streamflix` | none: v1.11.0 tagged (main `840eab0`, PR #8), release run `49378680101` waits only for the owner's production click; P3 follow-ups in `specs/issues.md`; next: D48 servers-only DEV packaging | 2026-12-15 01:10 | `271aaa8` / `840eab0` | `specs/progress.md`, PR #8 |
