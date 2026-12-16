@@ -17,9 +17,9 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 
 | Repository | Writer: provider and session | Since (IST) | Base / head SHA | Checkpoint |
 |---|---|---|---|---|
-| `ks-suite` (root) | none: old work closed; D53 templates and config sync done; `dev` is ahead of `main` (promotion needs the owner) | 2026-12-16 03:09 | see `origin/dev` | `ks-suite-private/handover-ks-labs.md` |
-| `ks-suite-private` | none: KS Forge 0.5.0 records saved; D61 and ARC-005 wait for the owner | 2026-12-16 05:33 | see `origin/main` | `ks-suite-private/handover-ks-labs.md` |
-| `ks-utility` | none: `v0.31.2` released (KU-077), `main` = `dev`; all nine apps pin it; never pin `v0.31.0` in a Rust app (KU-076) | 2026-12-16 03:09 | `47bb982` / `47bb982` | `specs/progress.md`, `ks-suite-private/handover-ks-labs.md` |
+| `ks-suite` (root) | claude, session "KS Labs Revamp": Phase 0 (guardrails, design stack, `win-selftest-guard.ps1`, templates) | 2026-12-16 15:43 | `21e70f6` / see `origin/dev` | `ks-suite-private/architect-queue.md` (`ARC-005`) |
+| `ks-suite-private` | claude, session "KS Labs Revamp": queue status | 2026-12-16 15:43 | `5b9a13f` / see `origin/main` | `ks-suite-private/architect-queue.md` |
+| `ks-utility` | claude, session "KS Labs Revamp": single sprint release (release workflows, `ARC-005` 5.0, `utility-applock-android`) in worktree branches `wip/ku-*`, integrated on `dev`; never pin `v0.31.0` in a Rust app (KU-076) | 2026-12-16 15:43 | `47bb982` / see `origin/dev` | `specs/progress.md` |
 | `ks-streamflix` | none: v1.11.0 tagged (main `840eab0`, PR #8), published 2026-12-15; P3 follow-ups in `specs/issues.md`; next: D48 servers-only DEV packaging | 2026-12-15 01:10 | `271aaa8` / `840eab0` | `specs/progress.md`, PR #8 |
 | `ks-zipextractor` | none: v1.1.0 published 2026-12-14 23:01 IST (tag at `5a051f5`), dev `cb527de` | 2026-12-14 23:58 | `cb527de` / `cb527de` | `specs/progress.md` |
 | `ks-jaiplayer` | none: claude finished Phase 4 (AST-030..037, JP-032..040), release caller back at `@main` (`1e49298`); next DEV/release is 1.17.0 | 2026-12-15 00:40 | `51c4081` / `dbe2d0b` | `specs/progress.md`, `astra-architect-review.md` |
@@ -65,4 +65,4 @@ The queue of 2026-12-14 is finished or moved (its text is in this file's git his
 
 ## Devices & Pending Owner Gates
 - Device details (addresses, host names, what is installed where): `ks-suite-private/devices.md` (private). Who holds a device now: the Devices table above.
-- **Owner gates pending:** D61 self-test plan (ARC-005); go-ahead per app in ARC-004.
+- **Owner gates pending:** the `ks-utility` sprint tag; org secrets on `kslabs-apps` (before Phase 1 releases). D61 is approved.
