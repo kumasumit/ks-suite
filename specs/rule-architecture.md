@@ -11,9 +11,9 @@ Owner's decision (2026-11-27): every shared rule that code can carry comes from 
 
 ## Rules enforced by code: in ks-utility
 
-A rule a program can apply or check lives in [`ks-utility`](https://github.com/kumasumit/ks-utility) as code: helpers, the shared release workflows, shared build settings, and a conformance check, **`ks-suite-check`**, that every app runs in CI and that fails the build when the app breaks a rule. An app gets a new or changed rule by moving its `ks-utility` pin ([Cross-repository relationships](cross-repo.md)).
+A rule a program can apply or check lives in [`ks-utility`](https://github.com/kslabs-apps/ks-utility) as code: helpers, the shared release workflows, shared build settings, and a conformance check, **`ks-suite-check`**, that every app runs in CI and that fails the build when the app breaks a rule. An app gets a new or changed rule by moving its `ks-utility` pin ([Cross-repository relationships](cross-repo.md)).
 
-Since ks-utility `v0.15.0`, `ks-suite-check` ([its spec](https://github.com/kumasumit/ks-utility/blob/main/specs/suite-check.md)) checks these, and a release that breaks one is stopped. Rules that belong here:
+Since ks-utility `v0.15.0`, `ks-suite-check` ([its spec](https://github.com/kslabs-apps/ks-utility/blob/main/specs/suite-check.md)) checks these, and a release that breaks one is stopped. Rules that belong here:
 
 - The macOS updater quits the app after opening the `.dmg`, so Finder can replace it (ks-utility `DesktopInstaller` / `app_update::install::open`, v0.15.0 and later).
 - Language files (`en.json`, `hi.json`), the shared catalogue and the Hindi check.

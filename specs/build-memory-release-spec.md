@@ -16,7 +16,7 @@ Status: **approved by owner (2026-12-15, Decisions D53–D59)**; root `KS-Suite/
 | Rules split & Claude-coupled (`.claude/` only) | Tool-agnostic core (`AGENTS.md`, `suite-registry.json`, `agents/`, `skills/`, `.aiignore`) with thin `<40`-line `CLAUDE.md` & `.claude/` shims; any AI (`Neon`, `Claude`, `Codex`, `dsh`, `Cline`, `KS Code`) reads one source. |
 | App lists hardcoded across 6+ scripts | Consolidated into `suite-registry.json` + `scripts/new-app.mjs` scaffolder (`kotlin`, `tauri`, `rust-native`) + `pages.yml` `app-released` dispatch. |
 | Proposed `sync-agent-configs.sh` used `../<repo>` and overwrote child `CLAUDE.md` | Targets `$SUITE_ROOT/$repo`, updates only a bounded `<!-- ks-suite:managed -->` header block, supports `--dry-run` / `--only`. |
-| Proposed `test-android-bg.sh` used `overlay_display_devices` on live Pixel 11 | Replaced with headless AVD (`ks-phone-36`, `ks-tv-36`) + `/data/local/tmp/ui.xml` dump; physical Pixel/TV gated by `ks-lock.sh --device` and `*.dev` package IDs. |
+| Proposed `test-android-bg.sh` used `overlay_display_devices` on live test phone | Replaced with headless AVD (`ks-phone-36`, `ks-tv-36`) + `/data/local/tmp/ui.xml` dump; physical Pixel/TV gated by `ks-lock.sh --device` and `*.dev` package IDs. |
 | Proposed `test-macos-bg.sh` pointed at `src-tauri/` & stole focus | Auto-detects `shared/src-tauri/`, `src-tauri/`, or root `Cargo.toml`; runs `quiet-build.sh`, `--selftest` / `--headless` without foreground launch. |
 | Proposed `quiet-build.sh` used `rm -rf` lock dir (TOCTOU) & deleted error logs | Replaced with macOS kernel-safe `python3` `fcntl.flock` (`scripts/ks-lock.sh`), auto-stopping Gradle daemons before `cargo`, saving failure logs under `/tmp/ks-build-logs/`. |
 | `.claudeignore` excluded `*.lock` | Keeps `Cargo.lock` and `package-lock.json` visible for `ks-utility` pin audits. |
@@ -27,7 +27,7 @@ Status: **approved by owner (2026-12-15, Decisions D53–D59)**; root `KS-Suite/
 ## 2. Zero-Machine-State Portability (`KS Project/`)
 
 Cloning `KS-Suite` + `ks-suite-private` on any fresh computer reproduces the entire workspace without relying on local chat memory:
-1. Clone `kumasumit/ks-suite` (`KS-Suite/`) and `kumasumit/ks-suite-private` (`ks-suite-private/`) side by side under `KS Project/`.
+1. Clone `kslabs-apps/kslabs-apps.github.io` (as `KS-Suite/`) and `kumasumit/ks-suite-private` (`ks-suite-private/`) side by side under `KS Project/`.
 2. Run `./scripts/bootstrap.sh --configure-host` inside `KS-Suite/` (clones `ks-utility` + all non-`planned` apps from `suite-registry.json`, links skills/hooks, installs script packages, and writes RAM-appropriate `~/.gradle/gradle.properties` + `~/.cargo/config.toml`).
 3. Every AI session reads `AGENTS.md` -> `specs/handoff.md` + `specs/progress.md` -> `../ks-suite-private/{architecture.md,registry.md,decisions.md}` and runs `node scripts/suite-status.mjs --devices`.
 4. No repository file may hardcode host home directories (`<home>/<user>/...`).
@@ -50,7 +50,7 @@ Cloning `KS-Suite` + `ks-suite-private` on any fresh computer reproduces the ent
 - **Quality Pyramid:**
   - **Tier 1 (Host):** `testDebugUnitTest` (incl. `runComposeUiTest`), `cargo test --workspace`, `cargo clippy --all-targets -- -D warnings`, `ps-parse.mjs`.
   - **Tier 2 (Zero-Disruption BG):** Headless AVDs (`scripts/test-android-bg.sh`), app-native macOS self-tests/headless (`scripts/test-macos-bg.sh`), `windows-2025` CI.
-  - **Tier 3 (Physical Hardware):** Locked Pixel 11, Lumio TV, Mac GUI, and `Sumit-PC` (`win-test.mjs`) for codec/HDR/casting/TCC/release gates.
+  - **Tier 3 (Physical Hardware):** Locked test phone, test TV, Mac GUI, and the Windows test laptop (`win-test.mjs`) for codec/HDR/casting/TCC/release gates.
 
 ## 5. Hands-Free PR -> Prod Pipeline (After `ks-utility v0.31.0`)
 

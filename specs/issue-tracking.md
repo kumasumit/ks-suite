@@ -62,7 +62,7 @@ A new repository adds its prefix here when it is created.
 
 ## How it is enforced
 
-By code, in ks-utility's `ks-suite-check` ([rule architecture](rule-architecture.md)): the "Issue ledger" rule ([ks-suite-check](https://github.com/kumasumit/ks-utility/blob/main/specs/suite-check.md)) runs on every app's DEV and release build. It fails when:
+By code, in ks-utility's `ks-suite-check` ([rule architecture](rule-architecture.md)): the "Issue ledger" rule ([ks-suite-check](https://github.com/kslabs-apps/ks-utility/blob/main/specs/suite-check.md)) runs on every app's DEV and release build. It fails when:
 
 - `specs/issues.md` is missing, or a row is malformed, or an ID is repeated or has the wrong prefix;
 - a `fixed` row's ID has no `issue:` marker in any test file;

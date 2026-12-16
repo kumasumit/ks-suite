@@ -14,7 +14,7 @@ tags: [plan, playback, shared-code, ks-utility]
 - **Streamflix pulls a whole app to get a player.** Today `ks-streamflix` has all of `ks-jaiplayer` as a submodule (app, Play listing, build scripts) and uses two of its modules (`:shared:playback`, `:shared:ffmpeg`). Streamflix's build, licences and CI depend on another app's repository.
 - **Release order is coupled.** A playback fix Streamflix needs waits for a JaiPlayer `playback-v*` tag, cut from JaiPlayer's repo and release rhythm.
 - **One owner for the hard part.** Every playback fix (green screen, engine, load and speed optimization, stability, HDR, Dolby sound) goes to one engine, owned by the ks-utility session, with one benchmark record.
-- **One shared repository.** [ks-utility](https://github.com/kumasumit/ks-utility) holds the shared code as modules; an app depends only on the modules it needs.
+- **One shared repository.** [ks-utility](https://github.com/kslabs-apps/ks-utility) holds the shared code as modules; an app depends only on the modules it needs.
 
 ## Decisions
 
@@ -23,7 +23,7 @@ tags: [plan, playback, shared-code, ks-utility]
 | D1 | ks-utility exports **one module, `playback-engine`** (`kotlin/playback-engine`, `com.ks:playback-engine`, packages `com.ks.utility.playbackengine`), imported by JaiPlayer and Streamflix (owner, 2026-11-29). The FFmpeg AC-3/E-AC-3 decoder is an internal part of it, not a module apps import. No new repository, session, pin or bump. |
 | D2 | An app that does not depend on this module ships nothing from them (Media3, libVLC, FFmpeg) and **needs no change to its build**. |
 | D3 | **Scope is the playback engine** (table below). Anything only one app needs stays in that app. |
-| D4 | The public API is the **[playback contract](https://github.com/kumasumit/ks-jaiplayer/blob/playback-v1.0.0/specs/playback-contract.md)**, which keeps its own version number (now 1), separate from ks-utility's tags. |
+| D4 | The public API is the **[playback contract](https://github.com/kslabs-apps/jaiplayer/blob/playback-v1.0.0/specs/playback-contract.md)**, which keeps its own version number (now 1), separate from ks-utility's tags. |
 | D5 | The module depends on no app repository, and on no other ks-utility code unless a later change needs it. |
 | D6 | A ks-utility release **may carry the engine, not yet retested, while no app uses it**, once an app without it is proven to build unchanged (D2). **Each app** uses it in production only after its own DEV retest and the owner's approval (owner, 2026-11-29; [switch order](#switch-order)). |
 | D7 | Streamflix's server-side FFmpeg is **out of scope** for v1 (owner, 2026-11-29). |
@@ -84,7 +84,7 @@ Granted by the owner for `kotlin/playback-engine` only ("Yes, move it now", 2026
 | Dolby passthrough/decoding, HDR output, audio effects | **Streamflix's server-side FFmpeg** (encoder detection, transcoding): server work, not playback. Revisit if a second app needs it. |
 | Pinned-HTTPS playback, the desktop loopback proxy | Translating error codes into en/hi text |
 | Capability report, error codes | |
-| The playback specs: [module](https://github.com/kumasumit/ks-jaiplayer/blob/playback-v1.0.0/specs/playback-module.md), [contract](https://github.com/kumasumit/ks-jaiplayer/blob/playback-v1.0.0/specs/playback-contract.md), [audio effects](https://github.com/kumasumit/ks-jaiplayer/blob/playback-v1.0.0/specs/audio-effects.md), [licences](https://github.com/kumasumit/ks-jaiplayer/blob/playback-v1.0.0/specs/licences.md) (playback part) | JaiPlayer's own benchmarks of the whole app |
+| The playback specs: [module](https://github.com/kslabs-apps/jaiplayer/blob/playback-v1.0.0/specs/playback-module.md), [contract](https://github.com/kslabs-apps/jaiplayer/blob/playback-v1.0.0/specs/playback-contract.md), [audio effects](https://github.com/kslabs-apps/jaiplayer/blob/playback-v1.0.0/specs/audio-effects.md), [licences](https://github.com/kslabs-apps/jaiplayer/blob/playback-v1.0.0/specs/licences.md) (playback part) | JaiPlayer's own benchmarks of the whole app |
 
 ## API stability
 

@@ -7,7 +7,7 @@ tags: [cross-repo, intents, contracts]
 
 # Cross-repository relationships
 
-The apps share **no runtime services**. Each one builds, ships, and works alone. Shared code is the generic utilities in [`ks-utility`](https://github.com/kumasumit/ks-utility), which every app takes as a dependency pinned to a version tag, and, as the one exception, another app's published reusable module ([App modules](#app-modules)).
+The apps share **no runtime services**. Each one builds, ships, and works alone. Shared code is the generic utilities in [`ks-utility`](https://github.com/kslabs-apps/ks-utility), which every app takes as a dependency pinned to a version tag, and, as the one exception, another app's published reusable module ([App modules](#app-modules)).
 Every link between them is an explicit Android intent that the user starts. Each link is listed below so that a change to one side can be checked against the other.
 
 ```mermaid
@@ -56,7 +56,7 @@ Owner's rule (2026-11-29): an app may depend on another app's **published reusab
 
 - **Pinned to a version tag only** (the module's own tag, for example `playback-vX.Y.Z`). A `dev` commit pin is allowed only in a DEV build, exactly as for ks-utility ([Trying ks-utility changes](#trying-ks-utility-changes-in-a-dev-build)); a branch pin never.
 - **How it is added:** the module's repository as a git submodule, included with `includeBuild`, which offers only the module's projects. The submodule copy is never edited: the module's owner changes it, then the host moves its pin.
-- **The contract** is the module's written API ([JaiPlayer playback contract](https://github.com/kumasumit/ks-jaiplayer/blob/playback-v1.0.0/specs/playback-contract.md)); a breaking change is a new major version. The host owns its own screens and logic; the module knows nothing of the host.
+- **The contract** is the module's written API ([JaiPlayer playback contract](https://github.com/kslabs-apps/jaiplayer/blob/playback-v1.0.0/specs/playback-contract.md)); a breaking change is a new major version. The host owns its own screens and logic; the module knows nothing of the host.
 - **Enforcement** belongs in ks-utility's `ks-suite-check` ([Progress](progress.md#open-handoffs)); until it ships, sessions follow this by process.
 
 ## The landing-page card
@@ -68,7 +68,7 @@ A change that spans repositories goes as coordinated, separate release pull requ
 
 ## Shared code
 
-`ks-utility` is a build-time dependency only: it adds no runtime link between apps. An app gets a change to it only when the app moves its pinned version tag (a pushed tag never moves), or, in a DEV build only, when it tries a ks-utility `dev` commit ([below](#trying-ks-utility-changes-in-a-dev-build)). Every app moves to each new tag the same day it is released (below), so `ks-utility` never changes the meaning or signature of a function that is in use. The mechanism is described in [ks-utility's usage spec](https://github.com/kumasumit/ks-utility/blob/main/specs/usage.md).
+`ks-utility` is a build-time dependency only: it adds no runtime link between apps. An app gets a change to it only when the app moves its pinned version tag (a pushed tag never moves), or, in a DEV build only, when it tries a ks-utility `dev` commit ([below](#trying-ks-utility-changes-in-a-dev-build)). Every app moves to each new tag the same day it is released (below), so `ks-utility` never changes the meaning or signature of a function that is in use. The mechanism is described in [ks-utility's usage spec](https://github.com/kslabs-apps/ks-utility/blob/main/specs/usage.md).
 
 ## Moving to a new ks-utility tag
 
@@ -77,11 +77,11 @@ Owner's rule (2026-11-27, replacing "before each release"): when ks-utility push
 - **ks-utility tags when needed** (owner, 2026-12-14; the once-a-day limit of 2026-11-27 is removed). Each tag needs the owner's approval. `ks-suite-check` stays strict (the pin must be the newest tag), and an app release takes about 1.5 hours, so a tag during a running app release restarts it: avoid that, and collect related changes into one tag where it costs no waiting.
 
 - **What moves:** the Kotlin apps' `ks-utility/` submodule; the Tauri apps' git tag in `package.json` and `src-tauri/Cargo.toml` and their lock files.
-- **Shared workflows are called at `@main`** (owner's decision, 2026-11-27): every `uses: kumasumit/ks-utility/.github/workflows/…` in an app says `@main`. ks-utility's `main` only fast-forwards at a release, so `@main` is always the newest ks-utility release; there are no workflow refs to move and no token that can change workflow files. `ks-suite-check` requires `@main` (ks-utility v0.18.0 and later); a rehearsal may call `@dev`, so a shared-workflow change can be tried from one app before ks-utility tags it.
+- **Shared workflows are called at `@main`** (owner's decision, 2026-11-27): every `uses: kslabs-apps/ks-utility/.github/workflows/…` in an app says `@main`. ks-utility's `main` only fast-forwards at a release, so `@main` is always the newest ks-utility release; there are no workflow refs to move and no token that can change workflow files. `ks-suite-check` requires `@main` (ks-utility v0.18.0 and later); a rehearsal may call `@dev`, so a shared-workflow change can be tried from one app before ks-utility tags it.
 - **How:** its own commit, `chore: move ks-utility to vX.Y.Z`, tested as usual and pushed to `dev`. The move never starts a production release by itself: a new ks-utility version reaches users with the app's next approved release ([Release cycle](release-cycle.md#a-new-ks-utility-version)).
 - **Automated:** each app has a small `.github/workflows/ks-utility-bump.yml` that calls ks-utility's bump workflow. It runs when ks-utility's tag push dispatches it (`repository_dispatch`) and once a day as a safety net. GitHub runs `repository_dispatch` and schedules only from the default branch, so an app's bump starts working once its caller is on `main`, after its next release. The bump pushes to `dev` only when the app's tests pass; when they fail it opens an issue and the owner is notified, and nothing is released while a test fails.
 - **Checked:** `ks-suite-check` in the shared release workflows (ks-utility v0.15.0 and later) refuses to release an app whose pin is not the newest ks-utility tag.
-- **Started by** ks-utility's `notify-apps.yml` on every tag push, using the `KS_APPS_DISPATCH_TOKEN` secret; each app's `ks-utility-bump.yml` follows the example in ks-utility's [release workflow spec](https://github.com/kumasumit/ks-utility/blob/main/specs/release-workflow.md).
+- **Started by** ks-utility's `notify-apps.yml` on every tag push, using the `KS_APPS_DISPATCH_TOKEN` secret; each app's `ks-utility-bump.yml` follows the example in ks-utility's [release workflow spec](https://github.com/kslabs-apps/ks-utility/blob/main/specs/release-workflow.md).
 - **Owner step (done 2026-11-27):** one fine-grained GitHub token, owned by `kumasumit`, with Contents read and write on every app repository (90 days; renew before it expires), stored as the secret `KS_APPS_DISPATCH_TOKEN` in ks-utility, so its tag push can dispatch the app bumps. Without it, the daily schedule still moves every app within a day.
 - **All repositories (owner, 2026-12-14):** the token's repository access is "All repositories", so a new app repository receives tag notices from its first day. Before, it listed the repositories of 2026-11-27 only, and ks-zipextractor (created 2026-12-14) got a 403 for v0.29.0 (review finding AST-018). A new app still needs its own `ks-utility-bump.yml`.
 - **No workflow token:** apps have no `KS_WORKFLOWS_TOKEN`; the bump moves only the code pin, with GitHub's own token.
@@ -89,7 +89,7 @@ Owner's rule (2026-11-27, replacing "before each release"): when ks-utility push
 
 ## Trying ks-utility changes in a DEV build
 
-Owner's rule (2026-11-28): every app follows the DEV process for ks-utility, so a ks-utility change is tested in a real app before it is tagged. KS JaiPlayer is the first app to use it. Built on ks-utility `dev` (`e43563e`, release pull request [kumasumit/ks-utility#1](https://github.com/kumasumit/ks-utility/pull/1)).
+Owner's rule (2026-11-28): every app follows the DEV process for ks-utility, so a ks-utility change is tested in a real app before it is tagged. KS JaiPlayer is the first app to use it. Built on ks-utility `dev` (`e43563e`, release pull request [kslabs-apps/ks-utility#1](https://github.com/kslabs-apps/ks-utility/pull/1)).
 
 1. **ks-utility first, untagged.** A ks-utility change lands on ks-utility's `dev` without a tag.
 2. **The active app tries it in its DEV build.** In its own commit on the app's `dev`, the app pins ks-utility at a commit on ks-utility's `dev` that is ahead of the newest tag. Kotlin apps: the `ks-utility/` submodule. Tauri apps: `ks-utility.git#<commit>` in `package.json` and `rev = "<commit>"` in `src-tauri/Cargo.toml`, with their lock files. The DEV build then runs with its shared-workflow callers at `@dev`.

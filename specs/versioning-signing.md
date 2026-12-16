@@ -7,7 +7,7 @@ tags: [versioning, signing, release, ci]
 
 # CI/CD: semantic versioning and automated signing
 
-Every Kotlin app repository ships the same GitHub Actions pipeline in `.github/workflows/release.yml`. `ks-download-manager` (Rust/Tauri) has its own release workflow with the same cycle ([release steps](https://github.com/kumasumit/ks-download-manager/blob/main/docs/release.md)).
+Every Kotlin app repository ships the same GitHub Actions pipeline in `.github/workflows/release.yml`. `ks-download-manager` (Rust/Tauri) has its own release workflow with the same cycle ([release steps](https://github.com/kslabs-apps/garuda-downloader/blob/main/docs/release.md)).
 
 The cycle around a release (test on `dev`, merge to `main`, push the tag, the workflow publishes) is in [Release cycle](release-cycle.md).
 
