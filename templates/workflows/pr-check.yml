@@ -36,9 +36,54 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Full history: the identity check below walks base..head, and the head commits must be present.
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
+      # D60, zero AI contributors: every commit of base..head (the pull request's real head commit, not
+      # GitHub's merge ref) must have the owner's e-mail as author and committer, and no AI attribution in
+      # its message, the PR title or the PR body. Inline and small on purpose: ks-utility's identity-check.mjs
+      # is not in the newest tag yet. Keep the attribution pattern in step with scripts/install-hooks.sh.
+      - name: Identity and attribution (D60)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -eu
+          allowed=coding.kumarsumit@gmail.com
+          bad=0
+          attributed() {
+            raw=$(tr '[:upper:]' '[:lower:]')
+            clean=$(printf '%s\n' "$raw" | sed -E 's/claude\.md|\.claude|claude-status//g')
+            printf '%s\n' "$raw" | grep -Eq '^[[:space:]>*-]*co-authored-by[[:space:]]*:|anthropic\.com|noreply@anthropic|(claude\.ai|claude\.com)/(claude-)?code' && return 0
+            printf '%s\n' "$raw" | sed 1d | grep -Eq '^[[:space:]>*-]*(claude|anthropic|codex|openai|chatgpt|copilot|gemini|cursor|aider)-(session|code|model|agent|run|author|co-author|generated|assisted)[a-z-]*[[:space:]]*:' && return 0
+            printf '%s\n' "$clean" | grep -Eq '^[^[:alnum:]]*(generated|created|written|authored|assisted|made)[[:space:]]+(with|by|using)[^[:alnum:]]*(claude|anthropic|codex|chatgpt|openai|copilot|gemini|cursor|aider)' && return 0
+            return 1
+          }
+          for sha in "$BASE_SHA" "$HEAD_SHA"; do
+            git cat-file -e "$sha^{commit}" || { echo "::error::commit $sha is not in the checkout (fetch-depth too small?)"; exit 1; }
+          done
+          commits=$(git rev-list "$BASE_SHA..$HEAD_SHA")
+          [ -n "$commits" ] || { echo "::error::no commits in $BASE_SHA..$HEAD_SHA"; exit 1; }
+          for sha in $commits; do
+            ae=$(git log -1 --format=%ae "$sha" | tr '[:upper:]' '[:lower:]')
+            ce=$(git log -1 --format=%ce "$sha" | tr '[:upper:]' '[:lower:]')
+            if [ "$ae" != "$allowed" ] || [ "$ce" != "$allowed" ]; then
+              echo "::error::commit $sha: author '$ae' / committer '$ce' must both be $allowed"; bad=1
+            fi
+            if git log -1 --format=%B "$sha" | attributed; then
+              echo "::error::commit $sha: AI attribution in the commit message"; bad=1
+            fi
+          done
+          if printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" | attributed; then
+            echo "::error::AI attribution in the pull request title or body"; bad=1
+          fi
+          [ "$bad" = 0 ] || exit 1
+          echo "Checked $(echo "$commits" | wc -l | tr -d ' ') commit(s): owner identity, no AI attribution."
       # The same check, from the same place, as the release workflows run before they build
       # (ks-utility's newest tag, which the app's pin must also be): a PR that passes here is not
       # stopped by it at tag time. Every stack, Kotlin or Tauri or Rust.
@@ -95,7 +140,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
+        # D62: no macOS runner on routine pull requests (the Mac gate runs locally before a mac-v* tag).
+        os: [ubuntu-24.04, windows-2025]
     runs-on: ${{ matrix.os }}
     defaults:
       run:

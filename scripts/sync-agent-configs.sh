@@ -5,6 +5,8 @@
 # - Resolves child repos inside SUITE_ROOT/$repo (NOT parent dir)
 # - Updates ONLY a bounded <!-- ks-suite:managed --> header block in child CLAUDE.md
 #   so each repo's stack/build instructions are never overwritten.
+# - Merges ONLY the zero-AI-contributor keys (includeCoAuthoredBy, attribution; D60) from the root
+#   .claude/settings.json into each child's .claude/settings.json; every other key is left as is.
 set -euo pipefail
 
 SUITE_ROOT="${KS_SUITE_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -64,7 +66,7 @@ while IFS='|' read -r repo state targetsJson agentsJson; do
   fi
 
   if [[ $DRY_RUN -eq 1 ]]; then
-    echo "DRY-RUN SYNC $repo -> .claude/targets.json, .aiignore, .claudeignore, managed CLAUDE.md header"
+    echo "DRY-RUN SYNC $repo -> .claude/targets.json, .claude/settings.json (attribution keys), .aiignore, .claudeignore, managed CLAUDE.md header"
     continue
   fi
 
@@ -76,6 +78,28 @@ while IFS='|' read -r repo state targetsJson agentsJson; do
   "agents": $agentsJson
 }
 EOF
+
+  # Zero-AI-contributor guardrail (D60): merge the attribution keys, touch nothing else. A child file that is
+  # not valid JSON is left alone and reported (never overwritten).
+  node -e '
+    const fs = require("fs");
+    const [rootPath, childPath] = process.argv.slice(1);
+    const root = JSON.parse(fs.readFileSync(rootPath, "utf8"));
+    let child = {};
+    if (fs.existsSync(childPath)) {
+      try { child = JSON.parse(fs.readFileSync(childPath, "utf8")); } catch (e) {
+        console.error("KEEP (settings.json is not valid JSON, attribution keys not merged): " + childPath);
+        process.exit(0);
+      }
+    }
+    const before = JSON.stringify(child);
+    for (const k of ["includeCoAuthoredBy", "attribution"]) {
+      const v = root[k];
+      if (v === undefined) continue;
+      child[k] = (v && typeof v === "object" && child[k] && typeof child[k] === "object") ? { ...child[k], ...v } : v;
+    }
+    if (JSON.stringify(child) !== before || !fs.existsSync(childPath)) fs.writeFileSync(childPath, JSON.stringify(child, null, 2) + "\n");
+  ' "$SUITE_ROOT/.claude/settings.json" "$REPO_PATH/.claude/settings.json"
 
   # Never overwrite a repo-specific ignore file: copy only when absent or still the canonical copy.
   for f in .aiignore .claudeignore; do

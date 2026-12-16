@@ -71,9 +71,19 @@ HOOK
   commit_msg="$hooks_dir/commit-msg"
   cat > "$commit_msg" <<'HOOK'
 #!/bin/sh
+# Refuses AI attribution (D60): Co-Authored-By trailers (any case, indented or quoted), "Generated with
+# Claude" lines, Claude-Session: style trailers, anthropic addresses and claude.ai/code links.
+# Ordinary prose that names Claude (CLAUDE.md, .claude/, claude-status) passes.
+# Keep this pattern in step with templates/workflows/pr-check.yml (scripts/git-identity-guard.test.mjs checks both).
 set -eu
 msg_file="$1"
-if grep -iEq '^(Co-Authored-By:|.*anthropic\.com|.*noreply@anthropic)' "$msg_file"; then
+raw=$(grep -v '^#' "$msg_file" | tr '[:upper:]' '[:lower:]' || true)
+clean=$(printf '%s\n' "$raw" | sed -E 's/claude\.md|\.claude|claude-status//g')
+bad=0
+printf '%s\n' "$raw" | grep -Eq '^[[:space:]>*-]*co-authored-by[[:space:]]*:|anthropic\.com|noreply@anthropic|(claude\.ai|claude\.com)/(claude-)?code' && bad=1
+printf '%s\n' "$raw" | sed 1d | grep -Eq '^[[:space:]>*-]*(claude|anthropic|codex|openai|chatgpt|copilot|gemini|cursor|aider)-(session|code|model|agent|run|author|co-author|generated|assisted)[a-z-]*[[:space:]]*:' && bad=1
+printf '%s\n' "$clean" | grep -Eq '^[^[:alnum:]]*(generated|created|written|authored|assisted|made)[[:space:]]+(with|by|using)[^[:alnum:]]*(claude|anthropic|codex|chatgpt|openai|copilot|gemini|cursor|aider)' && bad=1
+if [ "$bad" = 1 ]; then
   echo "commit-msg: AI attribution / Co-Authored-By trailers are forbidden in KS-Suite commits." >&2
   exit 1
 fi
