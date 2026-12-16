@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { ALLOWED_EMAILS, evaluateGitCommand } from "./agy-git-guard.mjs";
+import { ALLOWED_EMAILS, evaluateGitCommand, hasAttribution } from "./agy-git-guard.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -160,6 +160,26 @@ test("commit-msg hook refuses AI attribution in every form and passes prose that
       const r = spawnSync("sh", [join(repo, ".git/hooks/commit-msg"), f], { encoding: "utf8" });
       assert.equal(r.status !== 0, blocked, `hook: ${JSON.stringify(msg)}`);
     }
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test("agy-git-guard gives the commit-msg hook's verdict for every message, as a heredoc and as -m values", () => {
+  const repo = makeTempRepo();
+  try {
+    for (const [msg, blocked] of MESSAGES) {
+      const heredoc = evaluateGitCommand(`git commit -F - <<'EOF'\n${msg}EOF`, repo);
+      assert.equal(heredoc.decision === "deny", blocked, `heredoc: ${JSON.stringify(msg)}`);
+      // the same message as -m values: the subject, then each following paragraph
+      const [subject, ...paragraphs] = msg.trim().split(/\n\n+/);
+      const args = [subject, ...paragraphs].map((p) => `-m '${p.replace(/'/g, "'\\''")}'`).join(" ");
+      assert.equal(evaluateGitCommand(`git commit ${args}`, repo).decision === "deny", blocked, `-m: ${JSON.stringify(msg)}`);
+      assert.equal(hasAttribution(msg), blocked, `hasAttribution: ${JSON.stringify(msg)}`);
+    }
+    // literal \n inside one -m value, and combined flags
+    assert.equal(evaluateGitCommand('git commit -am "feat: x\\n\\nClaude-Session: abc"', repo).decision, "deny");
+    assert.equal(evaluateGitCommand('git commit -am "docs: CLAUDE.md and claude-status"', repo).decision, "allow");
   } finally {
     rmSync(repo, { recursive: true, force: true });
   }

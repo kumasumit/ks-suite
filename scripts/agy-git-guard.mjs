@@ -9,6 +9,41 @@ export const ALLOWED_EMAILS = new Set(["coding.kumarsumit@gmail.com"]);
 const GIT_MUTATION_RE =
   /(?:^|[;&|()\n])\s*(?:[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S+)\s+)*git(?:\s+(?:-[A-Za-z]|--[a-z-]+(?:=(?:"[^"]*"|'[^']*'|\S+))?|-C\s+(?:"[^"]+"|'[^']+'|\S+)|-c\s+(?:"[^"]+"|'[^']+'|\S+)))*\s+(commit|merge|cherry-pick|revert)\b/;
 
+// The attribution patterns of scripts/install-hooks.sh's commit-msg hook (and templates/workflows/pr-check.yml), the same
+// three tests on the same lower-cased text (D60). scripts/git-identity-guard.test.mjs runs one message list through the
+// hook, the workflow step and this function, so the three never drift apart.
+const CLAUDE_FILES = /claude\.md|\.claude|claude-status/g; // prose naming these files is not attribution
+const AI_NAMES = "claude|anthropic|codex|openai|chatgpt|copilot|gemini|cursor|aider";
+const ATTRIBUTION = [
+  // trailer, anthropic address, claude.ai/code link: any line
+  { re: new RegExp("^[\\s>*-]*co-authored-by\\s*:|anthropic\\.com|noreply@anthropic|(claude\\.ai|claude\\.com)/(claude-)?code", "m"), skipFirstLine: false, clean: false },
+  // "Claude-Session:" style trailers: every line but the subject
+  { re: new RegExp(`^[\\s>*-]*(${AI_NAMES})-(session|code|model|agent|run|author|co-author|generated|assisted)[a-z-]*\\s*:`, "m"), skipFirstLine: true, clean: false },
+  // "Generated with Claude" lines, after the file names above are taken out
+  { re: new RegExp(`^[^a-z0-9]*(generated|created|written|authored|assisted|made)\\s+(with|by|using)[^a-z0-9]*(${AI_NAMES})`, "m"), skipFirstLine: false, clean: true },
+];
+
+/**
+ * True when a commit message (or a `git commit` command line that carries one) holds AI attribution.
+ * A command line is first turned into message-like lines: literal \n becomes a line break, and every -m / --message
+ * value starts a new line, so "git commit -m 'x' -m 'Co-Authored-By: B'" is read the way the hook reads the message.
+ */
+export function hasAttribution(text) {
+  const lines = String(text)
+    .replace(/\\n/g, "\n")
+    .replace(/(?:^|\s)(?:-[a-zA-Z]*m|--message)(?:=|\s+)["']?/g, "\n")
+    .split(/\r?\n/)
+    .filter((l) => !l.startsWith("#"))
+    .join("\n")
+    .toLowerCase();
+  const withoutSubject = lines.split("\n").slice(1).join("\n");
+  return ATTRIBUTION.some((p) => {
+    let body = p.skipFirstLine ? withoutSubject : lines;
+    if (p.clean) body = body.replace(CLAUDE_FILES, "");
+    return p.re.test(body);
+  });
+}
+
 function unquote(val) {
   if (!val) return "";
   if (
@@ -103,7 +138,7 @@ export function evaluateGitCommand(commandLine, cwd = process.cwd()) {
     return { decision: "allow" };
   }
 
-  if (/Co-Authored-By:|noreply@anthropic|anthropic\.com/i.test(commandLine)) {
+  if (/Co-Authored-By:|noreply@anthropic|anthropic\.com/i.test(commandLine) || hasAttribution(commandLine)) {
     return {
       decision: "deny",
       reason:
