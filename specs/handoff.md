@@ -18,13 +18,13 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 | Repository | Writer: provider and session | Since (IST) | Base / head SHA | Checkpoint |
 |---|---|---|---|---|
 | `ks-suite` (root) | none: old work closed; D53 templates and config sync done; `dev` is ahead of `main` (promotion needs the owner) | 2026-12-16 03:09 | see `origin/dev` | `ks-suite-private/handover-ks-labs.md` |
-| `ks-suite-private` | claude, session "KS Labs Revamp Implementor": KS Forge 0.5.0 release records | 2026-12-16 05:32 | see `origin/main` | `ks-suite-private/handover-ks-labs.md` |
+| `ks-suite-private` | none: KS Forge 0.5.0 records saved; D61 and ARC-005 wait for the owner | 2026-12-16 05:33 | see `origin/main` | `ks-suite-private/handover-ks-labs.md` |
 | `ks-utility` | none: `v0.31.2` released (KU-077), `main` = `dev`; all nine apps pin it; never pin `v0.31.0` in a Rust app (KU-076) | 2026-12-16 03:09 | `47bb982` / `47bb982` | `specs/progress.md`, `ks-suite-private/handover-ks-labs.md` |
-| `ks-streamflix` | none: v1.11.0 tagged (main `840eab0`, PR #8), release run `49378680101` waits only for the owner's production click; P3 follow-ups in `specs/issues.md`; next: D48 servers-only DEV packaging | 2026-12-15 01:10 | `271aaa8` / `840eab0` | `specs/progress.md`, PR #8 |
+| `ks-streamflix` | none: v1.11.0 tagged (main `840eab0`, PR #8), published 2026-12-15; P3 follow-ups in `specs/issues.md`; next: D48 servers-only DEV packaging | 2026-12-15 01:10 | `271aaa8` / `840eab0` | `specs/progress.md`, PR #8 |
 | `ks-zipextractor` | none: v1.1.0 published 2026-12-14 23:01 IST (tag at `5a051f5`), dev `cb527de` | 2026-12-14 23:58 | `cb527de` / `cb527de` | `specs/progress.md` |
 | `ks-jaiplayer` | none: claude finished Phase 4 (AST-030..037, JP-032..040), release caller back at `@main` (`1e49298`); next DEV/release is 1.17.0 | 2026-12-15 00:40 | `51c4081` / `dbe2d0b` | `specs/progress.md`, `astra-architect-review.md` |
 | `ks-download-manager` | none: `dm-checks.ps1` (`6e0bce7` DEV `49314878217`) passed `Sumit-PC` `VERDICT=PASS` (6/6 checks); DEV uninstalled (`AST-056`) | 2026-12-14 22:48 | `6e0bce7` / `6e0bce7` | `specs/progress.md` |
-| `ks-forge` | claude, session "KS Labs Revamp Implementor": FG-024 note in Settings, two Hindi texts, then signed DEV builds A and B (D52) | 2026-12-16 03:30 | `e1226ce` / `e1226ce` | `specs/progress.md`, `ks-suite-private/handover-ks-labs.md` |
+| `ks-forge` | none: `v0.5.0` released for Mac and Windows (tag and `main` `6b7cf59`); open: in-app update from 0.4.1 on the owner's computers | 2026-12-16 05:33 | `e03f7dd` / `e03f7dd` | `specs/progress.md`, `ks-suite-private/handover-ks-labs.md` |
 | `ks-beam`, `ks-tv-launcher`, `ks-vault`, `ks-expense-manager` | none: config sync, D53 pilot (`ks-vault`, dry run) and the `v0.31.2` move done; paused otherwise | 2026-12-16 03:09 | see `origin/dev` | `ks-suite-private/handover-ks-labs.md` |
 
 neon (Antigravity) completed tasks #1 and #2 and released all locks at 22:48. claude resumed at 23:02 IST and took the rows above from their checkpoints. `ks-zipextractor` v1.1.0 run `49341161281` waits only at the owner's production gate (no writer needed).
@@ -37,10 +37,10 @@ A device used by a test round has one holder at a time. A session takes a device
 
 | Device | Holder: provider and session | Since (IST) | Until (IST) | Left on it |
 |---|---|---|---|---|
-| Windows laptop | free | 2026-12-16 03:09 | n/a | KS JaiPlayer DEV 1.16.3-dev+e9a2084; KS Forge DEV 0.5.0-dev+2bc6e1e (per-user); test files in `C:\ks-windows-test\` |
+| Windows laptop | free | 2026-12-16 03:09 | n/a | KS JaiPlayer DEV 1.16.3-dev+e9a2084; KS Forge DEV 0.5.0-dev+6b7cf59 (per-user); test files in `C:\ks-windows-test\` |
 | Google TV | free; sleep settings restored (600000 / 1200000 / 14400000) | 2026-12-15 08:50 | n/a | StreamFlix DEV and test clips in `aiDevTest`; KS JaiPlayer DEV on system language; `/sdcard/Movies/aiDevTest/jp-test-clip.mp4` |
 | Pixel | free; stay-awake-while-charging off again; owner may turn wireless debugging off (turn it on before evening tests) | 2026-12-15 08:50 | n/a | StreamFlix PROD; StreamFlix DEV `cfecc47` (English, auto-rotate off); KS JaiPlayer DEV; test files in `/sdcard/aiDevTest` |
-| Mac | shared; no exclusive holder; owner restarts it after 18:00 2026-12-15. DEV apps install only to `~/Applications/aiDevTest` | n/a | n/a | `~/Applications/aiDevTest/KS ZipExtractor DEV.app` (`1.1.0-dev+dd8da36`) + `~/aiDevTest/zipextractor-v11` | KS Forge DEV 0.5.0 (local build) in `~/Applications/aiDevTest`; `~/aiDevTest/forge`.
+| Mac | shared; no exclusive holder; owner restarts it after 18:00 2026-12-15. DEV apps install only to `~/Applications/aiDevTest` | n/a | n/a | `~/Applications/aiDevTest/KS ZipExtractor DEV.app` (`1.1.0-dev+dd8da36`) + `~/aiDevTest/zipextractor-v11` | KS Forge DEV 0.5.0-dev+6b7cf59 (signed, Full Disk Access on) in `~/Applications/aiDevTest`; `~/aiDevTest/forge`.
 
 ## Transfer of the writer role (owner, 2026-12-14)
 
@@ -65,4 +65,4 @@ The queue of 2026-12-14 is finished or moved (its text is in this file's git his
 
 ## Devices & Pending Owner Gates
 - Device details (addresses, host names, what is installed where): `ks-suite-private/devices.md` (private). Who holds a device now: the Devices table above.
-- **Owner gates pending:** KS Forge 0.5.0 (signing certificate, Hindi review, FG-024, release approval).
+- **Owner gates pending:** D61 self-test plan (ARC-005); go-ahead per app in ARC-004.
