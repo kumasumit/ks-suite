@@ -57,7 +57,7 @@ The queue of 2026-12-14 is finished or moved (its text is in this file's git his
 
 ## Standardized Wrappers (never re-invent commands)
 - Suite ground truth: `node scripts/suite-status.mjs [--devices] [--json] [--fetch] [--strict]` (`--fetch` makes ahead/behind current, otherwise they show their fetch age; `--strict` fails on a pin that is not ok or dev-pin: `specs/cross-repo.md`, "Reading an app's pin")
-- GitHub CLI (auto-picks `kumasumit` vs `kumarsumit17`): `scripts/gh-ks.sh <repo> <args...>`
+- GitHub CLI (always the owner's `kumasumit` login, also for `kslabs-apps`): `scripts/gh-ks.sh <repo> <args...>`
 - Windows 11 (`Sumit-PC`): `node scripts/win-test.mjs <doctor|push|install-msi|uninstall-msi|run-ui-task> ...` (`run-ui-task` exits 0 only for the current run's PASS; contract in `specs/testing.md`)
 - Mac DEV `.dmg` install (`~/Applications/aiDevTest/`): `scripts/install-dev-mac.sh <dmg>` (stages and verifies first, restores the old app on failure, refuses a running app and symlinks)
 - ADB TV + mDNS Pixel connect: `scripts/adb-devices.sh`

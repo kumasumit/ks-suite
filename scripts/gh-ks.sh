@@ -11,8 +11,8 @@ repo_arg="${1:?usage: gh-ks.sh <repo> <gh args...>}"
 shift
 
 case "$repo_arg" in
+  kslabs-apps/*) slug="$repo_arg"; owner="kumasumit" ;; # an organization has no login of its own: its admin's
   */*) slug="$repo_arg"; owner="${repo_arg%%/*}" ;;
-  ks-tv-launcher) owner="kumarsumit17"; slug="kumarsumit17/ks-tv-launcher" ;;
   *) owner="kumasumit"; slug="kumasumit/$repo_arg" ;;
 esac
 
