@@ -1,3 +1,7 @@
+# 2026-12-16
+
+* **Update**: [Testing](testing.md) and the root: AI attribution is refused by settings, the commit hook and the pull request check (D60); no Mac runner on routine pushes or pull requests (D62); `scripts/win-selftest-guard.ps1` (D61, not yet run on the real Windows laptop); [DESIGN.md](../DESIGN.md) with three design skills and a pinned `agent-browser` option (D54).
+
 # 2026-12-15
 - Vendor-neutral architecture & Phase 1 root upgrade (Decisions D53–D59): added `suite-registry.json`, universal `AGENTS.md`, `<40`-line `CLAUDE.md`, `.aiignore` / `.claudeignore`, `agents/*.md`, `skills/*/SKILL.md`, thin `.claude/agents/*-agent.md` (`model: sonnet`, no recursive spawn), hardened `scripts/{ks-lock,quiet-build,test-android-bg,test-macos-bg,sync-agent-configs,bootstrap}.sh`, `scripts/new-app.mjs`, `templates/workflows/{pr-check,merge-to-prod,release-bridge}.yml`, `pages.yml` `app-released` dispatch, and [build-memory-release-spec.md](build-memory-release-spec.md) covering `ks-code` (`rust-native` + `gpui`) and `ks-ludo` (`kotlin` offline Android) plus fresh-device portability.
 - Phase 0 local hygiene: installed `sccache 0.21.0`, configured host `~/.gradle/gradle.properties` (`-Xmx3g` / `-Xmx2g`) and `~/.cargo/config.toml`, and pruned 11 duplicate/stale AVDs (`~/.android/avd` `49G -> 11G`, keeping `ks-phone-36`, `ks-tv-36`, `ks-tv-55in`).
