@@ -3,7 +3,7 @@ name: Scripts test
 # Regression tests for the root repository's helper scripts (scripts/*.test.mjs): the Windows wrapper's
 # status contract, the architecture save, suite-status, the downloads report and the macOS DEV installer.
 # They use temporary folders, temporary git repositories and PATH shims only: no device, no credentials,
-# no network, no publication. Docs-only pushes do not start it.
+# no network, no publication. Docs-only pushes do not start it. The macOS installer job runs only on a manual run (D62).
 on:
   push:
     branches: [dev, main]
@@ -29,8 +29,6 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    outputs:
-      mac: ${{ steps.mac.outputs.run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,34 +45,13 @@ jobs:
         run: pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'
       - name: Run all script tests
         run: node --test scripts/*.test.mjs
-      # The macOS job runs only when the installer, its test or this workflow changed (or on a manual run).
-      - id: mac
-        name: Did the macOS installer change?
-        env:
-          EVENT: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.sha }}
-        run: |
-          run=false
-          case "$EVENT" in
-            push) base="$BEFORE" ;;
-            pull_request) base="$BASE_SHA" ;;
-            *) run=true ;;
-          esac
-          if [ "$run" = false ]; then
-            if [ -z "${base:-}" ] || [ "${base//0/}" = "" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-              run=true
-            elif git diff --name-only "$base" "$HEAD_SHA" | grep -Eq '^(scripts/install-dev-mac|\.github/workflows/scripts-test\.yml)'; then
-              run=true
-            fi
-          fi
-          echo "run=$run" >> "$GITHUB_OUTPUT"
-          echo "macOS installer job: $run"
 
+  # D62: routine pushes and pull requests use no Mac runner. Start this job by hand (workflow_dispatch) when the
+  # installer, its test or this workflow changed; the local Mac gate covers the rest. Nothing waits on it: the
+  # promotion lane needs the workflow green, and a skipped job does not turn it red.
   test-macos:
     needs: test
-    if: needs.test.outputs.mac == 'true'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     timeout-minutes: 25
     steps:
@@ -99,4 +76,17 @@ jobs:
       - name: Node version
         run: node --version
       - name: Parse the generated scripts with Windows PowerShell 5.1
-        run: node scripts/ps-parse.mjs --require --shell powershell.exe
+        run: node scripts/ps-parse.mjs --require --shell powershell.exe scripts/win-selftest-guard.ps1
+      # D61 section 3: the shared self-test guard runs here, on temporary folders only, with Windows PowerShell 5.1
+      # (`powershell`, not pwsh): identity pass and refusals, unchanged folders pass, one changed, added or removed
+      # file fails, a file held without sharing fails, \\?\ paths work. The same test runs with pwsh 7 in the test job.
+      - name: Windows PowerShell 5.1 is the shell in use
+        shell: powershell
+        run: |
+          $v = $PSVersionTable.PSVersion
+          Write-Host "PowerShell $v"
+          if ($v.Major -ne 5 -or $v.Minor -ne 1) { throw "expected Windows PowerShell 5.1" }
+      - name: Run win-selftest-guard.ps1 with Windows PowerShell 5.1
+        env:
+          KS_GUARD_SHELL: powershell.exe
+        run: node --test scripts/win-selftest-guard.test.mjs
