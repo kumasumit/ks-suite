@@ -17,7 +17,7 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 
 | Repository | Writer: provider and session | Since (IST) | Base / head SHA | Checkpoint |
 |---|---|---|---|---|
-| `ks-suite` (root) | claude, session "KS Labs Revamp": Phase 0 root work pushed (guardrails, design stack, `win-selftest-guard.ps1`, templates); `dev` is ahead of `main` (promotion needs the owner) | 2026-12-16 16:20 | `21e70f6` / see `origin/dev` | `ks-suite-private/architect-queue.md` (`ARC-005`) |
+| root (`kslabs-apps/kslabs-apps.github.io`) | claude, session "KS Labs Revamp": the workspace root and the site, branch `main` only; the Pages workflow runs by hand only | 2026-12-16 16:20 | `21e70f6` / see `origin/dev` | `ks-suite-private/architect-queue.md` (`ARC-005`) |
 | `ks-suite-private` | claude, session "KS Labs Revamp": queue status | 2026-12-16 15:43 | `5b9a13f` / see `origin/main` | `ks-suite-private/architect-queue.md` |
 | `ks-utility` | claude, session "KS Labs Revamp": now `kslabs-apps/ks-utility`; JP-021, then the one tag `v0.32.0` after the Kotlin and Tauri pilots pass | 2026-12-16 | `6fd6f9c` / see `origin/dev` | `CHANGELOG.md` (0.32.0) |
 | `ks-streamflix` | claude, session "KS Labs Revamp": lane on `kslabs-apps/griha-hub: D48, ARC-005 5.5` | 2026-12-16 | first snapshot commit / see `origin/dev` | `ks-suite-private/architect-queue.md` |
@@ -33,7 +33,7 @@ neon (Antigravity) completed tasks #1 and #2 and released all locks at 22:48. cl
 
 Local clones moved by the owner at 07:24 on 2026-12-15 to `Projects/KS Project/` (KS-Suite with the apps and ks-utility inside, ks-suite-private beside it); recloned from GitHub at 07:30.
 
-**Cutover, 2026-12-16 (D60):** the folders `ks-*/` here are clones of one-commit snapshots in `kslabs-apps`, branches `main` and `dev`. The old clones are in `../KS-Suite-old/` (read-only, keep). Never push to the old `kumasumit/ks-*` app repositories. Actions is off in each new app repository until its Mac jobs on push are gone.
+**Cutover, 2026-12-16 (D60):** the folders `ks-*/` here are clones of one-commit snapshots in `kslabs-apps`; `dev` goes away as each app's Phase 2 work is merged to `main` (D53). This root moved too: its old `.git` is `../KS-Suite-old/ks-suite.git`. The old clones are in `../KS-Suite-old/` (read-only, keep). Never push to the old `kumasumit/ks-*` app repositories. Actions is off in each new app repository until its Mac jobs on push are gone.
 
 ## Devices (exclusive use)
 
@@ -62,7 +62,7 @@ The queue of 2026-12-14 is finished or moved (its text is in this file's git his
 ## Standardized Wrappers (never re-invent commands)
 - Suite ground truth: `node scripts/suite-status.mjs [--devices] [--json] [--fetch] [--strict]` (`--fetch` makes ahead/behind current, otherwise they show their fetch age; `--strict` fails on a pin that is not ok or dev-pin: `specs/cross-repo.md`, "Reading an app's pin")
 - GitHub CLI (always the owner's `kumasumit` login, also for `kslabs-apps`): `scripts/gh-ks.sh <repo> <args...>`
-- Windows 11 (`Sumit-PC`): `node scripts/win-test.mjs <doctor|push|install-msi|uninstall-msi|run-ui-task> ...` (`run-ui-task` exits 0 only for the current run's PASS; contract in `specs/testing.md`)
+- Windows 11 (the test laptop): `node scripts/win-test.mjs <doctor|push|install-msi|uninstall-msi|run-ui-task> ...` (`run-ui-task` exits 0 only for the current run's PASS; contract in `specs/testing.md`)
 - Mac DEV `.dmg` install (`~/Applications/aiDevTest/`): `scripts/install-dev-mac.sh <dmg>` (stages and verifies first, restores the old app on failure, refuses a running app and symlinks)
 - ADB TV + mDNS Pixel connect: `scripts/adb-devices.sh`
 - Private registry/diagrams commit+backup: `node scripts/architecture.mjs save "<msg>" [-- <paths>]` (run from `KS-Suite/`; commits only the paths named, default `architecture.md` and `architecture.png`; `specs/working-method.md`, "Saving to the private repository")
