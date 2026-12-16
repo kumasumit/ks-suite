@@ -185,10 +185,10 @@ function runPrCheck(repo, base, head, extra = {}) {
   });
 }
 
-function commitAs(repo, msg, { author = OWNER, committer = OWNER } = {}) {
+function commitAs(repo, msg, { author = OWNER, committer = OWNER, committerName = "Kumar Sumit" } = {}) {
   writeFileSync(join(repo, "file.txt"), `${Math.random()}\n`);
   gitIn(repo, ["add", "file.txt"]);
-  const env = { GIT_AUTHOR_EMAIL: author, GIT_COMMITTER_EMAIL: committer, GIT_AUTHOR_NAME: "Kumar Sumit", GIT_COMMITTER_NAME: "Kumar Sumit" };
+  const env = { GIT_AUTHOR_EMAIL: author, GIT_COMMITTER_EMAIL: committer, GIT_AUTHOR_NAME: "Kumar Sumit", GIT_COMMITTER_NAME: committerName };
   const f = join(repo, ".git", "msg.txt");
   writeFileSync(f, msg);
   gitIn(repo, ["commit", "-q", "--no-verify", "-F", f], env);
@@ -217,9 +217,14 @@ test("pr-check.yml identity step checks every commit of base..head: both e-mails
     const badAuthor = commitAs(repo, "feat: author", { author: "other@example.com" });
     const authorRun = runPrCheck(repo, base, badAuthor);
     assert.notEqual(authorRun.status, 0);
-    assert.match(authorRun.stdout, /must both be coding\.kumarsumit@gmail\.com/);
+    assert.match(authorRun.stdout, /must be coding\.kumarsumit@gmail\.com/);
     const badCommitter = commitAs(repo, "feat: committer", { committer: "noreply@github.com" });
     assert.notEqual(runPrCheck(repo, base, badCommitter).status, 0, "committer e-mail");
+    gitIn(repo, ["checkout", "-q", "-B", "button", other]);
+    const button = commitAs(repo, "feat: merged (#1)", { committer: "noreply@github.com", committerName: "GitHub" });
+    assert.equal(runPrCheck(repo, base, button).status, 0, "GitHub's merge button, the owner as author");
+    const byGitHub = commitAs(repo, "feat: not the owner's", { author: "noreply@github.com", committer: "noreply@github.com", committerName: "GitHub" });
+    assert.notEqual(runPrCheck(repo, base, byGitHub).status, 0, "GitHub is never the author");
 
     // Pull request text.
     assert.notEqual(runPrCheck(repo, base, ok2, { PR_BODY: "Summary\n\nGenerated with Claude Code" }).status, 0, "PR body");

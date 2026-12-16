@@ -72,8 +72,10 @@ jobs:
           for sha in $commits; do
             ae=$(git log -1 --format=%ae "$sha" | tr '[:upper:]' '[:lower:]')
             ce=$(git log -1 --format=%ce "$sha" | tr '[:upper:]' '[:lower:]')
+            # GitHub's merge button commits as `GitHub <noreply@github.com>`; never allowed as the author.
+            [ "$(git log -1 --format='%cn <%ce>' "$sha")" != 'GitHub <noreply@github.com>' ] || ce=$allowed
             if [ "$ae" != "$allowed" ] || [ "$ce" != "$allowed" ]; then
-              echo "::error::commit $sha: author '$ae' / committer '$ce' must both be $allowed"; bad=1
+              echo "::error::commit $sha: author '$ae' and committer '$ce' must be $allowed (committer: or GitHub's merge button)"; bad=1
             fi
             if git log -1 --format=%B "$sha" | attributed; then
               echo "::error::commit $sha: AI attribution in the commit message"; bad=1

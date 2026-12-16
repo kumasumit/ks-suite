@@ -210,8 +210,8 @@ jobs:
           if (!live) done(0);
 
           // 8. Tag and push everything at once.
-          git("config", "user.name", "github-actions[bot]");
-          git("config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com");
+          git("config", "user.name", "Kumar Sumit");
+          git("config", "user.email", "coding.kumarsumit@gmail.com");
           for (const t of tags) git("tag", "-a", t, "-m", t);
           try {
             git("push", "--atomic", "origin", ...tags.map((t) => `refs/tags/${t}`));
