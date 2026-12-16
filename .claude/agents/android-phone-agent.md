@@ -1,7 +1,6 @@
 ---
 name: android-phone-agent
 description: Android phone build, unit test, Compose UI test, and zero-disruption headless AVD verification worker.
-model: sonnet
 tools:
   - Read
   - Edit

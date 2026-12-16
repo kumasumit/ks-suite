@@ -1,7 +1,6 @@
 ---
 name: google-tv-agent
 description: Google TV build, unit test, D-pad UI test, and headless 1080p/4K TV AVD verification worker.
-model: sonnet
 tools:
   - Read
   - Edit

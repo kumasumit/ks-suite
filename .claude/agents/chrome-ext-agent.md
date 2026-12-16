@@ -1,7 +1,6 @@
 ---
 name: chrome-ext-agent
 description: Chrome Extension MV3 build, unit/locale test, and extension-id verification worker for ks-download-manager.
-model: sonnet
 tools:
   - Read
   - Edit

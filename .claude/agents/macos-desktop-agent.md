@@ -1,7 +1,6 @@
 ---
 name: macos-desktop-agent
 description: Apple Silicon macOS desktop build (Gradle/Compose, Tauri, or gpui), Clippy/test, and hidden background verification worker.
-model: sonnet
 tools:
   - Read
   - Edit

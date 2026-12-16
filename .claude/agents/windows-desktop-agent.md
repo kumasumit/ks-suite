@@ -1,7 +1,6 @@
 ---
 name: windows-desktop-agent
 description: Windows x64 shared test, PowerShell syntax check, CI windows-2025, and Sumit-PC win-test.mjs verification worker.
-model: sonnet
 tools:
   - Read
   - Edit

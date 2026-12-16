@@ -9,12 +9,17 @@ Use this skill in the **Claude Code main orchestrator** (`Opus medium` at `400k`
 
 ## 1. Thin Coordinator Discipline
 - Keep the Opus orchestrator focused on decomposition, writer locks (`specs/handoff.md`), integration, CI checks, and pushes — never write large feature diffs directly in the orchestrator context.
-- Dispatch **`6–8` concurrent `Sonnet medium` workers** steady-state (`10` burst max for independent repos/docs), strictly **1 worker per repository or isolated `git worktree`**.
+- Dispatch **`6–8` concurrent workers** steady-state (`10` burst max for independent repos/docs), strictly **1 worker per repository or isolated `git worktree`**.
+- **Dynamic worker model/effort (never hardcoded):** choose each worker's tier by task complexity:
+  - **`Sonnet medium`:** routine scoped edits, docs, small fixes, straightforward unit tests.
+  - **`Sonnet high`:** multi-file features, Compose/Tauri UI flows, Gradle/Cargo wiring, self-test harnesses.
+  - **`Opus medium`:** complex cross-cutting work, `ks-utility` shared APIs, DB/SQLCipher migrations, Rust `gpui` core, tricky bugs.
+  - **`Opus high`:** hardest root-cause debugging, concurrency/signing/security-critical engines, or high-risk refactors.
 - Serialize local heavy builds (`./scripts/quiet-build.sh`) through `/tmp/ks-build.lock` and keep at most **1 headless AVD** active (`D55`).
 - Respect Architect authority (`../ks-suite-private/decisions.md` `D53`–`D62`): escalate spec conflicts or new dependency requests instead of improvising past approved specs.
 
 ## 2. Pointer-Only Worker Briefs (Built-in Minimalism Ladder)
-Give each Sonnet worker **pointers**, never pasted file dumps:
+Give each worker **pointers**, never pasted file dumps:
 - **Scope:** `<repo>`, `<ARC-NNN / issue-ID>`, exact target files, and stop condition.
 - **Verification command:** exact Tier 1 / Tier 2 / `KS_SELFTEST=1` check + XML/ARIA-first rule (PNG screenshots only on failure or explicit visual gates).
 - **Minimalism ladder (reuse first):** before writing new code, check in order:
