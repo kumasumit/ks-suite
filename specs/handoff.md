@@ -18,7 +18,7 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 | Repository | Writer: provider and session | Since (IST) | Base / head SHA | Checkpoint |
 |---|---|---|---|---|
 | `ks-suite` (root) | none: old work closed; D53 templates and config sync done; `dev` is ahead of `main` (promotion needs the owner) | 2026-12-16 03:09 | see `origin/dev` | `ks-suite-private/handover-ks-labs.md` |
-| `ks-suite-private` | none: handover written; Neon High is planning the self-test rollout (ARC-005) | 2026-12-16 03:09 | see `origin/main` | `ks-suite-private/handover-ks-labs.md` |
+| `ks-suite-private` | claude, session "KS Labs Revamp Implementor": KS Forge 0.5.0 release records | 2026-12-16 05:32 | see `origin/main` | `ks-suite-private/handover-ks-labs.md` |
 | `ks-utility` | none: `v0.31.2` released (KU-077), `main` = `dev`; all nine apps pin it; never pin `v0.31.0` in a Rust app (KU-076) | 2026-12-16 03:09 | `47bb982` / `47bb982` | `specs/progress.md`, `ks-suite-private/handover-ks-labs.md` |
 | `ks-streamflix` | none: v1.11.0 tagged (main `840eab0`, PR #8), release run `49378680101` waits only for the owner's production click; P3 follow-ups in `specs/issues.md`; next: D48 servers-only DEV packaging | 2026-12-15 01:10 | `271aaa8` / `840eab0` | `specs/progress.md`, PR #8 |
 | `ks-zipextractor` | none: v1.1.0 published 2026-12-14 23:01 IST (tag at `5a051f5`), dev `cb527de` | 2026-12-14 23:58 | `cb527de` / `cb527de` | `specs/progress.md` |
