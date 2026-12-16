@@ -2,11 +2,11 @@
 //
 //   node scripts/count-downloads.mjs [--json]
 //
-// Reads the apps from site/apps.json and every published release from the GitHub releases API
+// Reads the apps from suite-registry.json (planned apps have no repository yet and are left out) and every published release from the GitHub releases API
 // (read only). No dependencies; needs Node 20+. GITHUB_TOKEN (optional) raises the API rate limit.
 // A failed call stops the run: partial totals are never printed.
 
-import { readFile } from "node:fs/promises";
+import { loadRegistry } from "./registry.mjs";
 
 const API = "https://api.github.com";
 const headers = { Accept: "application/vnd.github+json", "User-Agent": "ks-suite-downloads" };
@@ -24,7 +24,7 @@ function classify(name, app) {
   // ks-tv-launcher's early releases; an app without an Android phone build has only the TV one.
   if (name === "app-release-google-tv.apk") return "google-tv";
   if (name === "app-release.apk") return app.platforms.includes("android") ? "android" : "google-tv";
-  const prefix = `${app.repo.split("/")[1]}-`;
+  const prefix = `${app.id}-`; // release files carry the suite id, not the repository name
   if (!name.startsWith(prefix)) return null;
   const rest = name.slice(prefix.length);
   const rules = [
@@ -60,7 +60,7 @@ function add(counts, platform, n) {
 
 const sum = (c) => c.android + c["google-tv"] + c.macos + c.windows + c.chrome;
 
-const { apps } = JSON.parse(await readFile(new URL("../site/apps.json", import.meta.url), "utf8"));
+const apps = (loadRegistry().apps || []).filter((a) => a.state !== "planned" && a.repo);
 const report = { date: new Date().toISOString(), apps: [], totals: zero(), unclassified: [] };
 
 for (const app of apps) {

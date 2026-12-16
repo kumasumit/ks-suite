@@ -1,10 +1,11 @@
 // node --test scripts/architecture.test.mjs
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { blocks, bySemver, isoWeek, recorded, sha, stamp, stamped } from "./architecture.mjs";
+import { blocks, bySemver, devRef, isoWeek, recorded, sha, stamp, stamped } from "./architecture.mjs";
 
 test("the main diagram is the block right after the png marker", () => {
   const md = "# T\n\n```mermaid\ngraph TD\nA-->B\n```\n\n<!-- png: architecture.png -->\n```mermaid\ngraph LR\nX-->Y\n```\n";
@@ -267,4 +268,19 @@ test("save's arguments: default paths, explicit paths, and paths that could esca
   for (const bad of ["/etc/passwd", "../x", "a/../../x", ".git/config", "a/.git/x", ":(top)x", "a*", "", ".", "/", "a\\b"]) {
     assert.throws(() => normalizePaths([bad]), /not a repository-relative path/, JSON.stringify(bad));
   }
+});
+
+// D53: the new repositories have `main` only; a repository that still has `dev` is read from `dev`.
+test("the drift check reads origin/dev while a repository has one, else origin/main", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ks-devref-"));
+  try {
+    const git = (...a) => spawnSync("git", ["-C", dir, "-c", "user.name=t", "-c", "user.email=t@example.com", ...a], { encoding: "utf8" });
+    git("init", "-q", "-b", "main");
+    git("commit", "-q", "--allow-empty", "-m", "first");
+    assert.equal(devRef(dir), "origin/main", "no remote branches at all: main");
+    git("update-ref", "refs/remotes/origin/main", "HEAD");
+    assert.equal(devRef(dir), "origin/main");
+    git("update-ref", "refs/remotes/origin/dev", "HEAD");
+    assert.equal(devRef(dir), "origin/dev");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -24,9 +24,9 @@ name: Release
 # (the workflow-level default stays read-only). Its `publish` job also uses the environment
 # "production": for D53's hands-free release, set no required reviewers on that environment.
 # Secrets: `secrets: inherit` passes KEYSTORE_*, DEV_KEYSTORE_*, KS_UPDATE_KEY, ...
-# The notify-site job tells kumasumit/ks-suite's pages.yml (`repository_dispatch: app-released`, it
+# The notify-site job tells kslabs-apps/kslabs-apps.github.io's pages.yml (`repository_dispatch: app-released`, it
 # rebuilds the whole app list and ignores the payload) that a release finished; it needs the secret
-# KS_APPS_DISPATCH_TOKEN (write access to kumasumit/ks-suite) and only warns when the token or the call fails.
+# KS_APPS_DISPATCH_TOKEN (write access to kslabs-apps/kslabs-apps.github.io) and only warns when the token or the call fails.
 on:
   push:
     tags:
@@ -51,7 +51,7 @@ concurrency:
 
 jobs:
   release:
-    uses: kumasumit/ks-utility/.github/workflows/kotlin-app-release.yml@main
+    uses: kslabs-apps/ks-utility/.github/workflows/kotlin-app-release.yml@main
     permissions:
       contents: write
       id-token: write
@@ -71,7 +71,7 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Trigger KS-Suite GitHub Pages refresh
+      - name: Trigger KS Labs site refresh
         env:
           GH_TOKEN: ${{ secrets.KS_APPS_DISPATCH_TOKEN }}
         run: |
@@ -79,6 +79,6 @@ jobs:
             echo "::warning::KS_APPS_DISPATCH_TOKEN is missing; the app list on the site refreshes at its next scheduled run (every 4 hours)."
             exit 0
           fi
-          gh api repos/kumasumit/ks-suite/dispatches -f event_type=app-released \
+          gh api repos/kslabs-apps/kslabs-apps.github.io/dispatches -f event_type=app-released \
             -f "client_payload[repo]=${GITHUB_REPOSITORY}" -f "client_payload[tag]=${GITHUB_REF_NAME}" \
-            || echo "::warning::Could not notify kumasumit/ks-suite; the site refreshes at its next scheduled run."
+            || echo "::warning::Could not notify kslabs-apps/kslabs-apps.github.io; the site refreshes at its next scheduled run."

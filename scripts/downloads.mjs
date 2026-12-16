@@ -6,7 +6,8 @@
 //   node scripts/downloads.mjs --snapshot  today's data into ks-suite-private/downloads/YYYY-MM-DD.json,
 //                                          saved with `architecture.mjs save` (the daily job)
 //
-// Reads the apps from site/apps.json and their published releases through `gh api` (read only).
+// Reads the apps (id, GitHub repository, platforms) from suite-registry.json, planned apps left out, and their published
+// releases through `gh api` (read only).
 // Our own downloads are subtracted: each release's download-baseline.json (its counts right after
 // publishing, {"files": {"<file name>": <count>}}, plus "earlier": the files of earlier releases the
 // release run downloaded, [{"release": "<tag>", "file": "<file name>", "count": 1}]) and the private
@@ -18,6 +19,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadRegistry } from "./registry.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PRIVATE = process.env.KS_PRIVATE_DIR || join(ROOT, "..", "ks-suite-private");
@@ -30,13 +32,16 @@ const LABELS = { mac: "Mac", windows: "Windows", android: "Android", "google-tv"
 // Checksums, signatures, attestations, Play bundles and source archives are never counted.
 const NOT_COUNTED = /^sha256sums(\.txt)?$|\.(sha256|sig|asc|minisig|intoto\.jsonl|sigstore(\.json)?|aab|blockmap)$|^latest\.json$|\.(tar\.(xz|gz|bz2|zst)|tgz)$/i;
 
-/** The platform a release file counts for; "skip" for a file that is not counted; null if unknown. */
-export function platformOf(name, repo) {
+/**
+ * The platform a release file counts for; "skip" for a file that is not counted; null if unknown.
+ * `who` is the app's suite id (`ks-tv-launcher`) or its repository ("owner/name") ending in the id.
+ */
+export function platformOf(name, who) {
   if (name === BASELINE || NOT_COUNTED.test(name)) return "skip";
   const n = name.toLowerCase();
   if (n.endsWith(".dmg")) return "mac";
   if (n.endsWith(".msi") || n.endsWith(".exe")) return "windows";
-  if (n.endsWith(".apk")) return repo.endsWith("/ks-tv-launcher") || n.includes("google-tv") ? "google-tv" : "android";
+  if (n.endsWith(".apk")) return /(^|\/)ks-tv-launcher$/.test(who) || n.includes("google-tv") ? "google-tv" : "android";
   if (n.endsWith(".zip") && n.includes("extension")) return "chrome";
   return null;
 }
@@ -78,8 +83,7 @@ export function parseLedger(text) {
  * download-baseline.json; `ledger` our own downloads. A release's own baseline counts, the
  * `earlier` downloads any baseline names for its files, and the ledger are subtracted, never below 0.
  */
-export function summarize(repo, raw, { baselines = {}, ledger = [] } = {}) {
-  const id = repo.split("/")[1];
+export function summarize(repo, raw, { baselines = {}, ledger = [], id = repo.split("/")[1] } = {}) {
   const unknown = [], used = new Set();
   const upgradeChecks = Object.values(baselines).flatMap((b) => b.earlier);
   const releases = raw
@@ -88,7 +92,7 @@ export function summarize(repo, raw, { baselines = {}, ledger = [] } = {}) {
     .map((r) => {
       const counts = zero(), platforms = new Set(), baseline = baselines[r.tag_name];
       for (const asset of r.assets) {
-        const platform = platformOf(asset.name, repo);
+        const platform = platformOf(asset.name, id);
         if (platform === "skip") continue;
         const own = ledger.filter((e) => e.app === id && e.release === r.tag_name && e.file === asset.name);
         own.forEach((e) => used.add(e));
@@ -170,18 +174,19 @@ const run = (cmd, args, options = {}) => execFileSync(cmd, args, { encoding: "ut
 const api = (...args) => run("gh", ["api", ...args]);
 
 function collect() {
-  const { apps } = JSON.parse(readFileSync(join(ROOT, "site", "apps.json"), "utf8"));
+  // The registry names each repository; a planned app has none yet.
+  const apps = (loadRegistry(ROOT).apps || []).filter((a) => a.state !== "planned" && a.repo);
   const file = join(PRIVATE, "downloads", "own.json");
   const ledgerFound = existsSync(file);
   const ledger = ledgerFound ? parseLedger(readFileSync(file, "utf8")) : [];
-  return report(apps.map(({ repo }) => {
+  return report(apps.map(({ id, repo }) => {
     const releases = JSON.parse(api("--paginate", "--slurp", `repos/${repo}/releases?per_page=100`)).flat();
     const baselines = {};
     for (const r of releases) {
       const asset = !r.draft && r.assets.find((a) => a.name === BASELINE);
       if (asset) baselines[r.tag_name] = parseBaseline(api("-H", "Accept: application/octet-stream", `repos/${repo}/releases/assets/${asset.id}`));
     }
-    return summarize(repo, releases, { baselines, ledger });
+    return summarize(repo, releases, { baselines, ledger, id });
   }), { ledger, ledgerFound });
 }
 

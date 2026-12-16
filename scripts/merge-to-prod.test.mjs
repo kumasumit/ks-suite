@@ -381,6 +381,8 @@ test("f: pushes are atomic: a refused tag leaves none behind", () => {
 });
 
 // ---- workflow files ---------------------------------------------------------------------------------------------------------
+// ks-utility's address comes from the registry (suite-registry.json), the one source of GitHub names.
+const UTILITY_REPO = JSON.parse(readFileSync(join(HERE, "..", "suite-registry.json"), "utf8")).utility.repo;
 const yamlOf = (name) => readFileSync(join(TEMPLATES, name), "utf8");
 const FILES = ["merge-to-prod.yml", "pr-check.yml", "release-bridge.yml"];
 
@@ -394,7 +396,7 @@ test("j: no ${{ }} inside a run: script, every action pinned to a 40-character S
         for (let j = i + 1; j < lines.length && (lines[j].trim() === "" || lines[j].match(/^ */)[0].length > indent); j++) assert.ok(!lines[j].includes("${{"), `${name}:${j + 1} has an expression in run: ${lines[j]}`);
       } else if (/^\s*(?:- )?run:\s*\S/.test(l)) assert.ok(!l.includes("${{"), `${name}:${i + 1} has an expression in a one-line run`);
       const u = l.match(/^\s*(?:- )?uses:\s*(\S+)/);
-      if (u && !u[1].startsWith("./") && !/kumasumit\/ks-utility\/\.github\/workflows\/.+@main$/.test(u[1])) assert.match(u[1], /@[0-9a-f]{40}$/, `${name}:${i + 1} not SHA-pinned`);
+      if (u && !u[1].startsWith("./") && !(u[1].startsWith(`${UTILITY_REPO}/.github/workflows/`) && u[1].endsWith("@main"))) assert.match(u[1], /@[0-9a-f]{40}$/, `${name}:${i + 1} not SHA-pinned`);
     });
   }
 });

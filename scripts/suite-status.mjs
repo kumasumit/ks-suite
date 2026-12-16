@@ -48,17 +48,17 @@ export function loadRepos(rootDir = ROOT) {
   if (!existsSync(regFile)) return FALLBACK_REPOS;
   try {
     const reg = JSON.parse(readFileSync(regFile, 'utf8'));
-    const list = [{ name: '.', path: rootDir, kind: 'hub', state: 'active' }];
+    const list = [{ name: '.', path: rootDir, kind: 'hub', state: 'active', repo: reg.hub?.repo || null }];
     if (reg.utility) {
-      list.push({ name: reg.utility.id, path: join(rootDir, reg.utility.id), kind: 'utility', state: reg.utility.state || 'active' });
+      list.push({ name: reg.utility.id, path: join(rootDir, reg.utility.id), kind: 'utility', state: reg.utility.state || 'active', repo: reg.utility.repo || null });
     }
     for (const a of (reg.apps || [])) {
       const p = join(rootDir, a.id);
       // Planned apps appear once scaffolded on disk so existing checkout health isn't noisy beforehand.
       if (a.state === 'planned' && !existsSync(p)) continue;
-      list.push({ name: a.id, path: p, kind: a.kind || 'kotlin', state: a.state || 'active' });
+      list.push({ name: a.id, path: p, kind: a.kind || 'kotlin', state: a.state || 'active', repo: a.repo || null });
     }
-    list.push({ name: '../ks-suite-private', path: resolve(rootDir, '..', 'ks-suite-private'), kind: 'private', state: 'active' });
+    list.push({ name: '../ks-suite-private', path: resolve(rootDir, '..', 'ks-suite-private'), kind: 'private', state: 'active', repo: reg.private?.repo || null });
     return list;
   } catch {
     return FALLBACK_REPOS;
@@ -326,6 +326,16 @@ export function remoteCell(r) {
   return compare === 'verified' ? `verified ${counts}` : `${counts} ${note}`;
 }
 
+/**
+ * Whether a checkout's `origin` is the repository the registry names for it ("owner/name").
+ * null when there is nothing to compare (no registry name, or no origin); a rename is only reported, never fixed.
+ */
+export function originMatches(origin, repo) {
+  if (!repo || !origin) return null;
+  const m = /github\.com[:/]([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i.exec(origin.trim());
+  return m ? m[1].toLowerCase() === repo.toLowerCase() : false;
+}
+
 function inspectRepo(repo, newestTag, { skipCheck = false, fetch = false, tags = utilityTags() } = {}) {
   if (!existsSync(join(repo.path, '.git'))) {
     return { name: repo.name, kind: repo.kind, state: repo.state, present: false };
@@ -342,6 +352,8 @@ function inspectRepo(repo, newestTag, { skipCheck = false, fetch = false, tags =
     else if (l.trim()) modified++;
   }
   const remote = remoteStatus(repo.path, { fetch });
+  const origin = run('git', ['remote', 'get-url', 'origin'], repo.path).stdout || null;
+  const originOk = originMatches(origin, repo.repo);
 
   const workflowRef = detectWorkflowRef(repo.path);
   const pin = inspectPin(repo, { tags, workflowRef });
@@ -366,6 +378,9 @@ function inspectRepo(repo, newestTag, { skipCheck = false, fetch = false, tags =
     branch,
     head: headLine,
     headSha: headSha.slice(0, 7),
+    repo: repo.repo || null,
+    origin,
+    originOk,
     upstream: remote.upstream,
     ahead: remote.ahead,
     behind: remote.behind,
@@ -391,7 +406,7 @@ function activeGhUser() {
 
 function scanDevices() {
   const adbRes = run('adb', ['devices', '-l'], ROOT, 4000);
-  const winRes = run('ssh', ['-o', 'ConnectTimeout=3', '-o', 'BatchMode=yes', 'win-test', 'hostname'], ROOT, 5000);
+  const winRes = run('ssh', ['-o', 'ConnectTimeout=3', '-o', 'BatchMode=yes', process.env.KS_WIN_HOST || 'win-test', 'hostname'], ROOT, 5000);
   return {
     adb: adbRes.ok ? adbRes.stdout.split('\n').slice(1).filter(Boolean) : ['adb unavailable'],
     winTest: winRes.ok ? `online (${winRes.stdout})` : 'offline/unreachable',
@@ -411,6 +426,7 @@ export function main(argv) {
   const tags = utilityTags();
   const repos = REPOS.map((r) => inspectRepo(r, utilTag, { skipCheck, fetch, tags }));
   const pinProblems = repos.filter((r) => r.pin && !okStatuses.includes(r.pin.status)).map((r) => `${r.name}: ${r.pin.status}${r.pin.notes.length ? ` (${r.pin.notes.join('; ')})` : ''}`);
+  const originProblems = repos.filter((r) => r.present && r.originOk === false).map((r) => `${r.name}: origin is ${r.origin}, suite-registry.json says ${r.repo}`);
   const rootDevBuilds = existsSync(join(ROOT, 'windows-dev-builds'))
     ? readdirSync(join(ROOT, 'windows-dev-builds'))
     : [];
@@ -423,6 +439,7 @@ export function main(argv) {
     windowsDevBuildsCount: rootDevBuilds.length,
     repos,
     pinProblems,
+    originProblems,
   };
 
   if (asJson) {
@@ -453,6 +470,7 @@ export function main(argv) {
     if (rootDevBuilds.length) {
       console.log(`\nKS-Suite/windows-dev-builds/ entries (${rootDevBuilds.length}): ${rootDevBuilds.slice(0, 8).join(', ')}${rootDevBuilds.length > 8 ? ' ...' : ''}`);
     }
+    if (originProblems.length) console.log(`\norigin differs from the registry:\n${originProblems.map((p) => `  ${p}`).join('\n')}`);
     if (pinProblems.length) console.log(`\nks-utility pin problems:\n${pinProblems.map((p) => `  ${p}`).join('\n')}`);
   }
   // --strict: a pin that is not ok (or an approved DEV pin) fails the run, for a check before a release

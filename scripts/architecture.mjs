@@ -48,6 +48,7 @@ import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crc32 } from "node:zlib";
+import { loadRegistry, repoOf } from "./registry.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = resolve(process.env.KS_PRIVATE_DIR || join(ROOT, "..", "ks-suite-private"));
@@ -143,7 +144,8 @@ function check() {
   try {
     if (stamped(PNG) !== sha(mainBlock(list).src)) problems.push("architecture.png was not rendered from the current main diagram: run `node scripts/architecture.mjs render`.");
   } catch (e) { problems.push(e.message); }
-  const registry = JSON.parse(readFileSync(join(ROOT, "site/apps.json"), "utf8")).apps.map((a) => a.repo.split("/")[1]);
+  // Every registered app (suite-registry.json, by id: the folder names under apps/) plus ks-utility.
+  const registry = (loadRegistry(ROOT).apps || []).map((a) => a.id);
   for (const app of [...registry, "ks-utility"]) {
     if (!existsSync(join(DIR, "apps", app, "README.md"))) problems.push(`Missing apps/${app}/README.md.`);
     if (!md.includes(`apps/${app}/README.md`)) problems.push(`architecture.md does not link apps/${app}/README.md.`);
@@ -164,6 +166,13 @@ function recorded(md) {
     .map(([, app, release, pin, commit]) => ({ app, release: release.trim(), pin: pin.trim(), commit }));
 }
 
+/** "owner/name" of an app (or ks-utility) from suite-registry.json; the id itself when the registry does not know it. */
+function repoName(app) {
+  const repo = repoOf(loadRegistry(ROOT), app);
+  if (!repo) throw new Error(`${app} is not in suite-registry.json (no GitHub name to read).`);
+  return repo;
+}
+
 function gh(path) { return JSON.parse(run("gh", ["api", path])); }
 
 const semver = (t) => t.replace(/^v/, "").split(".").map(Number);
@@ -171,17 +180,28 @@ const bySemver = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0;
 
 // ks-utility publishes tags, not GitHub releases; the apps publish releases.
 function newestRelease(app) {
-  if (app === "ks-utility") return gh("repos/kumasumit/ks-utility/tags?per_page=100").map((t) => t.name).filter((t) => /^v\d+\.\d+\.\d+$/.test(t)).sort(bySemver)[0] ?? "none";
-  const rels = gh(`repos/kumasumit/${app}/releases?per_page=30`).filter((r) => !r.draft && !r.prerelease);
+  if (app === "ks-utility") return gh(`repos/${repoName(app)}/tags?per_page=100`).map((t) => t.name).filter((t) => /^v\d+\.\d+\.\d+$/.test(t)).sort(bySemver)[0] ?? "none";
+  const rels = gh(`repos/${repoName(app)}/releases?per_page=30`).filter((r) => !r.draft && !r.prerelease);
   rels.sort((a, b) => b.published_at.localeCompare(a.published_at));
   return rels[0]?.tag_name ?? "none";
 }
 
+/** The branch the state is read from (D53): `origin/dev` while a repository still has one, else `origin/main`. */
+function devRef(local) {
+  for (const ref of ["origin/dev", "origin/main"]) {
+    try { run("git", ["-C", local, "rev-parse", "--verify", "--quiet", `${ref}^{commit}`]); return ref; } catch { /* try the next */ }
+  }
+  return "origin/main";
+}
+
+/** The same for a repository that is not cloned: `dev` when GitHub has that branch, else `main`. */
+const remoteDevBranch = (app) => { try { gh(`repos/${repoName(app)}/branches/dev`); return "dev"; } catch { return "main"; } };
+
 function pinOf(app) {
   const local = join(ROOT, app);
   const read = (f) => {
-    if (existsSync(join(local, ".git"))) { try { return run("git", ["-C", local, "show", `origin/dev:${f}`]); } catch { return null; } }
-    try { return run("gh", ["api", `repos/kumasumit/${app}/contents/${f}?ref=dev`, "-H", "Accept: application/vnd.github.raw+json"]); } catch { return null; }
+    if (existsSync(join(local, ".git"))) { try { return run("git", ["-C", local, "show", `${devRef(local)}:${f}`]); } catch { return null; } }
+    try { return run("gh", ["api", `repos/${repoName(app)}/contents/${f}?ref=${remoteDevBranch(app)}`, "-H", "Accept: application/vnd.github.raw+json"]); } catch { return null; }
   };
   for (const f of ["shared/src-tauri/Cargo.toml", "src-tauri/Cargo.toml"]) {
     const tauri = read(f)?.match(/ks-utility[^\n]*(?:tag|rev)\s*=\s*"([^"]+)"/);
@@ -189,11 +209,11 @@ function pinOf(app) {
   }
   if (existsSync(join(local, ".git"))) {
     try {
-      const sub = run("git", ["-C", local, "ls-tree", "origin/dev", "ks-utility"]).split(/\s+/)[2];
+      const sub = run("git", ["-C", local, "ls-tree", devRef(local), "ks-utility"]).split(/\s+/)[2];
       return sub ? describeUtility(sub) : "none";
     } catch { return "unknown"; }
   }
-  try { return describeUtility(gh(`repos/kumasumit/${app}/contents/ks-utility?ref=dev`).sha); } catch { return "unknown"; }
+  try { return describeUtility(gh(`repos/${repoName(app)}/contents/ks-utility?ref=${remoteDevBranch(app)}`).sha); } catch { return "unknown"; }
 }
 
 function describeUtility(commit) {
@@ -201,7 +221,7 @@ function describeUtility(commit) {
   if (existsSync(join(util, ".git"))) {
     try { return run("git", ["-C", util, "describe", "--tags", "--exact-match", commit]); } catch { return commit.slice(0, 7); }
   }
-  const tags = gh("repos/kumasumit/ks-utility/tags?per_page=100");
+  const tags = gh(`repos/${repoName("ks-utility")}/tags?per_page=100`);
   return tags.find((t) => t.commit.sha === commit)?.name ?? commit.slice(0, 7);
 }
 
@@ -209,9 +229,9 @@ function changedSince(app, commit) {
   if (commit === "—") return [];
   const local = join(ROOT, app);
   if (existsSync(join(local, ".git"))) {
-    try { return run("git", ["-C", local, "diff", "--name-only", `${commit}..origin/dev`, "--", ...WATCHED]).split("\n").filter(Boolean); } catch { return ["(recorded commit not found)"]; }
+    try { return run("git", ["-C", local, "diff", "--name-only", `${commit}..${devRef(local)}`, "--", ...WATCHED]).split("\n").filter(Boolean); } catch { return ["(recorded commit not found)"]; }
   }
-  try { return gh(`repos/kumasumit/${app}/compare/${commit}...dev`).files.map((f) => f.filename).filter((f) => WATCHED.includes(f)); } catch { return ["(compare failed)"]; }
+  try { return gh(`repos/${repoName(app)}/compare/${commit}...${remoteDevBranch(app)}`).files.map((f) => f.filename).filter((f) => WATCHED.includes(f)); } catch { return ["(compare failed)"]; }
 }
 
 function drift() {
@@ -224,7 +244,7 @@ function drift() {
     if (rel !== r.release) notes.push(`newest release ${rel}, recorded ${r.release}`);
     if (r.app !== "ks-utility") {
       const pin = pinOf(r.app);
-      if (pin !== r.pin) notes.push(`ks-utility pin on dev ${pin}, recorded ${r.pin}`);
+      if (pin !== r.pin) notes.push(`ks-utility pin on the development branch ${pin}, recorded ${r.pin}`);
     }
     const files = changedSince(r.app, r.commit);
     if (files.length) notes.push(`changed since ${r.commit}: ${files.join(", ")}`);
@@ -427,7 +447,7 @@ function restore() {
   console.log(`Restored to ${target}. Check it, then move it to ${DIR} yourself.`);
 }
 
-export { blocks, recorded, isoWeek, stamp, stamped, sha, bySemver, snapshot, restore, check, render, drift };
+export { blocks, recorded, isoWeek, stamp, stamped, sha, bySemver, snapshot, restore, check, render, drift, devRef };
 
 // Runs only as a command, never when a test imports this file.
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

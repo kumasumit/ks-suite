@@ -1,5 +1,9 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
+  "github": { "login": "kumasumit", "org": "kslabs-apps" },
+  "hub": { "repo": "kslabs-apps/kslabs-apps.github.io" },
+  "private": { "repo": "kumasumit/ks-suite-private" },
+  "site": { "repo": "kslabs-apps/kslabs-apps.github.io", "dir": "site", "url": "https://kslabs-apps.github.io/" },
   "platformAgents": {
     "android": "android-phone",
     "android-phone": "android-phone",
@@ -10,6 +14,8 @@
   },
   "utility": {
     "id": "ks-utility",
+    "name": "ks-utility",
+    "repo": "kslabs-apps/ks-utility",
     "kind": "utility",
     "state": "active",
     "platforms": ["android", "google-tv", "macos", "windows", "chrome"],
@@ -18,7 +24,8 @@
   "apps": [
     {
       "id": "ks-jaiplayer",
-      "name": "KS JaiPlayer",
+      "name": "JaiPlayer",
+      "repo": "kslabs-apps/jaiplayer",
       "kind": "kotlin",
       "state": "active",
       "class": "C",
@@ -28,7 +35,8 @@
     },
     {
       "id": "ks-streamflix",
-      "name": "KS StreamFlix",
+      "name": "Griha Hub",
+      "repo": "kslabs-apps/griha-hub",
       "kind": "kotlin",
       "state": "active",
       "class": "B",
@@ -38,7 +46,8 @@
     },
     {
       "id": "ks-download-manager",
-      "name": "KS Download Manager",
+      "name": "Garuda Downloader",
+      "repo": "kslabs-apps/garuda-downloader",
       "kind": "tauri",
       "state": "active",
       "class": "C",
@@ -48,7 +57,8 @@
     },
     {
       "id": "ks-forge",
-      "name": "KS Forge",
+      "name": "Agni Forge",
+      "repo": "kslabs-apps/agni-forge",
       "kind": "tauri",
       "state": "active",
       "class": "C",
@@ -58,7 +68,8 @@
     },
     {
       "id": "ks-zipextractor",
-      "name": "KS ZipExtractor",
+      "name": "Potli Zip",
+      "repo": "kslabs-apps/potli-zip",
       "kind": "kotlin",
       "state": "active",
       "class": "C",
@@ -68,7 +79,8 @@
     },
     {
       "id": "ks-beam",
-      "name": "KS Beam",
+      "name": "Kiran Beam",
+      "repo": "kslabs-apps/kiran-beam",
       "kind": "kotlin",
       "state": "paused",
       "class": "C",
@@ -78,7 +90,8 @@
     },
     {
       "id": "ks-tv-launcher",
-      "name": "KS TV Launcher",
+      "name": "Sushma TV",
+      "repo": "kslabs-apps/sushma-tv",
       "kind": "kotlin",
       "state": "paused",
       "class": "B",
@@ -88,7 +101,8 @@
     },
     {
       "id": "ks-vault",
-      "name": "KS Vault",
+      "name": "Kavach Vault",
+      "repo": "kslabs-apps/kavach-vault",
       "kind": "kotlin",
       "state": "paused",
       "class": "A",
@@ -98,7 +112,8 @@
     },
     {
       "id": "ks-expense-manager",
-      "name": "KS Expense Manager",
+      "name": "Dhan Book",
+      "repo": "kslabs-apps/dhan-book",
       "kind": "kotlin",
       "state": "paused",
       "class": "A",
@@ -108,7 +123,8 @@
     },
     {
       "id": "ks-code",
-      "name": "KS Code",
+      "name": "Karya Code",
+      "repo": "kslabs-apps/karya-code",
       "kind": "rust-native",
       "state": "planned",
       "class": "A",
@@ -118,7 +134,8 @@
     },
     {
       "id": "ks-ludo",
-      "name": "KS Ludo",
+      "name": "Pachisi Ludo",
+      "repo": "kslabs-apps/pachisi-ludo",
       "kind": "kotlin",
       "state": "planned",
       "class": "C",

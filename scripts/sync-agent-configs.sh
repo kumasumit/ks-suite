@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Non-destructive, idempotent sync of KS-Suite universal agent configs into child repos.
 # - Bash 3.2-safe (no declare -A)
-# - Reads suite-registry.json dynamically (includes all apps + ks-utility)
+# - Reads suite-registry.json dynamically (includes all apps + ks-utility; each repo's GitHub name goes into its targets.json)
 # - Resolves child repos inside SUITE_ROOT/$repo (NOT parent dir)
 # - Updates ONLY a bounded <!-- ks-suite:managed --> header block in child CLAUDE.md
 #   so each repo's stack/build instructions are never overwritten.
@@ -46,11 +46,11 @@ ROWS=$(node -e '
     const agents = (e.platforms || []).map(p => (map[p] || p) + "-agent");
     // Normalize target labels: android-phone, google-tv, macos, windows, chrome
     const cleanTargets = (e.platforms || []).map(p => p === "android" ? "android-phone" : p);
-    console.log([e.id, e.state, JSON.stringify([...new Set(cleanTargets)]), JSON.stringify([...new Set(agents)])].join("|"));
+    console.log([e.id, e.state, JSON.stringify([...new Set(cleanTargets)]), JSON.stringify([...new Set(agents)]), e.repo || ""].join("|"));
   }
 ' "$REGISTRY")
 
-while IFS='|' read -r repo state targetsJson agentsJson; do
+while IFS='|' read -r repo state targetsJson agentsJson ghRepo; do
   [[ -z "$repo" ]] && continue
   if [[ -n "$ONLY_REPO" && "$repo" != "$ONLY_REPO" ]]; then
     continue
@@ -71,9 +71,13 @@ while IFS='|' read -r repo state targetsJson agentsJson; do
   fi
 
   mkdir -p "$REPO_PATH/.claude"
+  # "repo" is the GitHub name from suite-registry.json (the folder and "app" stay the suite id); omitted without one.
+  repoLine=""
+  [[ -z "$ghRepo" ]] || repoLine="  \"repo\": \"$ghRepo\","
   cat > "$REPO_PATH/.claude/targets.json" <<EOF
 {
-  "app": "$repo",
+  "app": "$repo",${repoLine:+
+$repoLine}
   "targets": $targetsJson,
   "agents": $agentsJson
 }

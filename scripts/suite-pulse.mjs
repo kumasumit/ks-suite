@@ -21,7 +21,8 @@ import {
   utilityTags,
 } from "./suite-status.mjs";
 
-const OWNER = process.env.KS_OWNER || "kumasumit";
+// The gh login whose token is used (one login acts for the organization too); KS_OWNER overrides it.
+let OWNER = process.env.KS_OWNER || "kumasumit";
 const API_BASE = process.env.KS_GITHUB_API || "https://api.github.com";
 const FETCH_TIMEOUT_MS = 8000;
 const PRIVATE_DIR = resolve(ROOT, "..", "ks-suite-private");
@@ -92,20 +93,23 @@ function runGit(cwd, args) {
   return { ok: res.status === 0, stdout: (res.stdout || "").trim() };
 }
 
-function loadPulseTargets() {
+export function loadPulseTargets() {
   const regPath = join(ROOT, "suite-registry.json");
   const targets = [
-    { id: "ks-suite", path: ROOT, kind: "hub", state: "active", githubRepo: "ks-suite" },
+    { id: "ks-suite", path: ROOT, kind: "hub", state: "active", githubRepo: null },
   ];
   if (existsSync(regPath)) {
     const reg = JSON.parse(readFileSync(regPath, "utf8"));
+    // Every GitHub name ("owner/name") comes from suite-registry.json; ids stay the local folder names.
+    if (reg.github?.login && !process.env.KS_OWNER) OWNER = reg.github.login;
+    if (reg.hub?.repo) targets[0].githubRepo = reg.hub.repo;
     if (reg.utility) {
       targets.push({
         id: reg.utility.id,
         path: join(ROOT, reg.utility.id),
         kind: "utility",
         state: reg.utility.state || "active",
-        githubRepo: reg.utility.id,
+        githubRepo: reg.utility.repo || null,
       });
     }
     for (const a of reg.apps || []) {
@@ -115,7 +119,7 @@ function loadPulseTargets() {
         path: join(ROOT, a.id),
         kind: a.kind || "kotlin",
         state: a.state || "active",
-        githubRepo: a.id,
+        githubRepo: a.repo || null,
       });
     }
   }
@@ -219,8 +223,9 @@ async function fetchJson(path, token) {
   }
 }
 
+// repoSlug is "owner/name" from the registry.
 async function fetchRepoPulse(repoSlug, token, nowMs, stuckMins) {
-  const runsRes = await fetchJson(`/repos/${OWNER}/${repoSlug}/actions/runs?per_page=8`, token);
+  const runsRes = await fetchJson(`/repos/${repoSlug}/actions/runs?per_page=8`, token);
   if (!runsRes.ok) return { ok: false, error: runsRes.error, summaryState: "ERROR" };
   const classified = classifyRuns(runsRes.data?.workflow_runs || [], nowMs, stuckMins);
   const interesting = [...classified.stuck, ...classified.failures, ...classified.running, ...classified.queued];
@@ -230,7 +235,7 @@ async function fetchRepoPulse(repoSlug, token, nowMs, stuckMins) {
   if (uniqueRunIds.length) {
     const jobResults = await Promise.all(
       uniqueRunIds.map(async (id) => {
-        const jr = await fetchJson(`/repos/${OWNER}/${repoSlug}/actions/runs/${id}/jobs?per_page=30`, token);
+        const jr = await fetchJson(`/repos/${repoSlug}/actions/runs/${id}/jobs?per_page=30`, token);
         if (!jr.ok) return [id, []];
         const names = (jr.data?.jobs || [])
           .filter((j) =>

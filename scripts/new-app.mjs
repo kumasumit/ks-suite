@@ -5,7 +5,12 @@
  * vendor-neutral .aiignore/.claude/targets.json, CI/release workflows, and registry entry.
  *
  * Usage:
- *   node scripts/new-app.mjs <id> --kind <kotlin|tauri|rust-native> --platforms <p1,p2> --prefix <XX> [--name "App Name"] [--class A|B|C] [--group media|desktop|mobile|games] [--dry-run] [--root <dir>]
+ *   node scripts/new-app.mjs <id> --kind <kotlin|tauri|rust-native> --platforms <p1,p2> --prefix <XX> [--name "App Name"] [--slug <repo-name>] [--class A|B|C] [--group media|desktop|mobile|games] [--dry-run] [--root <dir>]
+ *
+ * The id (`ks-<name>`) is the local folder, the package/bundle id base and the issue prefix owner; it never changes.
+ * The public face is the KS Labs one: --name is the display name (default: the slug in title case, e.g. "Pachisi Ludo"),
+ * --slug the repository name in the organization of suite-registry.json (default: the id without `ks-`), so the app lands
+ * as `<org>/<slug>` and calls ks-utility at the address the registry names (`utility.repo`).
  */
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -30,6 +35,7 @@ function parseArgs(argv) {
     else if (a === "--platforms") opts.platforms = (argv[++i] || "").split(",").map((s) => s.trim()).filter(Boolean);
     else if (a === "--prefix") opts.prefix = (argv[++i] || "").toUpperCase();
     else if (a === "--name") opts.name = argv[++i];
+    else if (a === "--slug") opts.slug = argv[++i];
     else if (a === "--class") opts.class = (argv[++i] || "C").toUpperCase();
     else if (a === "--group") opts.group = argv[++i];
     else if (a === "--root") opts.root = resolve(argv[++i]);
@@ -52,13 +58,27 @@ function parseArgs(argv) {
     throw new Error("--prefix required (2-4 uppercase letters, e.g. CD or LD)");
   }
   if (!["A", "B", "C"].includes(opts.class)) throw new Error("--class must be A, B, or C");
-  if (!opts.name) {
-    opts.name = "KS " + opts.id.slice(3).split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
-  }
+  if (opts.slug == null) opts.slug = opts.id.replace(/^ks-/, "");
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(opts.slug)) throw new Error("--slug must be a repository name (lowercase, digits, hyphens)");
+  if (!opts.name) opts.name = titleCase(opts.slug);
   return opts;
 }
 
-export function scaffoldApp(opts) {
+/** "pachisi-ludo" -> "Pachisi Ludo": the default display name of a slug. */
+export function titleCase(slug) {
+  return slug.split("-").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+}
+
+/** The GitHub names of a new app: its repository, ks-utility and the clone address of ks-utility, from the registry. */
+export function githubNames(reg, slug) {
+  const org = reg?.github?.org || (reg?.utility?.repo || "kslabs-apps/ks-utility").split("/")[0];
+  const utility = reg?.utility?.repo || `${org}/ks-utility`;
+  return { repo: `${org}/${slug}`, utility, utilityUrl: `https://github.com/${utility}.git` };
+}
+
+export function scaffoldApp(given) {
+  const slug = given.slug ?? given.id.replace(/^ks-/, "");
+  const opts = { ...given, slug, name: given.name ?? titleCase(slug) };
   const root = resolve(opts.root);
   const appDir = join(root, opts.id);
   const regPath = join(root, "suite-registry.json");
@@ -68,6 +88,8 @@ export function scaffoldApp(opts) {
 
   const today = new Date().toISOString().slice(0, 10);
   const files = new Map();
+  const reg = existsSync(regPath) ? JSON.parse(readFileSync(regPath, "utf8")) : null;
+  const gh = githubNames(reg, slug);
 
   for (const folder of PLATFORM_FOLDERS) {
     files.set(`${folder}/.gitkeep`, "");
@@ -117,7 +139,8 @@ export function scaffoldApp(opts) {
   for (const wf of ["pr-check.yml", "merge-to-prod.yml"]) {
     const tpl = join(root, "templates/workflows", wf);
     if (existsSync(tpl)) {
-      files.set(`.github/workflows/${wf}`, readFileSync(tpl, "utf8"));
+      // The templates name ks-utility at the registry's address; a registry that moves it moves every new app too.
+      files.set(`.github/workflows/${wf}`, readFileSync(tpl, "utf8").replace(/(github\.com\/|uses:\s+)[\w.-]+\/ks-utility(?=[/.\s"'])/g, `$1${gh.utility}`));
     }
   }
 
@@ -140,6 +163,7 @@ export function scaffoldApp(opts) {
     const entry = {
       id: opts.id,
       name: opts.name,
+      repo: gh.repo,
       kind: opts.kind,
       state: "active",
       class: opts.class,
@@ -168,15 +192,17 @@ export function scaffoldApp(opts) {
 export function main(argv) {
   const opts = parseArgs(argv);
   const res = scaffoldApp(opts);
+  const gh = githubNames(existsSync(join(opts.root, "suite-registry.json")) ? JSON.parse(readFileSync(join(opts.root, "suite-registry.json"), "utf8")) : null, opts.slug);
   if (res.dryRun) {
     console.log(`DRY-RUN: would create ${res.created.length} file(s) under ${res.appDir}`);
     return 0;
   }
   console.log(`Scaffolded ${opts.id} (${res.created.length} files) at ${res.appDir}`);
   console.log("Next (signing first, per specs/versioning-signing.md):");
-  console.log(`  gh repo create kumasumit/${opts.id} --public`);
-  console.log(`  base64 -i ~/keys/ks-release.jks | gh secret set KEYSTORE_BASE64 -R kumasumit/${opts.id}`);
-  console.log(`  gh secret set KEY_ALIAS -R kumasumit/${opts.id} --body ks-release`);
+  console.log(`  gh repo create ${gh.repo} --public     (signed in as the organization's admin)`);
+  if (opts.kind === "kotlin") console.log(`  git -C ${opts.id} submodule add ${gh.utilityUrl} ks-utility`);
+  console.log(`  base64 -i ~/keys/ks-release.jks | scripts/gh-ks.sh ${gh.repo} secret set KEYSTORE_BASE64`);
+  console.log(`  scripts/gh-ks.sh ${gh.repo} secret set KEY_ALIAS --body ks-release`);
   console.log(`  Create ../ks-suite-private/apps/${opts.id}/README.md before first release.`);
   return 0;
 }

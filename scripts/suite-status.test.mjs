@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { REPOS, main } from "./suite-status.mjs";
+import { REPOS, loadRepos, main } from "./suite-status.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./suite-status.mjs", import.meta.url));
 
@@ -21,7 +21,8 @@ test("an empty workspace reports every repository as missing", () => {
     const res = spawnSync(process.execPath, [SCRIPT, "--json", "--skip-check"], { encoding: "utf8", env: { ...process.env, KS_SUITE_ROOT: root } });
     assert.equal(res.status, 0, res.stderr);
     const report = JSON.parse(res.stdout);
-    assert.equal(report.repos.length, REPOS.length);
+    // the list of a workspace without a registry; REPOS depends on which planned apps are scaffolded on this disk
+    assert.equal(report.repos.length, loadRepos(root).length);
     assert.ok(report.repos.every((r) => r.present === false));
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

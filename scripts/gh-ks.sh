@@ -10,11 +10,21 @@ set -euo pipefail
 repo_arg="${1:?usage: gh-ks.sh <repo> <gh args...>}"
 shift
 
+# The registry (suite-registry.json) turns a suite id into its GitHub name: an id is the local folder, the registry's "repo" is its GitHub name.
+# An "owner/name" slug is used as given. Anything else the registry does not know stays under the owner's own login.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+registry() { node "$here/registry.mjs" "$@" 2>/dev/null || true; }
+
 case "$repo_arg" in
-  kslabs-apps/*) slug="$repo_arg"; owner="kumasumit" ;; # an organization has no login of its own: its admin's
-  */*) slug="$repo_arg"; owner="${repo_arg%%/*}" ;;
-  *) owner="kumasumit"; slug="kumasumit/$repo_arg" ;;
+  */*) slug="$repo_arg" ;;
+  *) slug="$(registry repo "$repo_arg")"; [[ -n "$slug" ]] || slug="$(registry hub | cut -d/ -f1)/$repo_arg" ;;
 esac
+# An organization has no login of its own: the registry names its admin's login (kslabs-apps -> kumasumit).
+owner="$(registry login "$slug")"
+[[ -n "$owner" ]] || owner="${slug%%/*}"
+
+# KS_GH_RESOLVE_ONLY=1 prints "<login> <owner/name>" and stops (used by the tests).
+if [[ "${KS_GH_RESOLVE_ONLY:-}" == "1" ]]; then echo "$owner $slug"; exit 0; fi
 
 token="$(gh auth token --user "$owner" 2>/dev/null || true)"
 if [[ -z "$token" ]]; then

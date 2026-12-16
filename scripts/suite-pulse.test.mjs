@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { classifyRuns } from "./suite-pulse.mjs";
+import { classifyRuns, loadPulseTargets } from "./suite-pulse.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PULSE = join(ROOT, "scripts/suite-pulse.mjs");
@@ -59,4 +59,12 @@ test("suite-pulse.mjs --offline --json emits valid JSON with repos and architect
   assert.ok(Array.isArray(data.repos) && data.repos.length >= 2);
   assert.ok(data.repos.some((r) => r.id === "ks-suite"));
   assert.ok(Array.isArray(data.architectQueue));
+});
+
+test("the CI radar asks GitHub for the repository the registry names, by owner/name", () => {
+  const byId = Object.fromEntries(loadPulseTargets().map((t) => [t.id, t.githubRepo]));
+  assert.equal(byId["ks-suite"], "kslabs-apps/kslabs-apps.github.io");
+  assert.equal(byId["ks-forge"], "kslabs-apps/agni-forge");
+  assert.equal(byId["ks-utility"], "kslabs-apps/ks-utility");
+  assert.equal(byId["ks-suite-private"] ?? null, null, "the private repository is never asked");
 });

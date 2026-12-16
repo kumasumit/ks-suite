@@ -37,20 +37,23 @@ command -v git >/dev/null 2>&1 || { echo "ERROR: git is required" >&2; exit 1; }
 
 echo "=== KS-Suite Bootstrap ($SUITE_ROOT) ==="
 
-# Read utility + non-planned apps from suite-registry.json
+# Read utility + non-planned apps from suite-registry.json: local folder (the id), GitHub name (`repo`), kind, state.
 REPOS_SPEC=$(node -e '
   const fs = require("fs");
   const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-  if (r.utility) console.log(`${r.utility.id}|${r.utility.kind}|${r.utility.state}`);
+  const line = (e) => `${e.id}|${e.repo}|${e.kind}|${e.state}`;
+  if (r.utility) console.log(line({ ...r.utility, kind: r.utility.kind || "utility" }));
   for (const a of (r.apps || [])) {
-    if (a.state !== "planned") console.log(`${a.id}|${a.kind}|${a.state}`);
+    if (a.state !== "planned") console.log(line(a));
   }
 ' "$REGISTRY")
+PRIVATE_REPO=$(node -e 'const r = require(process.argv[1]); console.log((r.private && r.private.repo) || "");' "$REGISTRY")
 
-while IFS='|' read -r repo kind state; do
+while IFS='|' read -r repo slug kind state; do
   [[ -z "$repo" ]] && continue
+  [[ -n "$slug" ]] || { echo "SKIP (no \"repo\" in suite-registry.json): $repo"; continue; }
   DEST="$SUITE_ROOT/$repo"
-  URL="https://github.com/kumasumit/${repo}.git"
+  URL="https://github.com/${slug}.git"
   if [[ -d "$DEST/.git" ]]; then
     echo "OK (present): $repo ($kind, $state)"
     if [[ "$kind" == "kotlin" && $DRY_RUN -eq 0 ]]; then
@@ -86,7 +89,7 @@ if [[ -d "$PRIVATE_DIR/.git" ]]; then
   fi
 else
   echo "NOTE: ks-suite-private not found at $PRIVATE_DIR"
-  echo "      Clone it with: git clone https://github.com/kumasumit/ks-suite-private.git \"$PRIVATE_DIR\""
+  echo "      Clone it with: git clone https://github.com/${PRIVATE_REPO}.git \"$PRIVATE_DIR\""
 fi
 
 if [[ -x "$SUITE_ROOT/scripts/install-hooks.sh" ]]; then

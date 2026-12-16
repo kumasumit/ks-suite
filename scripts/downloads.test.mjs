@@ -108,3 +108,13 @@ test("a baseline or ledger in another format stops the run", () => {
   assert.deepEqual(parseLedger("[]"), []);
   for (const bad of ["{}", '[{"app": "ks-app", "release": "v1", "file": "a"}]', '[{"app": "", "release": "v1", "file": "a", "count": 1}]']) assert.throws(() => parseLedger(bad), bad);
 });
+
+test("a renamed repository keeps its suite id: the ledger and the TV rule go by the id, not the repository name", () => {
+  const ledger = [{ app: "ks-tv-launcher", release: "v1.0.0", file: "t.apk", count: 2 }];
+  const s = summarize("kslabs-apps/sushma-tv", [release("v1.0.0", "01", [asset("t.apk", 5)])], { ledger, id: "ks-tv-launcher" });
+  assert.equal(s.id, "ks-tv-launcher");
+  assert.equal(s.repo, "kslabs-apps/sushma-tv");
+  assert.equal(s.all.counts["google-tv"], 3, "a TV launcher APK is a Google TV download, 2 of ours taken off");
+  assert.equal(s.unmatched.length, 0);
+  assert.equal(platformOf("t.apk", "kslabs-apps/sushma-tv"), "android", "the repository name alone says nothing");
+});
