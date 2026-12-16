@@ -1,19 +1,22 @@
 name: Scripts test
 
-# Regression tests for the root repository's helper scripts (scripts/*.test.mjs): the Windows wrapper's
+# Regression tests for the root repository's helper scripts (scripts/*.test.mjs) and for the site's collector, static renderer and data
+# files (.github/scripts/*.test.mjs): the Windows wrapper's
 # status contract, the architecture save, suite-status, the downloads report and the macOS DEV installer.
 # They use temporary folders, temporary git repositories and PATH shims only: no device, no credentials,
 # no network, no publication. Docs-only pushes do not start it. The macOS installer job runs only on a manual run (D62).
 on:
   push:
-    branches: [dev, main]
+    branches: [main]
     paths:
       - "scripts/**"
+      - "site/**"
       - ".github/scripts/**"
       - ".github/workflows/scripts-test.yml"
   pull_request:
     paths:
       - "scripts/**"
+      - "site/**"
       - ".github/scripts/**"
       - ".github/workflows/scripts-test.yml"
   workflow_dispatch:

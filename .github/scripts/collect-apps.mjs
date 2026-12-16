@@ -1,16 +1,18 @@
-// Builds the landing page's app list (site/apps.json) from GitHub, so a new app or a
-// first release shows up without editing this repository. See specs/landing-page.md.
+// Builds the site's app list (apps.json) from GitHub, so a new app or a first release shows up
+// without editing this repository.
 //
 //   node .github/scripts/collect-apps.mjs [file]   (default: site/apps.json, rewritten in place)
 //
-// 1. Every public, non-fork, non-archived repository of OWNER that has a ks-suite.json card
-//    on its default branch is an app. The card is an apps.json entry without "repo".
+// 1. Every public, non-fork, non-archived repository of the organization OWNER (kslabs-apps) that has a
+//    ks-suite.json card on its default branch is an app. The card is an apps.json entry without "repo"; the
+//    entry's "id" is the repository name.
 // 2. The apps already in the file stay, in their order, as the fallback; a card that can be read
 //    replaces its app's entry, except that "platformStatus" (a platform's own Beta label) is kept from the
 //    entry when the card does not mention it at all. A card ends a platform's Beta by saying so:
 //    "platformStatus": {} (or the platform as "released"). Apps found only through a card are added after them.
 // 3. Each app's status comes from its releases: a published release gives "released", only
 //    pre-releases give "beta", none gives "coming-soon". A card or entry saying "beta" stays beta.
+//    An app marked "planned" has no repository yet: it keeps "coming-soon" and nothing is asked for it.
 // A failed GitHub call never empties the page: what cannot be read keeps its fallback.
 // No dependencies; needs Node 20+. GITHUB_TOKEN (optional) raises the API rate limit.
 
@@ -19,11 +21,11 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const FILE = process.argv[2] || "site/apps.json";
-const OWNER = process.env.KS_OWNER || "kumasumit";
+const OWNER = process.env.KS_OWNER || "kslabs-apps";
 const CARD = "ks-suite.json";
 const API = process.env.KS_GITHUB_API || "https://api.github.com"; // the tests point it at a local stub
 
-const headers = { Accept: "application/vnd.github+json", "User-Agent": "ks-suite-pages" };
+const headers = { Accept: "application/vnd.github+json", "User-Agent": "kslabs-pages" };
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 
 const warn = (msg) => console.log(`::warning::${msg}`);
@@ -35,15 +37,22 @@ async function get(path, accept) {
   return accept ? res.text() : res.json();
 }
 
+// The organization's own repositories for the site and its profile are never apps.
+const NOT_APPS = new Set([`${OWNER}.github.io`, ".github"]);
+
 async function listRepos() {
   const repos = [];
-  for (let page = 1; page <= 10; page++) {
-    const batch = await get(`/users/${OWNER}/repos?type=owner&per_page=100&page=${page}`);
-    if (!batch?.length) break;
-    repos.push(...batch);
-    if (batch.length < 100) break;
+  // An organization first; a plain user account answers the second address (a trial run of this script).
+  for (const base of [`/orgs/${OWNER}/repos?type=public`, `/users/${OWNER}/repos?type=owner`]) {
+    for (let page = 1; page <= 10; page++) {
+      const batch = await get(`${base}&per_page=100&page=${page}`);
+      if (!batch?.length) break;
+      repos.push(...batch);
+      if (batch.length < 100) break;
+    }
+    if (repos.length) break;
   }
-  return repos.filter((r) => !r.fork && !r.archived && !r.private);
+  return repos.filter((r) => !r.fork && !r.archived && !r.private && !NOT_APPS.has(r.name));
 }
 
 async function readCard(repo) {
@@ -58,7 +67,7 @@ async function readCard(repo) {
 
 /**
  * The card is the entry, with one exception: "platformStatus" stays as the entry has it when the card does not
- * mention it, so a card that forgot the field does not silently drop a platform's Beta label (AST-006). A card
+ * mention it, so a card that forgot the field does not silently drop a platform's Beta label. A card
  * that says "platformStatus": {} or "released" for a platform ends that Beta.
  */
 export function mergeCard(entry, card) {
@@ -103,7 +112,7 @@ async function main() {
   }
 
   for (const app of apps) {
-    if (app.restricted || typeof app.repo !== "string") continue;
+    if (app.restricted || app.planned || typeof app.repo !== "string") continue;
     try {
       app.status = await statusFromReleases(app);
     } catch (err) {

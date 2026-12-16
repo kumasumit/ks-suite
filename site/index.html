@@ -6,19 +6,19 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>KS Labs: free, private apps</title>
-  <meta name="description" content="Fast, private, offline-first open-source apps for Android, Google TV, macOS and Windows. Zero ads, zero tracking, MIT licensed.">
-  <link rel="canonical" href="https://kumasumit.github.io/ks-suite/">
-  <link rel="alternate" hreflang="en" href="https://kumasumit.github.io/ks-suite/">
-  <link rel="alternate" hreflang="hi" href="https://kumasumit.github.io/ks-suite/">
-  <link rel="alternate" hreflang="x-default" href="https://kumasumit.github.io/ks-suite/">
-  <link rel="sitemap" type="application/xml" href="https://kumasumit.github.io/ks-suite/sitemap.xml">
+  <meta name="description" content="KS Labs makes fast, private, offline-first open-source apps for Android, Google TV, macOS and Windows: developer tools, media and home, personal and privacy, offline games. No ads, no tracking.">
+  <link rel="canonical" href="https://kslabs-apps.github.io/">
+  <link rel="alternate" hreflang="en" href="https://kslabs-apps.github.io/">
+  <link rel="alternate" hreflang="hi" href="https://kslabs-apps.github.io/">
+  <link rel="alternate" hreflang="x-default" href="https://kslabs-apps.github.io/">
+  <link rel="sitemap" type="application/xml" href="https://kslabs-apps.github.io/sitemap.xml">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="KS Labs">
   <meta property="og:title" content="KS Labs: free, private apps">
-  <meta property="og:description" content="Free, private, offline-first open-source apps for Android, Google TV, macOS and Windows. Zero ads, zero tracking.">
-  <meta property="og:url" content="https://kumasumit.github.io/ks-suite/">
-  <meta property="og:image" content="https://kumasumit.github.io/ks-suite/icons/og-card.png">
+  <meta property="og:description" content="Free, private, offline-first open-source apps for Android, Google TV, macOS and Windows. No ads, no tracking.">
+  <meta property="og:url" content="https://kslabs-apps.github.io/">
+  <meta property="og:image" content="https://kslabs-apps.github.io/icons/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="KS Labs: free, private open-source apps">
@@ -26,9 +26,11 @@
   <meta property="og:locale:alternate" content="hi_IN">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="KS Labs: free, private apps">
-  <meta name="twitter:description" content="Free, private, offline-first open-source apps for Android, Google TV, macOS and Windows. Zero ads, zero tracking.">
-  <meta name="twitter:image" content="https://kumasumit.github.io/ks-suite/icons/og-card.png">
-  <link rel="icon" href="icons/ks-suite.svg" type="image/svg+xml">
+  <meta name="twitter:description" content="Free, private, offline-first open-source apps for Android, Google TV, macOS and Windows. No ads, no tracking.">
+  <meta name="twitter:image" content="https://kslabs-apps.github.io/icons/og-card.png">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f4ee">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161513">
+  <link rel="icon" href="icons/kslabs.svg" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=__VERSION__">
   <link rel="stylesheet" href="style.css?v=__VERSION__">
   <script src="theme-init.js?v=__VERSION__"></script>
@@ -40,7 +42,7 @@
 
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="./"><img src="icons/ks-suite.svg" alt="">KS Labs</a>
+      <a class="brand" href="./"><img src="icons/kslabs.svg" alt="">KS Labs</a>
       <div class="controls">
         <div class="switch theme-switch" role="group" aria-label="Theme" data-t-label="theme.label">
           <button type="button" data-theme-choice="system" aria-pressed="true" aria-label="System" data-t-label="theme.system" data-icon="monitor"></button>
@@ -64,28 +66,33 @@
   <main>
     <section class="intro wrap">
       <div class="intro-main">
-        <img class="avatar" src="icons/avatar.jpg" width="64" height="64" alt="The developer of KS Labs" data-t-alt="hero.avatar">
+        <img class="mark" src="icons/kslabs.svg" width="64" height="64" alt="">
         <div class="intro-text">
           <h1>KS Labs</h1>
-          <p class="byline" data-t="hero.byline">KS-Suite · by Kumar Sumit</p>
+          <p class="byline" data-t="hero.byline">by Kumar Sumit</p>
           <p class="lead" data-t="hero.lead"></p>
         </div>
       </div>
       <div class="intro-actions">
         <a class="btn" href="#apps"><span data-icon="arrowDown"></span><span data-t="hero.cta">Browse apps</span></a>
-        <a class="btn btn-outline" href="https://github.com/kumasumit/ks-suite"><span data-icon="folderGit"></span><span data-t="hero.repo">GitHub repository</span></a>
+        <a class="btn btn-outline" href="https://github.com/kslabs-apps" rel="me"><span data-icon="github"></span><span data-t="hero.github">KS Labs on GitHub</span></a>
         <a class="btn btn-outline btn-icon" href="https://www.linkedin.com/in/ks-kumarsumit/" rel="me" aria-label="LinkedIn profile" data-t-label="hero.linkedin" data-icon="linkedin"></a>
       </div>
     </section>
 
+    <nav class="pillars wrap" aria-labelledby="pillars-heading">
+      <h2 id="pillars-heading" class="visually-hidden" data-t="pillars.heading">Product pillars</h2>
+      <ul id="pillars"></ul>
+    </nav>
+
     <section class="apps wrap" id="apps" data-part="apps" tabindex="-1" aria-labelledby="apps-heading">
       <div class="section-head">
-        <h2 id="apps-heading" data-t="apps.heading">Applications</h2>
-        <p class="muted" data-t="apps.intro">Each card shows the newest release, downloaded straight from GitHub</p>
+        <h2 id="apps-heading" data-t="apps.heading">Apps</h2>
+        <p class="muted" data-t="apps.intro">Downloads come straight from each app's GitHub releases</p>
       </div>
       <div class="groups" id="groups"><!-- static-apps:start --><!-- static-apps:end --></div>
       <noscript>
-        <p>The download buttons need JavaScript; the list above links to each app's releases. The same list is in the <a href="https://github.com/kumasumit/ks-suite#readme">README</a>.</p>
+        <p>The download buttons need JavaScript; the list above links to each app's page. All apps are in <a href="https://github.com/kslabs-apps">KS Labs on GitHub</a>.</p>
       </noscript>
     </section>
 
@@ -110,7 +117,7 @@
     <div class="wrap">
       <p>
         <span data-t="footer.built">Built and released with GitHub Actions</span>
-        <a href="https://github.com/kumasumit/ks-suite/blob/main/LICENSE" data-t="footer.licence">MIT licence</a>
+        <a href="https://github.com/kslabs-apps/kslabs-apps.github.io/blob/main/LICENSE" data-t="footer.licence">MIT licence</a>
         <span data-t="footer.privacy">This page has no analytics and sets no cookies.</span>
         <span data-t="footer.icons">Icons by Lucide</span>
       </p>

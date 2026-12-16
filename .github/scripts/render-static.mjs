@@ -1,8 +1,8 @@
-// Writes the app list into site/index.html as plain HTML, adds structured data (JSON-LD),
-// language alternates and share-preview tags for search engines, and writes site/sitemap.xml
-// and site/robots.txt. Search engines and AI assistants that do not run JavaScript then still
-// see every app; app.js replaces the static list when it runs. See specs/landing-page.md,
-// "Search engines".
+// Writes the app list into index.html as plain HTML, adds structured data (JSON-LD), language
+// alternates and share-preview tags for search engines, and writes sitemap.xml and robots.txt.
+// Search engines and AI assistants that do not run JavaScript then still see every app; app.js
+// replaces the static list when it runs. An app without a release gets its source link and
+// "No release yet", never a download link.
 //
 //   node .github/scripts/render-static.mjs [site dir]   (default: site)
 //
@@ -13,7 +13,9 @@ import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const SITE = process.argv[2] || "site";
-const PAGE = "https://kumasumit.github.io/ks-suite/";
+const PAGE = "https://kslabs-apps.github.io/";
+const ORG = "https://github.com/kslabs-apps";
+const LINKEDIN = "https://www.linkedin.com/in/ks-kumarsumit/";
 const START = "<!-- static-apps:start -->";
 const END = "<!-- static-apps:end -->";
 const LD_START = "<!-- json-ld:start -->";
@@ -36,9 +38,17 @@ export function platformLabel(app, p) {
   return app.platformStatus?.[p] === "beta" && app.status !== "beta" ? `${name} (Beta)` : name;
 }
 
-/** The "Platforms: ..." text of one app, with each platform's own Beta label (AST-006). */
+/** The "Platforms: ..." text of one app, with each platform's own Beta label. */
 export function platformList(app) {
   return app.platforms.map((p) => platformLabel(app, p)).join(", ");
+}
+
+/** The links line of one app: a download link only once a release exists. */
+export function appLinks(app) {
+  const repo = `https://github.com/${app.repo}`;
+  if (app.planned) return `In development · <a href="${ORG}">KS Labs on GitHub</a>`;
+  if (app.status === "coming-soon") return `No release yet · <a href="${repo}">Source code</a>`;
+  return `<a href="${repo}/releases">Download ${esc(app.name)}</a> · <a href="${repo}">Source code</a>`;
 }
 
 async function main() {
@@ -46,19 +56,18 @@ async function main() {
   const en = JSON.parse(await readFile(`${SITE}/lang/en.json`, "utf8"));
   const apps = data.apps.filter((a) => !a.restricted);
 
-  // 1. The static list, grouped like the page.
+  // 1. The static list, grouped like the page (one section per product pillar).
   const groups = data.groups.map((g) => {
     const list = apps.filter((a) => a.group === g.id);
     if (!list.length) return "";
     const items = list.map((a) => {
-      const repo = `https://github.com/${a.repo}`;
       const platforms = platformList(a);
       return `
             <article class="static-app">
               <h4>${esc(a.name)}</h4>
               <p>${esc(a.tagline.en)}</p>
               <p>Platforms: ${esc(platforms)}. ${esc(STATUS[a.status] || a.status)}.${a.stack ? ` Built with ${esc(a.stack)}.` : ""}</p>
-              <p>${a.planned ? `In development · <a href="https://github.com/kumasumit/ks-suite">KS-Suite</a>` : `<a href="${repo}/releases">Download ${esc(a.name)}</a> · <a href="${repo}">Source code</a>`}</p>
+              <p>${appLinks(a)}</p>
             </article>`;
     }).join("");
     return `
@@ -69,21 +78,30 @@ async function main() {
   const staticHtml = `${groups}
           `;
 
-  // 2. Structured data: the site, and one SoftwareApplication per app.
+  // 2. Structured data: the organization, the site, and one SoftwareApplication per app.
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "Organization",
+        "@id": `${PAGE}#org`,
+        url: PAGE,
+        name: "KS Labs",
+        founder: { "@type": "Person", name: "Kumar Sumit" },
+        sameAs: [ORG, LINKEDIN],
+      },
+      {
         "@type": "WebSite",
         "@id": `${PAGE}#site`,
         url: PAGE,
-        name: "KS Labs · KS-Suite",
+        name: "KS Labs",
         description: en["hero.lead"] || "Free, privacy-focused apps with no ads and no tracking.",
         inLanguage: ["en", "hi"],
+        publisher: { "@id": `${PAGE}#org` },
       },
       {
         "@type": "ItemList",
-        name: "KS Labs · KS-Suite apps",
+        name: "KS Labs apps",
         itemListElement: apps.map((a, i) => ({
           "@type": "ListItem",
           position: i + 1,
@@ -91,11 +109,12 @@ async function main() {
             "@type": "SoftwareApplication",
             name: a.name,
             description: a.tagline.en,
-            applicationCategory: a.group === "games" ? "GameApplication" : a.group === "desktop" ? "UtilitiesApplication" : a.group === "media" ? "MultimediaApplication" : "LifestyleApplication",
+            applicationCategory: a.group === "offline-games" ? "GameApplication" : a.group === "devtools" ? "UtilitiesApplication" : a.group === "media-home" ? "MultimediaApplication" : "LifestyleApplication",
             operatingSystem: [...new Set(a.platforms.map((p) => OS[p] || p))].join(", "),
             url: a.planned ? `${PAGE}#${a.id}` : `https://github.com/${a.repo}`,
-            downloadUrl: a.planned ? undefined : `https://github.com/${a.repo}/releases`,
-            codeRepository: a.planned ? "https://github.com/kumasumit/ks-suite" : `https://github.com/${a.repo}`,
+            // no download address until a release exists
+            downloadUrl: a.planned || a.status === "coming-soon" ? undefined : `https://github.com/${a.repo}/releases`,
+            codeRepository: a.planned ? ORG : `https://github.com/${a.repo}`,
             license: "https://opensource.org/licenses/MIT",
             isAccessibleForFree: true,
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -109,15 +128,14 @@ async function main() {
   let page = await readFile(`${SITE}/index.html`, "utf8");
   page = replaceBetween(page, START, END, staticHtml);
   page = replaceBetween(page, LD_START, LD_END, ldHtml);
-  // Keep language alternates and share-preview metadata in the deployed HTML even when the
-  // source template is edited. This page presents both languages at one canonical URL.
+  // Keep language alternates and share-preview metadata in the deployed HTML even when the source template is
+  // edited. This page presents both languages at one canonical URL. The share card carries no account tag.
   const seoTags = [
     `  <link rel="alternate" hreflang="en" href="${PAGE}">`,
     `  <link rel="alternate" hreflang="hi" href="${PAGE}">`,
     `  <link rel="alternate" hreflang="x-default" href="${PAGE}">`,
     '  <meta name="author" content="Kumar Sumit">',
-    '  <meta name="keywords" content="KS Labs, KS-Suite, free apps, open-source, privacy-first, no ads, no tracking, Android, Google TV, macOS, Windows">',
-    '  <meta name="theme-color" content="#101114">',
+    '  <meta name="keywords" content="KS Labs, free apps, open-source, privacy-first, no ads, no tracking, Android, Google TV, macOS, Windows">',
     `  <meta property="og:image" content="${PAGE}icons/og-card.png">`,
     '  <meta property="og:image:width" content="1200">',
     '  <meta property="og:image:height" content="630">',
@@ -135,26 +153,26 @@ async function main() {
   }
   await writeFile(`${SITE}/index.html`, page);
 
-  // 3. Sitemap with language alternates and robots.txt for the GitHub Pages site.
+  // 3. Sitemap with language alternates and robots.txt for the GitHub Pages site (served at the organization's root).
   const today = new Date().toISOString().slice(0, 10);
   await writeFile(`${SITE}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
-  <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-    <url>
-      <loc>${PAGE}</loc>
-      <lastmod>${today}</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>1.0</priority>
-      <xhtml:link rel="alternate" hreflang="en" href="${PAGE}" />
-      <xhtml:link rel="alternate" hreflang="hi" href="${PAGE}" />
-      <xhtml:link rel="alternate" hreflang="x-default" href="${PAGE}" />
-    </url>
-  </urlset>
-  `);
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>${PAGE}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="${PAGE}" />
+    <xhtml:link rel="alternate" hreflang="hi" href="${PAGE}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${PAGE}" />
+  </url>
+</urlset>
+`);
   await writeFile(`${SITE}/robots.txt`, `User-agent: *
-  Allow: /
+Allow: /
 
-  Sitemap: ${PAGE}sitemap.xml
-  `);
+Sitemap: ${PAGE}sitemap.xml
+`);
   console.log(`Rendered ${apps.length} apps into ${SITE}/index.html; wrote ${SITE}/sitemap.xml and ${SITE}/robots.txt.`);
 }
 

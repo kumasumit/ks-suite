@@ -1,12 +1,13 @@
-// KS-Suite landing page. Draws every app card from apps.json and fills the download
-// buttons from the GitHub releases API. Plain JavaScript, no build step, no libraries.
+// KS Labs site. Draws the four product pillars and every app card from apps.json and fills the download
+// buttons from the GitHub releases API. An app without a release shows a calm "coming soon" note, never a
+// download link. Plain JavaScript, no build step, no libraries.
 "use strict";
 
 (() => {
-  const STORAGE_LANGUAGE = "ks-suite.language";
-  const STORAGE_THEME = "ks-suite.theme"; // also read by theme-init.js
+  const STORAGE_LANGUAGE = "kslabs.language";
+  const STORAGE_THEME = "kslabs.theme"; // also read by theme-init.js
   const THEMES = ["light", "dark"];
-  const CACHE_PREFIX = "ks-suite.release.v2.";
+  const CACHE_PREFIX = "kslabs.release.v1.";
   const CACHE_MS = 10 * 60 * 1000;
   const FETCH_TIMEOUT_MS = 8000;
   const LANGUAGES = ["en", "hi"];
@@ -14,6 +15,7 @@
 
   // Lucide icons (ISC licence), inlined so nothing is loaded from another site.
   const LUCIDE = {
+    github: '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
     download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
     external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
     code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
@@ -155,7 +157,7 @@
   // ---------- apps.json ----------
 
   function validGroup(g) {
-    return g && typeof g.id === "string" && /^[a-z0-9-]+$/.test(g.id) &&
+    return g && typeof g.id === "string" && /^[a-z0-9-]+$/.test(g.id) && (g.icon == null || typeof g.icon === "string") &&
       LANGUAGES.every((l) => typeof g.title?.[l] === "string" && g.title[l] && (g.note == null || typeof g.note[l] === "string"));
   }
 
@@ -342,7 +344,11 @@
       box.append(el("span", { class: "muted" }, t("status.plannedNote")));
       return box;
     }
-    if (statusOf(app) === "coming-soon") { box.append(source()); return box; }
+    // No release yet: a quiet note and the source, never a download or "all releases" link (the page would be empty).
+    if (statusOf(app) === "coming-soon") {
+      box.append(el("span", { class: "muted soon-note" }, t("status.comingSoonNote")), source());
+      return box;
+    }
     if (!state.releases.has(app.id)) { box.append(el("span", { class: "muted" }, t("release.checking"))); return box; }
     const release = state.releases.get(app.id);
     if (!release) {
@@ -421,13 +427,28 @@
     for (const b of document.querySelectorAll("[data-theme-choice]")) b.setAttribute("aria-pressed", String(b.dataset.themeChoice === theme));
   }
 
+  // The four product pillars as anchors to their sections: icon, title, a one-line note and the app count.
+  function drawPillars() {
+    const items = state.groups.map((g) => {
+      const count = state.apps.filter((a) => a.group === g.id).length;
+      if (!count) return null;
+      const link = el("a", { class: "pillar", href: `#pillar-${g.id}` },
+        el("span", { class: "pillar-icon" }, icon(g.icon in LUCIDE ? g.icon : "layers")),
+        el("span", { class: "pillar-text" },
+          el("span", { class: "pillar-title" }, g.title[state.language]),
+          el("span", { class: "pillar-count" }, t(count === 1 ? "pillars.count.one" : "pillars.count.other", { n: count }))));
+      return el("li", null, link);
+    }).filter(Boolean);
+    document.getElementById("pillars")?.replaceChildren(...items);
+  }
+
   // One section per group, in the order of "groups" in apps.json; empty groups are skipped.
   function drawApps() {
     const sections = state.groups.map((g) => {
       const apps = state.apps.filter((a) => a.group === g.id);
       if (!apps.length) return null;
       const headingId = `group-${g.id}`;
-      return el("section", { class: "group", "data-group": g.id, "aria-labelledby": headingId },
+      return el("section", { class: "group", id: `pillar-${g.id}`, "data-group": g.id, "aria-labelledby": headingId },
         el("div", { class: "group-head" },
           el("h3", { id: headingId }, el("span", null, g.title[state.language])),
           g.note ? el("p", null, g.note[state.language]) : null),
@@ -438,6 +459,7 @@
 
   function draw() {
     drawStatic();
+    drawPillars();
     drawApps();
     observeReleases();
   }
@@ -455,6 +477,10 @@
         section?.focus({ preventScroll: true });
         section?.scrollIntoView({ block: "start", behavior });
       }
+      return;
+    }
+    if (id.startsWith("pillar-")) {
+      if (shouldScroll) document.getElementById(id)?.scrollIntoView({ block: "start", behavior });
       return;
     }
     const app = state.apps.find((a) => a.id === id);
@@ -506,9 +532,9 @@
       data = apps;
       state.text = { en, hi };
     } catch (err) {
-      console.error("KS-Suite page: could not load its data files.", err);
+      console.error("KS Labs page: could not load its data files.", err);
       document.getElementById("groups").replaceChildren(
-        el("p", null, el("a", { href: "https://github.com/kumasumit/ks-suite#readme" }, "KS-Suite on GitHub")));
+        el("p", null, el("a", { href: "https://github.com/kslabs-apps" }, "KS Labs on GitHub")));
       return;
     }
 
@@ -525,13 +551,15 @@
     applyHash(Boolean(location.hash));
   }
 
-  // Lazy release loading (AST-017): fetch GitHub release assets only as cards enter or near the
-  // viewport, skip restricted/planned/coming-soon apps, and request each app at most once.
+  // Lazy release loading: fetch GitHub release assets only as cards enter or near the viewport, skip
+  // restricted and planned apps (no repository yet), and request each app at most once. An app that is
+  // "coming-soon" in apps.json is checked too: its first release turns the card into a download card at once,
+  // before the scheduled collector has rewritten apps.json. No release, or a failed call, leaves the calm note.
   const releaseRequested = new Set();
   let releaseObserver = null;
 
   function requestRelease(app) {
-    if (!app || app.restricted || app.planned || app.status === "coming-soon") return;
+    if (!app || app.restricted || app.planned) return;
     if (releaseRequested.has(app.id)) return;
     releaseRequested.add(app.id);
     fetchRelease(app.repo).then((release) => {
@@ -546,7 +574,7 @@
 
   function observeReleases() {
     if (releaseObserver) releaseObserver.disconnect();
-    const eligible = state.apps.filter((a) => !a.restricted && !a.planned && a.status !== "coming-soon" && !releaseRequested.has(a.id));
+    const eligible = state.apps.filter((a) => !a.restricted && !a.planned && !releaseRequested.has(a.id));
     if (!eligible.length) return;
     if (typeof IntersectionObserver !== "function") {
       for (const app of eligible) requestRelease(app);
