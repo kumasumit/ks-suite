@@ -10,3 +10,4 @@
 - **Background & device efficiency:** Run `./scripts/quiet-build.sh` for every Gradle/Cargo build. Use headless AVDs (`scripts/test-android-bg.sh`) and XML/ARIA inspection; PNG screenshots only on failure or explicit visual gates. Acquire `scripts/ks-lock.sh --device <name>` before any physical device use.
 - **MCP & skills:** Attach mobile/desktop/Playwright MCP tools only in matching workers and lazy-load `skills/<platform>-dev/SKILL.md` only when invoked.
 - **Graphify:** Use `graphify` only when `graphify-out/graph.json` exists in a repo; `.claude/settings.json` hooks no-op otherwise. Never commit `graphify-out/`.
+- **Chief of Staff orchestration:** Load `.claude/skills/chief-of-staff/SKILL.md` for multi-worker sprints (thin Opus coordinator, pointer briefs with built-in minimalism ladder, 1-in-5 friction-to-harness retros, and pre-PR diff trim).

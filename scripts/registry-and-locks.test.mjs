@@ -57,6 +57,7 @@ test("CLAUDE.md is <40 lines starting with @AGENTS.md and no hardcoded host path
     ".agents/rules/commit-identity.md",
     ".agents/hooks.json",
     ".agents/skills.json",
+    ".claude/skills/chief-of-staff/SKILL.md",
   ];
   for (const dir of ["agents", "skills", ".claude/agents"]) {
     const full = join(ROOT, dir);
