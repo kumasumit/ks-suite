@@ -19,17 +19,21 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 |---|---|---|---|---|
 | `ks-suite` (root) | claude, session "KS Labs Revamp": Phase 0 root work pushed (guardrails, design stack, `win-selftest-guard.ps1`, templates); `dev` is ahead of `main` (promotion needs the owner) | 2026-12-16 16:20 | `21e70f6` / see `origin/dev` | `ks-suite-private/architect-queue.md` (`ARC-005`) |
 | `ks-suite-private` | claude, session "KS Labs Revamp": queue status | 2026-12-16 15:43 | `5b9a13f` / see `origin/main` | `ks-suite-private/architect-queue.md` |
-| `ks-utility` | claude, session "KS Labs Revamp": sprint work merged and pushed on `dev`, untagged; next: rehearse one Kotlin and one Tauri release on GitHub, then the owner's approval of the one tag; never pin `v0.31.0` in a Rust app (KU-076) | 2026-12-16 16:20 | `47bb982` / `0339e24` | `CHANGELOG.md` (0.32.0), `specs/release-workflow.md` |
-| `ks-streamflix` | none: v1.11.0 tagged (main `840eab0`, PR #8), published 2026-12-15; P3 follow-ups in `specs/issues.md`; next: D48 servers-only DEV packaging | 2026-12-15 01:10 | `271aaa8` / `840eab0` | `specs/progress.md`, PR #8 |
-| `ks-zipextractor` | none: v1.1.0 published 2026-12-14 23:01 IST (tag at `5a051f5`), dev `cb527de` | 2026-12-14 23:58 | `cb527de` / `cb527de` | `specs/progress.md` |
-| `ks-jaiplayer` | none: claude finished Phase 4 (AST-030..037, JP-032..040), release caller back at `@main` (`1e49298`); next DEV/release is 1.17.0 | 2026-12-15 00:40 | `51c4081` / `dbe2d0b` | `specs/progress.md`, `astra-architect-review.md` |
-| `ks-download-manager` | none: `dm-checks.ps1` (`6e0bce7` DEV `49314878217`) passed `Sumit-PC` `VERDICT=PASS` (6/6 checks); DEV uninstalled (`AST-056`) | 2026-12-14 22:48 | `6e0bce7` / `6e0bce7` | `specs/progress.md` |
-| `ks-forge` | none: `v0.5.0` released for Mac and Windows (tag and `main` `6b7cf59`); open: `FG-026` macOS signed in-place update (`ARC-006`) | 2026-12-16 05:45 | `6bd4efa` / `6bd4efa` | `specs/progress.md`, `specs/issues.md` |
-| `ks-beam`, `ks-tv-launcher`, `ks-vault`, `ks-expense-manager` | none: config sync, D53 pilot (`ks-vault`, dry run) and the `v0.31.2` move done; paused otherwise | 2026-12-16 03:09 | see `origin/dev` | `ks-suite-private/handover-ks-labs.md` |
+| `ks-utility` | claude, session "KS Labs Revamp": now `kslabs-apps/ks-utility`; JP-021, then the one tag `v0.32.0` after the Kotlin and Tauri pilots pass | 2026-12-16 | `6fd6f9c` / see `origin/dev` | `CHANGELOG.md` (0.32.0) |
+| `ks-streamflix` | claude, session "KS Labs Revamp": lane on `kslabs-apps/griha-hub: D48, ARC-005 5.5` | 2026-12-16 | first snapshot commit / see `origin/dev` | `ks-suite-private/architect-queue.md` |
+| `ks-zipextractor` | claude, session "KS Labs Revamp": lane on `kslabs-apps/potli-zip: ARC-005 5.1 pilot` | 2026-12-16 | first snapshot commit / see `origin/dev` | `ks-suite-private/architect-queue.md` |
+| `ks-jaiplayer` | claude, session "KS Labs Revamp": lane on `kslabs-apps/jaiplayer: ARC-005 5.5` | 2026-12-16 | first snapshot commit / see `origin/dev` | `ks-suite-private/architect-queue.md` |
+| `ks-download-manager` | claude, session "KS Labs Revamp": lane on `kslabs-apps/garuda-downloader: ARC-005 5.3` | 2026-12-16 | first snapshot commit / see `origin/dev` | `ks-suite-private/architect-queue.md` |
+| `ks-forge` | claude, session "KS Labs Revamp": lane on `kslabs-apps/agni-forge: ARC-006, then 5.2` | 2026-12-16 | first snapshot commit / see `origin/dev` | `ks-suite-private/architect-queue.md` |
+| `ks-vault` | claude, session "KS Labs Revamp": `kslabs-apps/kavach-vault`, app lock move only (owner, 2026-12-16) | 2026-12-16 | first snapshot commit / see `origin/dev` | `ks-suite-private/architect-queue.md` |
+| `ks-ludo`, `ks-expense-manager`, `ks-code` | claude, session "KS Labs Revamp": ARC-004 | 2026-12-16 | see `origin/dev` | `ks-suite-private/architect-queue.md` |
+| `ks-beam`, `ks-tv-launcher` | none: paused (D40); snapshots are `kslabs-apps/kiran-beam` and `kslabs-apps/sushma-tv` | 2026-12-16 | first snapshot commit | D60 |
 
 neon (Antigravity) completed tasks #1 and #2 and released all locks at 22:48. claude resumed at 23:02 IST and took the rows above from their checkpoints. `ks-zipextractor` v1.1.0 run `49341161281` waits only at the owner's production gate (no writer needed).
 
 Local clones moved by the owner at 07:24 on 2026-12-15 to `Projects/KS Project/` (KS-Suite with the apps and ks-utility inside, ks-suite-private beside it); recloned from GitHub at 07:30.
+
+**Cutover, 2026-12-16 (D60):** the folders `ks-*/` here are clones of one-commit snapshots in `kslabs-apps`, branches `main` and `dev`. The old clones are in `../KS-Suite-old/` (read-only, keep). Never push to the old `kumasumit/ks-*` app repositories. Actions is off in each new app repository until its Mac jobs on push are gone.
 
 ## Devices (exclusive use)
 
