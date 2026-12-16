@@ -35,6 +35,7 @@ Worker constraints:
 3. Return terse structured status reports (files changed, test pass/fail counts, exit code, log path; no prose).
 4. **Minimalism ladder (reuse first):** Before writing new code, check in order: existing `ks-utility` / repo helper -> Kotlin/Rust stdlib -> already-installed dependency -> smallest clean diff. Never add a new Gradle/Cargo/npm dependency without Architect approval, and never shortcut error handling, input validation, security, or accessibility.
 5. **Friction-to-harness & staleness hygiene (orchestrator):** If 2+ workers hit the same build, lint, or API snag, fix the shared helper/`AGENTS.md` rule once instead of paying repeat retry tokens across apps; mark outdated handoff notes `SUPERSEDED (YYYY-MM-DD, <sha>)` so fresh workers never act on stale context.
+6. **Design (D54):** read [DESIGN.md](DESIGN.md) before any UI work (offline tokens, English + Hindi, one toolkit per platform); `skills/frontend-design`, `skills/ui-ux-pro-max` and `skills/unslop` (pre-release pass only) are linked into `.claude/skills/`.
 
 ## 3. 16 GB M5 Air Memory, Build Serialization & Zero-Disruption Rules
 Hardware: Apple M5 MacBook Air (16 GB unified RAM, 512 GB SSD), separate Windows 11 laptop (`Sumit-PC`), Google Pixel 11 phone, physical Lumio Google TV.

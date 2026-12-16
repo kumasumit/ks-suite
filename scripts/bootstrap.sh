@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Fresh-device bootstrap for KS-Suite: clones all active/paused sub-repos from
 # suite-registry.json, wires hooks/skills/packages, and optionally configures host RAM caps.
+# Optional flags: --configure-host (RAM caps), --install-agent-browser (pinned global npm install).
 set -euo pipefail
 
 SUITE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -8,9 +9,15 @@ PROJECT_ROOT="$(dirname "$SUITE_ROOT")"
 REGISTRY="$SUITE_ROOT/suite-registry.json"
 DRY_RUN=0
 CONFIGURE_HOST=0
+INSTALL_AGENT_BROWSER=0
+# Pinned (D54): local accessibility-snapshot QA of site/. Checked 2026-12-16: Apache-2.0, no telemetry; the only network
+# calls are the Chrome CVE check (AGENT_BROWSER_NO_VERSION_CHECK=1 turns it off) and `upgrade`, which is never run here.
+AGENT_BROWSER_VERSION="0.45.1"
+# Design skills linked into .claude/skills/ (the committed links; this repairs a checkout without symlink support).
+DESIGN_SKILLS="frontend-design ui-ux-pro-max unslop"
 
 usage() {
-  echo "Usage: scripts/bootstrap.sh [--dry-run] [--configure-host]" >&2
+  echo "Usage: scripts/bootstrap.sh [--dry-run] [--configure-host] [--install-agent-browser]" >&2
   exit 2
 }
 
@@ -18,6 +25,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run) DRY_RUN=1; shift ;;
     --configure-host) CONFIGURE_HOST=1; shift ;;
+    --install-agent-browser) INSTALL_AGENT_BROWSER=1; shift ;;
     -h|--help) usage ;;
     *) echo "Unknown option: $1" >&2; usage ;;
   esac
@@ -86,6 +94,37 @@ if [[ -x "$SUITE_ROOT/scripts/install-hooks.sh" ]]; then
     echo "DRY-RUN: sh $SUITE_ROOT/scripts/install-hooks.sh --all"
   else
     sh "$SUITE_ROOT/scripts/install-hooks.sh" --all || true
+  fi
+fi
+
+for name in $DESIGN_SKILLS; do
+  dest="$SUITE_ROOT/.claude/skills/$name"
+  if [[ ! -f "$SUITE_ROOT/skills/$name/SKILL.md" ]]; then
+    echo "WARN: skills/$name/SKILL.md is missing"
+  elif [[ -L "$dest" || ! -e "$dest" || -f "$dest" ]]; then
+    if [[ $DRY_RUN -eq 1 ]]; then
+      echo "DRY-RUN: link .claude/skills/$name -> ../../skills/$name"
+    else
+      mkdir -p "$SUITE_ROOT/.claude/skills"
+      rm -f "$dest"
+      ln -s "../../skills/$name" "$dest"
+    fi
+  else
+    echo "KEEP (real folder, not replaced): $dest"
+  fi
+done
+
+if [[ $INSTALL_AGENT_BROWSER -eq 1 ]]; then
+  if [[ "$(agent-browser --version 2>/dev/null || true)" == "agent-browser $AGENT_BROWSER_VERSION" ]]; then
+    echo "OK (present): agent-browser $AGENT_BROWSER_VERSION"
+  elif [[ $DRY_RUN -eq 1 ]]; then
+    echo "DRY-RUN: npm install -g agent-browser@$AGENT_BROWSER_VERSION --ignore-scripts --no-audit --no-fund"
+  else
+    command -v npm >/dev/null 2>&1 || { echo "ERROR: npm is required for --install-agent-browser" >&2; exit 1; }
+    npm install -g "agent-browser@$AGENT_BROWSER_VERSION" --ignore-scripts --no-audit --no-fund
+    echo "agent-browser $AGENT_BROWSER_VERSION installed. It uses the installed Chrome; run it with:"
+    echo "  AGENT_BROWSER_NO_VERSION_CHECK=1 AGENT_BROWSER_EXECUTABLE_PATH=<path to Chrome or Chromium> agent-browser --session <name> open http://127.0.0.1:<port>/"
+    echo "  (never run 'agent-browser install': it would download a browser; stop with 'agent-browser --session <name> close')"
   fi
 fi
 
