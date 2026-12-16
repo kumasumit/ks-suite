@@ -9,9 +9,9 @@ Universal specification for any AI model executing Android phone work (`mobile/a
 4. **Tier 1 first:** Run `:shared:test` / `:mobile:android:testDebugUnitTest` (including `runComposeUiTest`) before booting any AVD.
 5. **Single-emulator & zero-disruption UI checks:**
    - Run Tier 2 background smoke tests via `KS-Suite/scripts/test-android-bg.sh <apk> <pkg.dev> <activity> --avd phone` (uses headless `ks-phone-36`, stops other running AVDs first).
-   - **NEVER** use `settings put global overlay_display_devices` on the physical Pixel 11.
+   - **NEVER** use `settings put global overlay_display_devices` on the physical test phone.
    - Verify screens via `uiautomator dump /data/local/tmp/ui.xml` (`en` + `hi` parity, no clipped text). Capture PNG screenshots **only on failure** or explicit pre-release pixel gates.
-   - Any Tier 3 physical Pixel 11 run MUST acquire `KS-Suite/scripts/ks-lock.sh --device pixel` and assert a `*.dev` package ID.
+   - Any Tier 3 physical test phone run MUST acquire `KS-Suite/scripts/ks-lock.sh --device pixel` and assert a `*.dev` package ID.
 6. **Local release smoke-test:** Pass `-Pandroid.injected.build.abi=arm64-v8a` when checking release APK shrinking locally.
 
 ## Terse Return Format (Mandatory)

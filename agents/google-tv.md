@@ -11,7 +11,7 @@ Universal specification for any AI model executing Google TV work (`tv/google-tv
    - Tier 2 checks run on headless `ks-tv-36` via `KS-Suite/scripts/test-android-bg.sh <apk> <pkg.dev> <activity> --avd tv` (automatically kills any phone AVD first; never run phone and TV AVDs simultaneously).
    - Use `ks-tv-55in` (4K `3840x2160 @ 640 dpi`) only when checking 4K density/bitmap memory.
    - Verify D-pad focus movement (`DPAD_DOWN`, `DPAD_CENTER`, `BACK`) via `uiautomator dump /data/local/tmp/ui.xml`. Capture PNG screenshots **only on failure** or explicit playback/HDR/pixel gates.
-   - Any Tier 3 physical Lumio TV check MUST acquire `KS-Suite/scripts/ks-lock.sh --device tv`, assert `*.dev`, and avoid interrupting active user playback.
+   - Any Tier 3 physical test TV check MUST acquire `KS-Suite/scripts/ks-lock.sh --device tv`, assert `*.dev`, and avoid interrupting active user playback.
 
 ## Terse Return Format (Mandatory)
 ```text

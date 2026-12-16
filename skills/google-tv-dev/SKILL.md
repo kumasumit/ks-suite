@@ -1,6 +1,6 @@
 ---
 name: google-tv-dev
-description: Build, unit-test, and verify D-pad navigation on headless 1080p/4K Google TV AVDs or locked Lumio TV.
+description: Build, unit-test, and verify D-pad navigation on headless 1080p/4K Google TV AVDs or locked test TV.
 ---
 
 # Google TV Development Playbook
@@ -15,7 +15,7 @@ description: Build, unit-test, and verify D-pad navigation on headless 1080p/4K 
    ```
    - For 4K (`3840x2160 @ 640 dpi`) density/bitmap memory check: pass `--avd tv-55`.
    - Drive D-pad focus with `adb -s "$ANDROID_SERIAL" shell input keyevent DPAD_DOWN` / `DPAD_CENTER` / `BACK` and verify via `uiautomator dump /data/local/tmp/ui.xml`.
-3. **Tier 3 (Physical Lumio TV — playback/codec/crawl gates only):**
+3. **Tier 3 (Physical test TV — playback/codec/crawl gates only):**
    ```bash
    ../scripts/ks-lock.sh --device tv -- bash -c './scripts/device-round.sh ...'
    ```

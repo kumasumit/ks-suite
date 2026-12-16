@@ -1,15 +1,21 @@
 #!/bin/bash
-# Connects/resolves Lumio Google TV and Google Pixel over ADB wireless debugging.
+# Connects the test Google TV and the test phone over ADB wireless debugging.
+# The TV's address is not kept in this repository: set KS_TV_ADDR (host:port; the value is in devices.md of the
+# private repository). Without it the TV is skipped and the phone is still looked up through mDNS.
 # Usage:
 #   scripts/adb-devices.sh
 set -euo pipefail
 
-TV_ADDR="${KS_TV_ADDR:-192.168.1.7:5555}"
+TV_ADDR="${KS_TV_ADDR:-}"
 
-echo "Connecting Lumio TV ($TV_ADDR)..."
-adb connect "$TV_ADDR" >/dev/null 2>&1 || true
+if [[ -n "$TV_ADDR" ]]; then
+  echo "Connecting test TV ($TV_ADDR)..."
+  adb connect "$TV_ADDR" >/dev/null 2>&1 || true
+else
+  echo "KS_TV_ADDR is not set: skipping the test TV (its address is in devices.md of the private repository)." >&2
+fi
 
-# Discover Google Pixel wireless debugging endpoints via mDNS (port changes after reconnect).
+# Discover the test phone's wireless debugging endpoint via mDNS (the port changes after reconnect).
 while IFS= read -r line; do
   if [[ "$line" == *"_adb-tls-connect._tcp"* || "$line" == *"_adb._tcp"* ]]; then
     addr="$(printf '%s\n' "$line" | awk '{print $NF}')"

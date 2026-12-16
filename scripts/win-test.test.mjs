@@ -8,7 +8,11 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { EXIT, UsageError, assertStatusPath, assertWinPath, buildRunnerScript, evaluateStatus, finalVerdict, main, parseRunnerOutput, scriptArgs } from "./win-test.mjs";
+import { EXIT, UsageError, winAccount, winHost, assertStatusPath, assertWinPath, buildRunnerScript, evaluateStatus, finalVerdict, main, parseRunnerOutput, scriptArgs } from "./win-test.mjs";
+
+// The laptop is not named in this repository: a fake account and the default host alias stand in for it.
+process.env.KS_WIN_ACCOUNT = "TESTPC\\tester";
+delete process.env.KS_WIN_HOST;
 
 const SCRIPT = fileURLToPath(new URL("./win-test.mjs", import.meta.url));
 const ID = "b4240b41-3ec2-40ad-a6b2-b767932f37ce";
@@ -109,7 +113,7 @@ test("the runner's output lines are read exactly; other run IDs and bad base64 a
 // issue: AST-008
 test("Windows paths with quotes, line breaks or NUL are refused", () => {
   for (const bad of ["C:\\a'b\\s.txt", 'C:\\a"b\\s.txt', "C:\\a\nb", "C:\\a\rb", "C:\\a\0b", ""]) assert.throws(() => assertWinPath(bad, "path"), UsageError, JSON.stringify(bad));
-  assert.equal(assertWinPath("C:\\Users\\kumar\\a b\\s.txt", "path"), "C:\\Users\\kumar\\a b\\s.txt");
+  assert.equal(assertWinPath("C:\\Users\\tester\\a b\\s.txt", "path"), "C:\\Users\\tester\\a b\\s.txt");
 });
 
 // issue: AST-008
@@ -307,5 +311,39 @@ test("scp and ssh failures always exit 1, whatever code they return; extra argum
     assert.equal(bad.status, 1);
     assert.match(bad.stderr, /script argument/);
     assert.equal(sb.wrapper(scenario, [sb.fixture, "relative.txt", "5"]).status, 1);
+  } finally { sb.cleanup(); }
+});
+
+// The laptop's host alias and account come from the environment; nothing about it is in this repository.
+test("the host alias and the account come from KS_WIN_HOST and KS_WIN_ACCOUNT; a missing account says what to set", () => {
+  assert.equal(winHost(), "win-test");
+  process.env.KS_WIN_HOST = "lab-box";
+  try { assert.equal(winHost(), "lab-box"); process.env.KS_WIN_HOST = "bad host;rm"; assert.throws(() => winHost(), /KS_WIN_HOST/); } finally { delete process.env.KS_WIN_HOST; }
+  assert.equal(winAccount(), "TESTPC\\tester");
+  const saved = process.env.KS_WIN_ACCOUNT;
+  try {
+    delete process.env.KS_WIN_ACCOUNT;
+    assert.throws(() => winAccount(), /KS_WIN_ACCOUNT is not set[^]*devices\.md of the private repository/);
+    process.env.KS_WIN_ACCOUNT = "tester";
+    assert.throws(() => winAccount(), /MACHINE\\user/);
+    process.env.KS_WIN_ACCOUNT = "TESTPC\\te'ster";
+    assert.throws(() => winAccount(), UsageError);
+  } finally { process.env.KS_WIN_ACCOUNT = saved; }
+  assert.match(buildRunnerScript({ runId: ID, taskName: "t", remoteScriptWin: "C:\\T\\a.ps1", statusWinPath: "C:\\s", timeoutSec: 5 }), /-UserId 'TESTPC\\tester'/);
+  const res = spawnSync(process.execPath, [SCRIPT, "doctor"], { encoding: "utf8", env: { ...process.env, KS_WIN_ACCOUNT: "" } });
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /win-test\.mjs: KS_WIN_ACCOUNT is not set/);
+});
+
+test("the wrapper reaches the laptop under KS_WIN_HOST and uses the account's own temporary folder", () => {
+  const sb = sandbox();
+  try {
+    const run = sb.wrapper(done(0, "{\"runId\":\"{ID}\",\"result\":\"PASS\"}"), undefined, { KS_WIN_HOST: "lab-box" });
+    assert.equal(run.status, 0, run.stderr);
+    const ssh = readFileSync(join(sb.dir, "ssh.log"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    const scp = readFileSync(join(sb.dir, "scp.log"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    assert.ok(ssh.every((a) => a[0] === "lab-box"), "every ssh call goes to the configured host");
+    assert.ok(scp.every((a) => a[1].startsWith("lab-box:C:/Users/tester/AppData/Local/Temp/")), "scp copies into the account's temp folder");
+    assert.match(ssh[0][1], /-File C:\\Users\\tester\\AppData\\Local\\Temp\\ks-wt-/);
   } finally { sb.cleanup(); }
 });

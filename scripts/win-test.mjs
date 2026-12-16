@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 /**
- * Safe, deterministic Windows 11 (`Sumit-PC` via `ssh win-test`) verification harness.
+ * Safe, deterministic Windows 11 test laptop verification harness (reached by `ssh`; see KS_WIN_HOST and KS_WIN_ACCOUNT below).
  * Avoids OpenSSH `cmd.exe` 8191-char & quoting limits, guarantees `-AllowStartIfOnBatteries`,
  * preserves `KS StreamFlix Server`, and cleans up temporary tasks & installers.
+ *
+ * The laptop is not named in this repository. The environment says where it is and who runs the tests:
+ *   KS_WIN_HOST      the ssh host alias of the laptop (default `win-test`)
+ *   KS_WIN_ACCOUNT   the signed-in account as MACHINE\user (no default: the value is in devices.md of the private repository)
  *
  * Subcommands:
  *   node scripts/win-test.mjs doctor
@@ -54,6 +58,27 @@ export class UsageError extends Error {
 
 function die(msg) {
   throw new UsageError(msg);
+}
+
+/** The ssh host alias of the Windows test laptop (KS_WIN_HOST, default `win-test`). */
+export function winHost() {
+  const host = process.env.KS_WIN_HOST || 'win-test';
+  if (!/^[\w.-]+$/.test(host)) die(`KS_WIN_HOST is not a valid ssh host alias: ${JSON.stringify(host)}`);
+  return host;
+}
+
+/** The laptop's signed-in account as MACHINE\user (KS_WIN_ACCOUNT). Missing or malformed: an error that says what to set. */
+export function winAccount() {
+  const account = process.env.KS_WIN_ACCOUNT;
+  if (!account) die('KS_WIN_ACCOUNT is not set. Set it to MACHINE\\user of the Windows test laptop (the value is in devices.md of the private repository).');
+  if (!/^[\w.-]+\\[\w.-]+$/.test(account)) die(`KS_WIN_ACCOUNT must look like MACHINE\\user, got ${JSON.stringify(account)}`);
+  return account;
+}
+
+/** The laptop user's temporary folder, with forward slashes (scp) or backslashes (Windows). */
+function winTemp(slash = '\\') {
+  const user = winAccount().split('\\')[1];
+  return ['C:', 'Users', user, 'AppData', 'Local', 'Temp'].join(slash);
 }
 
 /** Windows paths go into PowerShell single-quoted strings and cmd.exe lines: refuse what breaks out of them. */
@@ -141,7 +166,7 @@ function runSync(bin, args, opts = {}) {
 
 function remoteTemp(prefix) {
   const name = `${prefix}-${process.pid}-${Date.now()}.ps1`;
-  return { name, scp: `win-test:C:/Users/kumar/AppData/Local/Temp/${name}`, win: `C:\\Users\\kumar\\AppData\\Local\\Temp\\${name}` };
+  return { name, scp: `${winHost()}:${winTemp('/')}/${name}`, win: `${winTemp()}\\${name}` };
 }
 
 /** Copies a PowerShell script to the laptop, runs it over ssh, deletes it, returns { status, stdout }. */
@@ -154,12 +179,12 @@ function runRemotePsFile(psContent, { capture = false, timeoutMs } = {}) {
     runSync('scp', [localPs, remote.scp]);
     const res = spawnSync(
       'ssh',
-      ['win-test', `powershell -NoProfile -ExecutionPolicy Bypass -File ${remote.win}`],
+      [winHost(), `powershell -NoProfile -ExecutionPolicy Bypass -File ${remote.win}`],
       capture
         ? { stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8', timeout: timeoutMs }
         : { stdio: 'inherit' },
     );
-    spawnSync('ssh', ['win-test', `cmd /c del /f /q ${remote.win} 2>nul`], { stdio: 'ignore' });
+    spawnSync('ssh', [winHost(), `cmd /c del /f /q ${remote.win} 2>nul`], { stdio: 'ignore' });
     if (capture) return { status: res.status, stdout: res.stdout || '' };
     if (res.status !== 0) throw new UsageError(`remote script failed (exit ${res.status ?? 'signal'})`, EXIT.ERROR);
     return { status: 0, stdout: '' };
@@ -187,7 +212,8 @@ export function assertStatusPath(value) {
 }
 
 /** The PowerShell that registers, starts, waits for and removes the interactive task. ASCII only. */
-export function buildRunnerScript({ runId, taskName, remoteScriptWin, statusWinPath, timeoutSec, highest = false, extraArgs = [] }) {
+export function buildRunnerScript({ runId, taskName, remoteScriptWin, statusWinPath, timeoutSec, highest = false, extraArgs = [], account = winAccount() }) {
+  if (!/^[\w.-]+\\[\w.-]+$/.test(account)) die(`the account must look like MACHINE\\user, got ${JSON.stringify(account)}`);
   for (const [v, w] of [[remoteScriptWin, 'script path'], [statusWinPath, 'status path']]) assertWinPath(v, w);
   const extra = scriptArgs(extraArgs);
   if (!/^[0-9a-f-]{36}$/.test(runId)) die('run ID must be a UUID');
@@ -196,7 +222,7 @@ $status = '${statusWinPath}'
 $task = '${taskName}'
 Remove-Item -Force -ErrorAction SilentlyContinue -LiteralPath $status
 $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "${remoteScriptWin}" -RunId ${runId} -StatusFile "${statusWinPath}"${extra}'
-$pr = New-ScheduledTaskPrincipal -UserId 'sumit-pc\\kumar' -LogonType Interactive${highest ? ' -RunLevel Highest' : ''}
+$pr = New-ScheduledTaskPrincipal -UserId '${account}' -LogonType Interactive${highest ? ' -RunLevel Highest' : ''}
 $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName $task -Action $act -Principal $pr -Settings $set -Force | Out-Null
 $state = 'TIMEOUT'
@@ -262,7 +288,7 @@ export function runUiTask(argv, { runId = randomUUID() } = {}) {
   try {
     run = runRemotePsFile(script, { capture: true, timeoutMs: (timeoutSec + 90) * 1000 });
   } finally {
-    spawnSync('ssh', ['win-test', `cmd /c del /f /q ${remoteScript.win} 2>nul`], { stdio: 'ignore' });
+    spawnSync('ssh', [winHost(), `cmd /c del /f /q ${remoteScript.win} 2>nul`], { stdio: 'ignore' });
   }
   console.log(`RUN_ID=${runId}`);
   let verdict;
@@ -305,8 +331,8 @@ Write-Output ("STALE_KS_TASKS=" + (($stale -join ',') -replace '^$', 'none'))
       assertWinPath(remoteDir, 'remote directory');
       assertWinPath(basename(localFile), 'file name');
       const winDir = remoteDir.replaceAll('/', '\\');
-      runSync('ssh', ['win-test', `cmd /c mkdir "${winDir}" 2>nul & exit /b 0`]);
-      runSync('scp', [localFile, `win-test:${remoteDir}/`]);
+      runSync('ssh', [winHost(), `cmd /c mkdir "${winDir}" 2>nul & exit /b 0`]);
+      runSync('scp', [localFile, `${winHost()}:${remoteDir}/`]);
       const remoteWin = `${winDir}\\${basename(localFile)}`;
       runRemotePsFile(`Write-Output ("WIN_SHA256=" + (Get-FileHash -Algorithm SHA256 '${remoteWin}').Hash.ToLowerInvariant())`);
       return 0;
@@ -319,7 +345,7 @@ Write-Output ("STALE_KS_TASKS=" + (($stale -join ',') -replace '^$', 'none'))
       const flag = cmd === 'install-msi' ? '/i' : '/x';
       runRemotePsFile(`
 $ErrorActionPreference = 'Stop'
-$log = 'C:\\Users\\kumar\\AppData\\Local\\Temp\\ks-msi-${cmd}.log'
+$log = '${winTemp()}\\ks-msi-${cmd}.log'
 $p = Start-Process msiexec.exe -ArgumentList @('${flag}', '${remoteMsi}', '/qn', '/norestart', '/l*v', $log) -Wait -PassThru
 Write-Output ("MSI_EXIT=" + $p.ExitCode)
 if ($p.ExitCode -ne 0 -and $p.ExitCode -ne 3010) {

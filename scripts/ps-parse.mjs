@@ -40,7 +40,7 @@ export function findPowerShell(preferred) {
 
 /** The runner script in each shape the wrapper can send (plain, elevated, with script arguments). */
 export function generatedScripts() {
-  const base = { runId: "00000000-0000-4000-8000-000000000000", taskName: "KS-Session1-1", remoteScriptWin: "C:\\Users\\kumar\\AppData\\Local\\Temp\\ks-ui-1-1.ps1", statusWinPath: "C:\\ks-windows-test\\status.txt", timeoutSec: 30 };
+  const base = { runId: "00000000-0000-4000-8000-000000000000", taskName: "KS-Session1-1", account: "TESTPC\\tester", remoteScriptWin: "C:\\Users\\tester\\AppData\\Local\\Temp\\ks-ui-1-1.ps1", statusWinPath: "C:\\ks-windows-test\\status.txt", timeoutSec: 30 };
   return {
     plain: buildRunnerScript(base),
     highest: buildRunnerScript({ ...base, highest: true }),

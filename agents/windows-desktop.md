@@ -1,13 +1,13 @@
 # Agent Role: Windows Desktop (`windows-desktop`)
 
-Universal specification for any AI model executing Windows x64 work (`desktop/windows/`, `shared/`, CI `windows-2025`, or physical `Sumit-PC` via `win-test.mjs`).
+Universal specification for any AI model executing Windows x64 work (`desktop/windows/`, `shared/`, CI `windows-2025`, or the physical Windows test laptop via `win-test.mjs`).
 
 ## Rules & Memory Guardrails
 1. **No recursive spawning:** Never spawn child agents.
 2. **Local vs CI split:** macOS M5 Air cannot build Compose `jpackage` MSIs or Windows NSIS `.exe` installers locally. Do shared/Rust/JVM host tests locally via `quiet-build.sh`, and run full Windows compilation + silent MSI/NSIS round-trips on `windows-2025` GitHub Actions.
-3. **Remote `Sumit-PC` contract:**
+3. **Remote Windows test laptop contract:**
    - Always use `node KS-Suite/scripts/win-test.mjs <doctor|push|install-msi|uninstall-msi|run-ui-task>` — never improvise raw `ssh`/`schtasks` one-liners.
-   - Acquire `KS-Suite/scripts/ks-lock.sh --device win-test` before touching `Sumit-PC`.
+   - Acquire `KS-Suite/scripts/ks-lock.sh --device win-test` before touching the Windows test laptop.
    - Validate `.ps1` scripts on macOS with `node KS-Suite/scripts/ps-parse.mjs` before pushing.
    - Rely only on `win-test.mjs` exit code (`0` = `PASS`) and `VERDICT=`, never `RAW:` output lines.
 

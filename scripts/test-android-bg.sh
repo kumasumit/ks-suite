@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Zero-disruption Android / Google TV background smoke test:
 # - Default (Tier 2): headless AVD via scripts/emulators.sh (never touches user's Pixel/TV)
-# - NEVER uses `overlay_display_devices` (which creates a floating overlay on Pixel 11)
+# - NEVER uses `overlay_display_devices` (which creates a floating overlay on the test phone)
 # - Tier 3 physical device requires `--physical <serial>` + per-device lock + `*.dev` package ID
 set -euo pipefail
 

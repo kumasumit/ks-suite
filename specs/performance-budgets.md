@@ -70,7 +70,7 @@ The desktop files are about 25× the Android ones. Most of that is the bundled J
 | Measure | Android / Google TV | macOS / Windows |
 |---|---|---|
 | File size | not above today's figure as features are added | JaiPlayer and Streamflix 40% below today's figures |
-| Cold start to first screen | 1.5 s or less on the Lumio TV and the Pixel | 2 s or less on the owner's Mac |
+| Cold start to first screen | 1.5 s or less on the test TV and the Pixel | 2 s or less on the owner's Mac |
 | Time to first frame | 1 s for a local file, 2 s over the network | the same |
 | Idle CPU, app open | under 1% | under 1% (Streamflix server idle under 0.5%) |
 | 1080p playback CPU | hardware decoded, under 15% of one core | the same |
@@ -80,7 +80,7 @@ The first measurement may move these. The owner confirms the final numbers with 
 ## How it is measured
 
 - **Size:** the release workflow records each file's size in the DEV build report and compares it with `specs/budgets.json` in the app.
-- **Start-up and first frame:** on Android, `adb shell am start -W` for cold start and the engine's first-frame time, on the Pixel and the TV, run by the app's session. On the desktop, a launch script that times the first window and first frame on the Mac. JaiPlayer's existing benchmarks are reused ([ks-jaiplayer benchmarks](https://github.com/kumasumit/ks-jaiplayer/blob/dev/specs/benchmarks.md)).
+- **Start-up and first frame:** on Android, `adb shell am start -W` for cold start and the engine's first-frame time, on the Pixel and the TV, run by the app's session. On the desktop, a launch script that times the first window and first frame on the Mac. JaiPlayer's existing benchmarks are reused ([ks-jaiplayer benchmarks](https://github.com/kslabs-apps/jaiplayer/blob/main/specs/benchmarks.md)).
 - **CPU:** `top` or `dumpsys cpuinfo` sampled during 60 s idle and 60 s of 1080p playback with a fixed test file.
 - Results go in each app's `specs/budgets.json` and its progress file.
 

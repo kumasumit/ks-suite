@@ -36,5 +36,5 @@ The session that did the work writes the skill draft in `ks-suite-private/skills
 
 ## Planned first skills
 
-- **Testing:** `testing-mac`, `testing-pixel`, `testing-lumio-tv`, `testing-windows` (already approved).
+- **Testing:** `testing-mac`, `testing-pixel`, `testing-tv`, `testing-windows` (already approved).
 - **From the Windows fixes of 2026-12-05:** `compose-desktop-menubar`, `responsive-compose-desktop`.
