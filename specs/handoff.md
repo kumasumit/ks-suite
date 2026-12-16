@@ -17,9 +17,9 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 
 | Repository | Writer: provider and session | Since (IST) | Base / head SHA | Checkpoint |
 |---|---|---|---|---|
-| `ks-suite` (root) | claude, session "KS Labs Revamp": Phase 0 (guardrails, design stack, `win-selftest-guard.ps1`, templates) | 2026-12-16 15:43 | `21e70f6` / see `origin/dev` | `ks-suite-private/architect-queue.md` (`ARC-005`) |
+| `ks-suite` (root) | claude, session "KS Labs Revamp": Phase 0 root work pushed (guardrails, design stack, `win-selftest-guard.ps1`, templates); `dev` is ahead of `main` (promotion needs the owner) | 2026-12-16 16:20 | `21e70f6` / see `origin/dev` | `ks-suite-private/architect-queue.md` (`ARC-005`) |
 | `ks-suite-private` | claude, session "KS Labs Revamp": queue status | 2026-12-16 15:43 | `5b9a13f` / see `origin/main` | `ks-suite-private/architect-queue.md` |
-| `ks-utility` | claude, session "KS Labs Revamp": single sprint release (release workflows, `ARC-005` 5.0, `utility-applock-android`) in worktree branches `wip/ku-*`, integrated on `dev`; never pin `v0.31.0` in a Rust app (KU-076) | 2026-12-16 15:43 | `47bb982` / see `origin/dev` | `specs/progress.md` |
+| `ks-utility` | claude, session "KS Labs Revamp": sprint work merged and pushed on `dev`, untagged; next: rehearse one Kotlin and one Tauri release on GitHub, then the owner's approval of the one tag; never pin `v0.31.0` in a Rust app (KU-076) | 2026-12-16 16:20 | `47bb982` / `0339e24` | `CHANGELOG.md` (0.32.0), `specs/release-workflow.md` |
 | `ks-streamflix` | none: v1.11.0 tagged (main `840eab0`, PR #8), published 2026-12-15; P3 follow-ups in `specs/issues.md`; next: D48 servers-only DEV packaging | 2026-12-15 01:10 | `271aaa8` / `840eab0` | `specs/progress.md`, PR #8 |
 | `ks-zipextractor` | none: v1.1.0 published 2026-12-14 23:01 IST (tag at `5a051f5`), dev `cb527de` | 2026-12-14 23:58 | `cb527de` / `cb527de` | `specs/progress.md` |
 | `ks-jaiplayer` | none: claude finished Phase 4 (AST-030..037, JP-032..040), release caller back at `@main` (`1e49298`); next DEV/release is 1.17.0 | 2026-12-15 00:40 | `51c4081` / `dbe2d0b` | `specs/progress.md`, `astra-architect-review.md` |
