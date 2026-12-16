@@ -37,6 +37,7 @@ Do **not** create a separate wiki or ticket tracker. Flush durable state directl
 - `../ks-suite-private/architect-queue.md` (`< 80` lines) — terse `ARC-NNN` status + `SHA | tests | CI | blocker`.
 - `../ks-suite-private/claude-status.md` (`<= 25` lines, gitignored) — live heartbeat overwritten in place.
 - When an earlier finding or workaround goes stale, mark it `SUPERSEDED (YYYY-MM-DD, <sha>)` rather than leaving ambiguous notes behind.
+- **Cross-laptop continuity:** Never leave unpushed work or uncheckpointed state when pausing or switching laptops — commit & push every modified repo (using a `wip/<topic>` branch if incomplete), push updated `specs/handoff.md` + `../ks-suite-private/architect-queue.md`, and always `git pull --ff-only` on all touched repos when resuming on another machine.
 
 ## 4. 1-in-5 Micro-Retro & Friction-to-Harness Loop
 After every **5 completed worker tasks**:
