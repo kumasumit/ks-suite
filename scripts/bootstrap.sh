@@ -83,9 +83,9 @@ fi
 
 if [[ -x "$SUITE_ROOT/scripts/install-hooks.sh" ]]; then
   if [[ $DRY_RUN -eq 1 ]]; then
-    echo "DRY-RUN: sh $SUITE_ROOT/scripts/install-hooks.sh"
+    echo "DRY-RUN: sh $SUITE_ROOT/scripts/install-hooks.sh --all"
   else
-    sh "$SUITE_ROOT/scripts/install-hooks.sh" || true
+    sh "$SUITE_ROOT/scripts/install-hooks.sh" --all || true
   fi
 fi
 

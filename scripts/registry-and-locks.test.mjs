@@ -49,9 +49,14 @@ test("CLAUDE.md is <40 lines starting with @AGENTS.md and no hardcoded host path
     "scripts/test-android-bg.sh",
     "scripts/test-macos-bg.sh",
     "scripts/sync-agent-configs.sh",
+    "scripts/install-hooks.sh",
+    "scripts/agy-git-guard.mjs",
     "scripts/bootstrap.sh",
     "scripts/new-app.mjs",
     "specs/build-memory-release-spec.md",
+    ".agents/rules/commit-identity.md",
+    ".agents/hooks.json",
+    ".agents/skills.json",
   ];
   for (const dir of ["agents", "skills", ".claude/agents"]) {
     const full = join(ROOT, dir);
