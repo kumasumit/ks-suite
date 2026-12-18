@@ -54,5 +54,9 @@
   "footer.licence": "MIT लाइसेंस",
   "footer.privacy": "इस पेज पर न एनालिटिक्स है, न कुकी",
   "footer.built": "GitHub Actions से बना और रिलीज़ हुआ",
-  "footer.icons": "आइकन: Lucide"
+  "footer.icons": "आइकन: Lucide",
+  "moved.title": "KS Suite अब KS Labs है।",
+  "moved.text": "सभी ऐप और हर नया वर्ज़न हमारे नए पेज पर हैं।",
+  "moved.link": "KS Labs खोलें",
+  "moved.close": "बंद करें"
 }

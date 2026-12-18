@@ -568,3 +568,14 @@
 
   start();
 })();
+
+// KS Suite moved to KS Labs: the bar can be closed for this visit.
+(() => {
+  const bar = document.getElementById("moved-bar");
+  if (!bar) return;
+  try { if (sessionStorage.getItem("ks-moved-closed") === "1") bar.hidden = true; } catch {}
+  bar.querySelector("[data-moved-close]")?.addEventListener("click", () => {
+    bar.hidden = true;
+    try { sessionStorage.setItem("ks-moved-closed", "1"); } catch {}
+  });
+})();

@@ -54,5 +54,9 @@
   "footer.licence": "MIT licence",
   "footer.privacy": "No analytics and no cookies on this page",
   "footer.built": "Built and released with GitHub Actions",
-  "footer.icons": "Icons by Lucide"
+  "footer.icons": "Icons by Lucide",
+  "moved.title": "KS Suite is now KS Labs.",
+  "moved.text": "Every app and every new version is on our new page.",
+  "moved.link": "Open KS Labs",
+  "moved.close": "Close"
 }

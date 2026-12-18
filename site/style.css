@@ -282,3 +282,27 @@ a { color: var(--color-link); text-underline-offset: 0.18em; }
 .hue-3 { --hue-fg: var(--hue-3-fg); --hue-bg: var(--hue-3-bg); }
 .hue-4 { --hue-fg: var(--hue-4-fg); --hue-bg: var(--hue-4-bg); }
 .hue-5 { --hue-fg: var(--hue-5-fg); --hue-bg: var(--hue-5-bg); }
+
+/* KS Suite moved to KS Labs: a floating bar on every visit, closable for this visit. */
+.moved-bar {
+  position: fixed; z-index: 50; inset: auto var(--space-4) var(--space-4) var(--space-4);
+  margin-inline: auto; max-width: 44rem;
+  display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  background: var(--color-surface); color: var(--color-text);
+  border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-large);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.16);
+}
+.moved-bar[hidden] { display: none; }
+.moved-bar p { margin: 0; flex: 1 1 16rem; font-size: var(--font-size-small); }
+.moved-go {
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill);
+  background: var(--color-accent); color: var(--color-on-accent); text-decoration: none; font-weight: var(--font-weight-strong);
+}
+.moved-go:hover { background: var(--color-accent-hover); }
+.moved-close {
+  inline-size: 2.75rem; block-size: 2.75rem; border: 0; border-radius: var(--radius-pill);
+  background: transparent; color: var(--color-subtle); font-size: 1.5rem; cursor: pointer;
+}
+.moved-close:hover { background: var(--color-icon-box); }
+body { padding-bottom: 6rem; }
