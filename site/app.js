@@ -416,7 +416,8 @@
     for (const node of document.querySelectorAll("[data-t-label]")) node.setAttribute("aria-label", t(node.dataset.tLabel));
     const choice = savedChoice();
     const langSelect = document.getElementById("lang-select");
-    if (langSelect) langSelect.value = choice;
+    // The list holds only real languages: a visitor who has not chosen sees the one picked from the browser.
+    if (langSelect) langSelect.value = resolveLanguage(choice, navigator.languages);
     const theme = savedTheme();
     for (const b of document.querySelectorAll("[data-theme-choice]")) b.setAttribute("aria-pressed", String(b.dataset.themeChoice === theme));
   }

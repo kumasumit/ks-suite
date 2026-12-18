@@ -306,3 +306,8 @@ a { color: var(--color-link); text-underline-offset: 0.18em; }
 }
 .moved-close:hover { background: var(--color-icon-box); }
 body { padding-bottom: 6rem; }
+
+/* Language: a visible label beside the dropdown */
+.lang-field { display: inline-flex; align-items: center; gap: var(--space-2); }
+.lang-label { font-size: var(--font-size-small); color: var(--color-subtle); }
+.lang-select select { min-width: 7.5rem; }
